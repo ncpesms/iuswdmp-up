@@ -1,0 +1,24 @@
+{
+ "ortho": {
+  "note": "1 block · George Town pilot · 3 cm",
+  "blocks": [
+   {
+    "name": "George Town",
+    "bounds": [
+     [
+      25.443329,
+      81.850678
+     ],
+     [
+      25.457647,
+      81.864919
+     ]
+    ],
+    "tiles": "https://iuswdmpstorage.blob.core.windows.net/tiles/prayagraj_ortho/george_town/{z}/{x}/{y}.jpg",
+    "tileSize": 1024,
+    "minZoom": 14,
+    "maxZoom": 22
+   }
+  ]
+ }
+}

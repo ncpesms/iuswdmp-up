@@ -364,6 +364,10 @@ html[lang="hi"] .land .enter small,html[lang="hi"] .land h1 .en{display:none}
  .lpanel .lhint{display:block}
 }
 .lpanel .lhint{display:none;font-size:11px;color:var(--mut);margin:2px 0 0}
+.t3d{display:flex;gap:16px;align-items:center;margin:14px 0;text-decoration:none;color:inherit;padding:12px}
+.t3d img{width:300px;max-width:42%;border-radius:8px;display:block}
+.t3d .t3b{display:inline-block;margin-top:8px;padding:9px 16px;border-radius:8px;background:var(--green);color:#fff;font-weight:600}
+@media(max-width:700px){.t3d{flex-direction:column;align-items:stretch}.t3d img{width:100%;max-width:100%}}
 </style>
 </head>
 <body>
@@ -411,7 +415,7 @@ const CONFIG = {
   // costs: eight numbers in ₹ crore, in the order of the Project Costs table, e.g. costs:[120,80,60,15,10,8,12,5]
   cities: [
     {id:"lucknow",   name:"Lucknow",   hi:"लखनऊ",     lat:26.8467, lng:80.9462, prefix:"lucknow_",   live:false, area:562.00, wards:null, drains:null, culverts:null, rovers:null, team:null, costs:null},
-    {id:"prayagraj", name:"Prayagraj", hi:"प्रयागराज", lat:25.4358, lng:81.8463, prefix:"prayagraj_", live:false, area:314.79, wards:null, drains:null, culverts:null, rovers:null, team:null, costs:null},
+    {id:"prayagraj", name:"Prayagraj", hi:"प्रयागराज", lat:25.4358, lng:81.8463, prefix:"prayagraj_", twin3d:{url:"prayagraj_3d/", img:"prayagraj_3d/preview.jpg", name:"George Town", area:"1.3 sq km"}, live:false, area:314.79, wards:null, drains:null, culverts:null, rovers:null, team:null, costs:null},
     {id:"kanpur",    name:"Kanpur",    hi:"कानपुर",    lat:26.4499, lng:80.3319, prefix:"kanpur_",    live:false, area:265.59, wards:null, drains:null, culverts:null, rovers:null, team:null, costs:null},
     {id:"varanasi",  name:"Varanasi",  hi:"वाराणसी",   lat:25.3176, lng:82.9739, prefix:"",           live:true,  area:149.23, wards:100,  drains:91.4, culverts:309,  rovers:6,
       team:{rovers:6, base:2, members:10}, costs:null,
@@ -1241,7 +1245,8 @@ const PAGES = {
       ["Testing and prioritising interventions","Compare drain rehabilitation, widening, alternate alignments, culvert improvements, pumping and lake regulation with detention ponds and other sponge city measures. Rank packages by flood reduction, cost and maintenance."],
       ["Master plan and DPR preparation","Establish catchment-wise proposals, alignments, indicative dimensions and phased investment priorities. Hand over editable GIS layers, model files, flood maps and an asset register."],
       ["Monitoring and operational readiness","Progressively connect rain gauges, drain and lake-level sensors, pump status and SCADA or command-centre systems to support threshold alerts and operator decisions."]];
-    const html = `<div><p class="lead">A digital twin is proposed as an integrated platform for preparing, reviewing and regularly updating stormwater drainage master plans and Detailed Project Reports. It links geospatial data, hydrological and hydraulic models, and field observations.</p>
+    const t3 = c.twin3d ? `<a class="card t3d" href="${c.twin3d.url}" target="_blank" rel="noopener"><img src="${c.twin3d.img}" alt="" loading="lazy"><div><h3>3D view: ${c.twin3d.name} pilot area</h3><p>Drone survey of ${c.twin3d.area} shown in 3D. Turn and zoom the model, read ground elevation at any point and switch to elevation colours to see the low-lying areas.</p><span class="t3b">Open 3D view</span></div></a>` : '';
+    const html = `<div><p class="lead">A digital twin is proposed as an integrated platform for preparing, reviewing and regularly updating stormwater drainage master plans and Detailed Project Reports. It links geospatial data, hydrological and hydraulic models, and field observations.</p>${t3}
       <div class="grid g3"><div class="card"><h3>Integrated Spatial Data</h3><p>Combine terrain, drainage assets, land use and upstream catchments in a consistent geospatial database.</p></div>
       <div class="card"><h3>Flood Simulation and Planning</h3><p>Assess network capacity, identify flood hotspots and compare structural and sponge city interventions.</p></div>
       <div class="card"><h3>Monitoring and Decision Support</h3><p>Progressively connect rainfall and water-level observations to support alerts, asset management and operations.</p></div></div>

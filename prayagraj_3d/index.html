@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>George Town, Prayagraj - 3D view | IUSWDMP</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#dfe7ee;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#17212b}
+canvas{display:block;touch-action:none}
+.card{position:fixed;background:rgba(255,255,255,.94);border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+#head{left:12px;top:12px;padding:10px 14px;max-width:calc(100% - 24px)}
+#head b{font-size:16px;display:block}
+#head span{font-size:12.5px;color:#51606e}
+#tools{left:12px;bottom:12px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:calc(100% - 24px)}
+button{font:inherit;font-size:13.5px;padding:8px 12px;border-radius:8px;border:1px solid #c3ccd5;background:#fff;color:#17212b;cursor:pointer}
+button.on{background:#0b5cab;border-color:#0b5cab;color:#fff}
+label{font-size:13px;color:#51606e;display:flex;align-items:center;gap:6px}
+input[type=range]{width:110px}
+#read{right:12px;top:12px;padding:10px 14px;font-size:13px;min-width:150px;text-align:right}
+#read b{font-size:20px;display:block}
+#legend{right:12px;bottom:12px;padding:10px 12px;font-size:12px;display:none}
+#bar{width:150px;height:12px;border-radius:3px;margin:4px 0}
+#legend div.r{display:flex;justify-content:space-between}
+#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#dfe7ee;font-size:16px;z-index:5;text-align:center;padding:20px}
+#north{position:fixed;right:18px;top:92px;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.94);box-shadow:0 2px 10px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center}
+#north svg{width:30px;height:30px}
+@media(max-width:640px){#read{top:auto;bottom:118px;right:12px}#north{top:12px;right:12px;display:none}#head b{font-size:14px}input[type=range]{width:80px}}
+</style>
+</head>
+<body>
+<div id="load">Loading the 3D model of George Town...</div>
+<div id="head" class="card"><b>George Town, Prayagraj - 3D view</b><span>Drone survey, 1.3 sq km pilot area. Drag to turn, scroll or pinch to zoom, right-drag or two fingers to move.</span></div>
+<div id="read" class="card"><span>Elevation at pointer</span><b id="elev">-</b><span id="ll">&nbsp;</span></div>
+<div id="north" title="North"><svg viewBox="0 0 30 30" id="narrow"><path d="M15 2 L21 20 L15 16 L9 20 Z" fill="#c62828"/><text x="15" y="29" text-anchor="middle" font-size="9" font-weight="700" fill="#17212b">N</text></svg></div>
+<div id="tools" class="card">
+  <button id="bPhoto" class="on">Photo</button>
+  <button id="bElev">Elevation colours</button>
+  <button id="bTop">Top view</button>
+  <button id="bTilt">Tilted view</button>
+  <button id="bFly">Fly around</button>
+  <label>Height x<span id="exv">1</span><input id="ex" type="range" min="1" max="4" step="0.5" value="1"></label>
+</div>
+<div id="legend" class="card"><div>Elevation (m above sea level)</div><div id="bar"></div><div class="r"><span id="lmin"></span><span id="lmax"></span></div><div style="color:#51606e;margin-top:3px">Dark blue = lowest ground. Pale = roofs and trees</div></div>
+
+<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from './OrbitControls.js';
+
+const M = {"w": 1422, "h": 1576, "left": 585533.034, "top": 2815896.841, "base": 75.0, "oleft": 585533.034, "otop": 2815896.84, "ow": 1421.75, "oh": 1576.5, "lo": 84.378, "hi": 107.262, "min": 80.082, "max": 125.82, "lat": 25.45, "lon": 81.858, "area": 1.31};
+const RAMP = [[8,48,107],[33,113,181],[107,174,214],[198,219,239],[247,251,255]];   // one hue, dark = low
+const small = Math.min(innerWidth, innerHeight) < 700 || (navigator.deviceMemory && navigator.deviceMemory <= 4);
+const STEP = small ? 2 : 1;
+
+const renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.setClearColor(0xdfe7ee);
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, innerWidth/innerHeight, 2, 20000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.maxPolarAngle = Math.PI*0.49; controls.minDistance = 40; controls.maxDistance = 5000;
+controls.autoRotateSpeed = 0.8;
+
+let H, mesh, photoMat, elevMat, ex = 1;
+const CLO = 84, CHI = 92;                             // colour range: ground levels; roofs and trees go palest
+const REF = M.lo;                                    // model height 0 = low ground
+const hAt = (c, r) => H[r*M.w + c];                  // metres, NaN = no data
+
+function ramp(t){ t = Math.max(0, Math.min(1, t))*(RAMP.length-1); const i = Math.min(RAMP.length-2, Math.floor(t)), f = t-i;
+  return [0,1,2].map(k => (RAMP[i][k] + (RAMP[i+1][k]-RAMP[i][k])*f)/255); }
+
+function loadImage(src){ return new Promise((ok, bad) => { const im = new Image(); im.onload = () => ok(im); im.onerror = bad; im.src = src; }); }
+
+async function build(){
+  const him = await loadImage('height.png');
+  const cv = document.createElement('canvas'); cv.width = M.w; cv.height = M.h;
+  const cx = cv.getContext('2d', {willReadFrequently:true}); cx.drawImage(him, 0, 0);
+  const px = cx.getImageData(0, 0, M.w, M.h).data;
+  H = new Float32Array(M.w*M.h);
+  for (let i = 0; i < H.length; i++) H[i] = px[i*4+2] > 127 ? NaN : M.base + (px[i*4]*256 + px[i*4+1])/100;
+
+  const nx = Math.floor((M.w-1)/STEP)+1, nz = Math.floor((M.h-1)/STEP)+1;
+  const pos = new Float32Array(nx*nz*3), uv = new Float32Array(nx*nz*2), col = new Float32Array(nx*nz*3);
+  const ok = new Uint8Array(nx*nz);
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++){
+    const c = i*STEP, r = j*STEP, k = j*nx+i, h = hAt(c, r);
+    const E = M.left + c + 0.5, N = M.top - r - 0.5;
+    pos[k*3] = c - M.w/2; pos[k*3+2] = r - M.h/2;
+    if (h === h){ ok[k] = 1; pos[k*3+1] = h - REF; const rgb = ramp((h - CLO)/(CHI - CLO)); col[k*3] = rgb[0]; col[k*3+1] = rgb[1]; col[k*3+2] = rgb[2]; }
+    uv[k*2] = (E - M.oleft)/M.ow; uv[k*2+1] = 1 - (M.otop - N)/M.oh;
+  }
+  const idx = new Uint32Array((nx-1)*(nz-1)*6); let n = 0;
+  for (let j = 0; j < nz-1; j++) for (let i = 0; i < nx-1; i++){
+    const a = j*nx+i, b = a+1, c = a+nx, d = c+1;
+    if (ok[a] && ok[b] && ok[c] && ok[d]){ idx[n++] = a; idx[n++] = c; idx[n++] = b; idx[n++] = b; idx[n++] = c; idx[n++] = d; }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.setIndex(new THREE.BufferAttribute(idx.subarray(0, n), 1));
+  g.computeVertexNormals();
+
+  const tex = await new THREE.TextureLoader().loadAsync('ortho.jpg');
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const maxT = renderer.capabilities.maxTextureSize; if (tex.image.height > maxT) console.warn('texture larger than device limit', maxT);
+  photoMat = new THREE.MeshBasicMaterial({map:tex, side:THREE.DoubleSide});
+  elevMat = new THREE.MeshLambertMaterial({vertexColors:true, side:THREE.DoubleSide});
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 1.6));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(-1, 1.2, -0.6); scene.add(sun);
+  mesh = new THREE.Mesh(g, photoMat); scene.add(mesh);
+  tilt(false);
+  document.getElementById('load').remove();
+  document.getElementById('lmin').textContent = CLO + ' m';
+  document.getElementById('lmax').textContent = CHI + ' m and above';
+  document.getElementById('bar').style.background = 'linear-gradient(90deg,' + RAMP.map(c => `rgb(${c})`).join(',') + ')';
+  window.__ready = true;
+}
+
+function tilt(anim){ controls.target.set(0, 0, 60); camera.position.set(-480, 700, 1050); controls.update(); }
+function topView(){ controls.target.set(0, 0, 0); camera.position.set(0, 2300, 0.01); controls.update(); }
+
+const $ = id => document.getElementById(id);
+$('bPhoto').onclick = () => { mesh.material = photoMat; $('bPhoto').classList.add('on'); $('bElev').classList.remove('on'); $('legend').style.display = 'none'; };
+$('bElev').onclick = () => { mesh.material = elevMat; $('bElev').classList.add('on'); $('bPhoto').classList.remove('on'); $('legend').style.display = 'block'; };
+$('bTop').onclick = topView; $('bTilt').onclick = () => tilt();
+$('bFly').onclick = () => { controls.autoRotate = !controls.autoRotate; $('bFly').classList.toggle('on', controls.autoRotate); };
+$('ex').oninput = e => { ex = +e.target.value; $('exv').textContent = ex; mesh.scale.y = ex; };
+renderer.domElement.addEventListener('pointerdown', () => { if (controls.autoRotate){ controls.autoRotate = false; $('bFly').classList.remove('on'); } });
+
+// elevation under the pointer: walk along the view ray until it goes below the surface
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let last = 0;
+function pick(ev){
+  const now = performance.now(); if (now - last < 60 || !H) return; last = now;
+  ptr.set(ev.clientX/innerWidth*2-1, -(ev.clientY/innerHeight*2-1)); ray.setFromCamera(ptr, camera);
+  const o = ray.ray.origin, d = ray.ray.direction; let hit = null;
+  for (let t = 0; t < 8000; t += 1.5){
+    const x = o.x + d.x*t, y = o.y + d.y*t, z = o.z + d.z*t;
+    const c = Math.round(x + M.w/2 - 0.5), r = Math.round(z + M.h/2 - 0.5);
+    if (c < 0 || r < 0 || c >= M.w || r >= M.h){ if (y < -50) break; continue; }
+    const h = hAt(c, r); if (h !== h) continue;
+    if (y <= (h - REF)*ex){ hit = {h, c, r}; break; }
+  }
+  if (!hit){ $('elev').textContent = '-'; $('ll').innerHTML = '&nbsp;'; return; }
+  $('elev').textContent = hit.h.toFixed(2) + ' m';
+  const E = M.left + hit.c + 0.5, N = M.top - hit.r - 0.5;
+  $('ll').textContent = 'E ' + E.toFixed(0) + '  N ' + N.toFixed(0) + ' (UTM 44N)';
+}
+renderer.domElement.addEventListener('pointermove', pick);
+renderer.domElement.addEventListener('pointerup', pick);
+
+addEventListener('resize', () => { camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+const na = $('narrow');
+(function loop(){ requestAnimationFrame(loop); controls.update();
+  const az = Math.atan2(camera.position.x - controls.target.x, camera.position.z - controls.target.z);
+  na.style.transform = 'rotate(' + (az*180/Math.PI) + 'deg)';
+  renderer.render(scene, camera); })();
+build().catch(e => { $('load').textContent = 'Could not load the 3D model on this device. ' + e; });
+</script>
+</body>
+</html>

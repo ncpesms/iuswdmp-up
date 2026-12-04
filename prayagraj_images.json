@@ -1,6 +1,6 @@
 {
  "ortho": {
-  "note": "1 block · George Town pilot · 3 cm",
+  "note": "2 areas \u00b7 George Town and South \u00b7 3 cm",
   "blocks": [
    {
     "name": "George Town",
@@ -18,6 +18,21 @@
     "tileSize": 1024,
     "minZoom": 14,
     "maxZoom": 22
+   },
+   {
+    "name": "South",
+    "bounds": [
+     [
+      25.381612,
+      81.896934
+     ],
+     [
+      25.486208,
+      82.00113
+     ]
+    ],
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/prayagraj_ortho/south/prayagraj_south_cog_utm.tif",
+    "epsg": 32644
    }
   ]
  }

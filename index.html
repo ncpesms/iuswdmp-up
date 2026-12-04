@@ -785,6 +785,58 @@ function gcpSearch(m, lyr, tg, pad){
 
 /* JPG tiles have no transparency, so the blank area outside a survey block comes out white.
    This tile layer clears every white region that touches a tile edge, leaving the map visible around the block. */
+// Cloud-optimised GeoTIFF layer: reads only the parts of one big image that are on screen, straight from Azure.
+// Works for any projected image (here UTM 44N); each map tile is drawn with a small affine warp from the image grid.
+const loadJS = (() => { const seen = {}; return src => seen[src] || (seen[src] = new Promise((ok, bad) => {
+  const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => bad(new Error('could not load ' + src)); document.head.appendChild(s); })); })();
+const COG_LIBS = () => Promise.all([loadJS('https://cdn.jsdelivr.net/npm/geotiff@2.1.3/dist-browser/geotiff.js'),
+                                     loadJS('https://cdn.jsdelivr.net/npm/proj4@2.12.1/dist/proj4.js')]);
+const CogLayer = L.GridLayer.extend({
+  options: {tileSize: 256, white: 248, epsg: 32644},
+  initialize(url, opts){ L.GridLayer.prototype.initialize.call(this, opts); this._url = url; this._ready = null; },
+  _open(){
+    if (this._ready) return this._ready;
+    return this._ready = COG_LIBS().then(async () => {
+      const zone = this.options.epsg - 32600;
+      const fwd = proj4('EPSG:4326', `+proj=utm +zone=${zone} +datum=WGS84 +units=m +no_defs`);
+      const tiff = await GeoTIFF.fromUrl(this._url, {cacheSize: 2000});
+      const n = await tiff.getImageCount(), base = await tiff.getImage(0);
+      const [ox, oy] = base.getOrigin(), [rx] = base.getResolution(), W0 = base.getWidth(), H0 = base.getHeight();
+      const lv = [];
+      for (let i = 0; i < n; i++){ const im = i ? await tiff.getImage(i) : base; lv.push({im, w: im.getWidth(), h: im.getHeight(), res: rx * W0 / im.getWidth()}); }
+      return {fwd, ox, oy, lv, W: W0 * rx, H: H0 * rx};
+    });
+  },
+  createTile(coords, done){
+    const t = document.createElement('canvas'), S = this.getTileSize(); t.width = S.x; t.height = S.y;
+    this._open().then(async c => {
+      const m = this._map, nw = coords.scaleBy(S), p = (dx, dy) => { const ll = m.unproject(nw.add([dx, dy]), coords.z); return c.fwd.forward([ll.lng, ll.lat]); };
+      const U0 = p(0, 0), U1 = p(S.x, 0), U2 = p(0, S.y), U3 = p(S.x, S.y);
+      const xs = [U0[0], U1[0], U2[0], U3[0]], ys = [U0[1], U1[1], U2[1], U3[1]];
+      const need = Math.hypot(U1[0] - U0[0], U1[1] - U0[1]) / S.x;
+      let L0 = c.lv[0]; for (const l of c.lv) if (l.res <= need * 1.01) L0 = l;
+      const x0 = Math.max(0, Math.floor((Math.min(...xs) - c.ox) / L0.res) - 1), x1 = Math.min(L0.w, Math.ceil((Math.max(...xs) - c.ox) / L0.res) + 1);
+      const y0 = Math.max(0, Math.floor((c.oy - Math.max(...ys)) / L0.res) - 1), y1 = Math.min(L0.h, Math.ceil((c.oy - Math.min(...ys)) / L0.res) + 1);
+      if (x1 <= x0 || y1 <= y0) return done(null, t);
+      const ww = x1 - x0, hh = y1 - y0;
+      const ras = await L0.im.readRGB({window: [x0, y0, x1, y1], interleave: true});
+      const px = new Uint8ClampedArray(ww * hh * 4), wt = this.options.white;
+      for (let i = 0, j = 0; i < ww * hh; i++, j += 3){
+        const r = ras[j], g = ras[j + 1], b = ras[j + 2];
+        px[i * 4] = r; px[i * 4 + 1] = g; px[i * 4 + 2] = b; px[i * 4 + 3] = (r >= wt && g >= wt && b >= wt) ? 0 : 255; }
+      const off = document.createElement('canvas'); off.width = ww; off.height = hh; off.getContext('2d').putImageData(new ImageData(px, ww, hh), 0, 0);
+      // affine: image window pixel -> tile pixel
+      const bx = [(U1[0] - U0[0]) / S.x, (U1[1] - U0[1]) / S.x], by = [(U2[0] - U0[0]) / S.y, (U2[1] - U0[1]) / S.y];
+      const det = bx[0] * by[1] - by[0] * bx[1], inv = v => [(by[1] * v[0] - by[0] * v[1]) / det, (-bx[1] * v[0] + bx[0] * v[1]) / det];
+      const a = inv([L0.res, 0]), cc = inv([0, -L0.res]), e = inv([c.ox + x0 * L0.res - U0[0], c.oy - y0 * L0.res - U0[1]]);
+      const ctx = t.getContext('2d'); ctx.imageSmoothingQuality = 'high';
+      ctx.setTransform(a[0], a[1], cc[0], cc[1], e[0], e[1]); ctx.drawImage(off, 0, 0);
+      done(null, t);
+    }).catch(err => { console.warn('COG tile', err); done(null, t); });
+    return t;
+  }
+});
+
 const CutWhiteTiles = L.TileLayer.extend({
   createTile(coords, done){
     const c = document.createElement('canvas'), img = new Image(); img.crossOrigin = 'anonymous';
@@ -1018,6 +1070,7 @@ function cityView(c, tab){
       info = im.info;
       // one picture, one tiled image, or several tiled blocks under a single switch ("blocks":[{name,bounds,tiles,minZoom,maxZoom,tileSize,file}])
       const one = b => { const op = d.opacity||1, pic = b.file ? L.imageOverlay(b.file, b.bounds, {opacity:op, pane:'img'}) : null;
+        if (b.cog) return [new CogLayer(b.cog, {pane:'img', bounds:b.bounds, maxZoom:25, opacity:op, epsg:b.epsg||32644})];
         if (!b.tiles) return [pic];
         const ts = b.tileSize||256, tl = new (/\.jpe?g$/i.test(b.tiles) && b.cutWhite !== false ? CutWhiteTiles : L.TileLayer)(b.tiles, {tileSize:ts, zoomOffset:-Math.round(Math.log2(ts/256)), pane:'img', bounds:b.bounds, minNativeZoom:b.minZoom||14, maxNativeZoom:b.maxZoom||20, maxZoom:25, opacity:op});
         if (pic) tl.once('tileload',()=>pic.setOpacity(0)); return [pic, tl]; };

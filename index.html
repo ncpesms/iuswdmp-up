@@ -1063,7 +1063,7 @@ function cityView(c, tab){
           .then(d => { ec.set(key, {d, w: x1 - bx}); eshow(elast); }).catch(() => { ec.set(key, null); eshow(elast); }); }
       const t = ec.get(key); if (!t) return t === null ? null : undefined;
       const v = t.d[(py - by) * t.w + (px - bx)];
-      return (!isFinite(v) || v < -1000 || (r.nd !== null && Math.abs(v - r.nd) < 1e-3)) ? null : v + (b.offset || 0); };
+      return (!isFinite(v) || v < -1000 || (r.nd !== null && Math.abs(v - r.nd) < 1e-3) || (b.range && (v < b.range[0] || v > b.range[1]))) ? null : v + (b.offset || 0); };
     const eread = (b, k, ll) => {
       if (b.cog) return cread(b, ll);
       const off = Math.round(Math.log2((b.tileSize||512)/256));

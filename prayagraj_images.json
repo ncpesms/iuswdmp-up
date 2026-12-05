@@ -144,6 +144,32 @@
       25.486208,
       82.00113
      ]
+    ],
+    "range": [
+     40,
+     250
+    ]
+   },
+   {
+    "name": "North",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/prayagraj_ortho/north/prayagraj_north_dsm.tif",
+    "epsg": 32644,
+    "dsm": {
+     "pixel": 0.5
+    },
+    "range": [
+     40,
+     250
+    ],
+    "bounds": [
+     [
+      25.523383,
+      81.820308
+     ],
+     [
+      25.581917,
+      81.873835
+     ]
     ]
    },
    {

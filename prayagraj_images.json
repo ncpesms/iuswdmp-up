@@ -1,6 +1,6 @@
 {
  "ortho": {
-  "note": "2 areas · George Town and South · 3 cm",
+  "note": "8 areas · George Town, South and North · 3 cm",
   "blocks": [
    {
     "name": "George Town",
@@ -32,6 +32,96 @@
      ]
     ],
     "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/prayagraj_ortho/south/prayagraj_south_cog_utm.tif",
+    "epsg": 32644
+   },
+   {
+    "name": "North",
+    "bounds": [
+     [
+      25.523493,
+      81.820311
+     ],
+     [
+      25.547956,
+      81.855061
+     ]
+    ],
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/prayagraj_ortho/north/prayagraj_north_1611.tif",
+    "epsg": 32644
+   },
+   {
+    "name": "",
+    "bounds": [
+     [
+      25.536693,
+      81.849924
+     ],
+     [
+      25.572876,
+      81.873767
+     ]
+    ],
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/prayagraj_ortho/north/prayagraj_north_1411.tif",
+    "epsg": 32644
+   },
+   {
+    "name": "",
+    "bounds": [
+     [
+      25.556439,
+      81.833165
+     ],
+     [
+      25.581841,
+      81.861779
+     ]
+    ],
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/prayagraj_ortho/north/prayagraj_north_1711a.tif",
+    "epsg": 32644
+   },
+   {
+    "name": "",
+    "bounds": [
+     [
+      25.540721,
+      81.828158
+     ],
+     [
+      25.564511,
+      81.855981
+     ]
+    ],
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/prayagraj_ortho/north/prayagraj_north_1511.tif",
+    "epsg": 32644
+   },
+   {
+    "name": "",
+    "bounds": [
+     [
+      25.531053,
+      81.814744
+     ],
+     [
+      25.551129,
+      81.829437
+     ]
+    ],
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/prayagraj_ortho/north/prayagraj_north_1711b.tif",
+    "epsg": 32644
+   },
+   {
+    "name": "",
+    "bounds": [
+     [
+      25.522317,
+      81.836545
+     ],
+     [
+      25.531233,
+      81.852452
+     ]
+    ],
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/prayagraj_ortho/north/prayagraj_north_1711c.tif",
     "epsg": 32644
    }
   ]

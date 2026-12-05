@@ -1,6 +1,6 @@
 {
  "ortho": {
-  "note": "8 areas · George Town, South and North · 3 cm",
+  "note": "George Town, South, North and North-west · 3 cm",
   "blocks": [
    {
     "name": "George Town",
@@ -32,6 +32,21 @@
      ]
     ],
     "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/prayagraj_ortho/south/prayagraj_south_cog_utm.tif",
+    "epsg": 32644
+   },
+   {
+    "name": "North-west",
+    "bounds": [
+     [
+      25.532461,
+      81.790823
+     ],
+     [
+      25.572853,
+      81.836186
+     ]
+    ],
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/prayagraj_ortho/north/prayagraj_northwest_ortho.tif",
     "epsg": 32644
    },
    {
@@ -169,6 +184,28 @@
      [
       25.581917,
       81.873835
+     ]
+    ]
+   },
+   {
+    "name": "North-west",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/prayagraj_ortho/north/prayagraj_northwest_dsm.tif",
+    "epsg": 32644,
+    "dsm": {
+     "pixel": 0.5
+    },
+    "range": [
+     40,
+     250
+    ],
+    "bounds": [
+     [
+      25.53246,
+      81.790825
+     ],
+     [
+      25.572851,
+      81.836187
      ]
     ]
    },

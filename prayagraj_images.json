@@ -35,21 +35,6 @@
     "epsg": 32644
    },
    {
-    "name": "North-west",
-    "bounds": [
-     [
-      25.532461,
-      81.790823
-     ],
-     [
-      25.572853,
-      81.836186
-     ]
-    ],
-    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/prayagraj_ortho/north/prayagraj_northwest_ortho.tif",
-    "epsg": 32644
-   },
-   {
     "name": "North",
     "bounds": [
      [
@@ -137,6 +122,21 @@
      ]
     ],
     "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/prayagraj_ortho/north/prayagraj_north_1711c.tif",
+    "epsg": 32644
+   },
+   {
+    "name": "North-west",
+    "bounds": [
+     [
+      25.532461,
+      81.790823
+     ],
+     [
+      25.572853,
+      81.836186
+     ]
+    ],
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/prayagraj_ortho/north/prayagraj_northwest_ortho.tif",
     "epsg": 32644
    }
   ]

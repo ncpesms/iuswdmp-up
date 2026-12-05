@@ -1022,7 +1022,26 @@ function cityView(c, tab){
       img.onerror = () => { ec.set(key, null); eshow(elast); };
       img.src = b.url+'/'+k+'/'+z+'/'+x+'/'+y+'.png';
       return undefined; };
+    const cogOpen = b => b._c || (b._c = COG_LIBS().then(async () => {   // elevation stored as one Float32 COG
+      const tiff = await GeoTIFF.fromUrl(b.cog, {cacheSize: 500}), im = await tiff.getImage(0);
+      const [ox, oy] = im.getOrigin(), [rx, ry] = im.getResolution(), nd = parseFloat(im.getGDALNoData());
+      return {im, ox, oy, rx, ry: Math.abs(ry), W: im.getWidth(), H: im.getHeight(), nd: isNaN(nd) ? null : nd,
+        fwd: proj4('EPSG:4326', `+proj=utm +zone=${(b.epsg||32644)-32600} +datum=WGS84 +units=m +no_defs`)}; }));
+    const cread = (b, ll) => {                         // reads a 128 px block around the point once, then from memory
+      if (!b._r) { b._r = null; cogOpen(b).then(r => { b._r = r; eshow(elast); }).catch(() => { b._r = false; eshow(elast); }); }
+      const r = b._r; if (r === false) return null; if (!r) return undefined;
+      const [ux, uy] = r.fwd.forward([ll.lng, ll.lat]), px = Math.floor((ux - r.ox) / r.rx), py = Math.floor((r.oy - uy) / r.ry);
+      if (px < 0 || py < 0 || px >= r.W || py >= r.H) return null;
+      const B = 128, bx = Math.floor(px / B) * B, by = Math.floor(py / B) * B, key = b.name + '|cog|' + bx + '|' + by;
+      if (!ec.has(key)) { ec.set(key, undefined);
+        const x1 = Math.min(r.W, bx + B), y1 = Math.min(r.H, by + B);
+        r.im.readRasters({window: [bx, by, x1, y1], interleave: true})
+          .then(d => { ec.set(key, {d, w: x1 - bx}); eshow(elast); }).catch(() => { ec.set(key, null); eshow(elast); }); }
+      const t = ec.get(key); if (!t) return t === null ? null : undefined;
+      const v = t.d[(py - by) * t.w + (px - bx)];
+      return (!isFinite(v) || v < -1000 || (r.nd !== null && Math.abs(v - r.nd) < 1e-3)) ? null : v; };
     const eread = (b, k, ll) => {
+      if (b.cog) return cread(b, ll);
       const off = Math.round(Math.log2((b.tileSize||512)/256));
       const z = Math.max(b.minZoom, Math.min(b.maxZoom, Math.round(m.getZoom()) - off));
       const p = tilePx(ll.lat, ll.lng, z), t = grab(b, k, z, p.x, p.y);

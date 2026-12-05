@@ -1,6 +1,6 @@
 {
  "ortho": {
-  "note": "2 areas \u00b7 George Town and South \u00b7 3 cm",
+  "note": "2 areas · George Town and South · 3 cm",
   "blocks": [
    {
     "name": "George Town",
@@ -33,6 +33,28 @@
     ],
     "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/prayagraj_ortho/south/prayagraj_south_cog_utm.tif",
     "epsg": 32644
+   }
+  ]
+ },
+ "elevation": {
+  "blocks": [
+   {
+    "name": "South",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/prayagraj_ortho/south/prayagraj_south_dem_cog.tif",
+    "epsg": 32644,
+    "dsm": {
+     "pixel": 0.5
+    },
+    "bounds": [
+     [
+      25.381612,
+      81.896934
+     ],
+     [
+      25.486208,
+      82.00113
+     ]
+    ]
    }
   ]
  }

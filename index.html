@@ -1256,10 +1256,10 @@ function idfInit(c){
 }
 
 const PAGES = {
-  lidar(c){ return {ids:['outer','blocks','ortho','dem','gcp'], search:true}; },
-  analysis(c){ return {ids:['outer','rivers','catchment','catchments','streams','contours','dem','nrsc','soi','rain'],
+  lidar(c){ return {ids:['outer','blocks','ortho','gcp'], search:true}; },
+  analysis(c){ return {ids:['outer','rivers','catchment','catchments','streams','contours','nrsc','soi','rain'],
     note:'Elevation model based on Copernicus DEM. River basin streams from HydroRIVERS.'}; },
-  drainage(c){ return {ids:['ward','outer','buffer','roads','rivers','drains','flow','photos'],
+  drainage(c){ return {ids:['ward','outer','roads','rivers','drains','flow','photos'],
     note:'Click a drain to trace its route to the river. Flow direction is indicative: worked out from ground levels, river outfalls and drain junctions, to be confirmed with surveyed invert levels.'}; },
   measures(c){
     const html = `<div><h2 style="margin-top:0">Solutions for improvement of the storm water drainage system</h2>

@@ -202,6 +202,9 @@ footer{text-align:center;font-size:11.5px;color:var(--mut);padding:16px;border-t
 .pill2 i b{display:block;height:100%;background:#16a34a}
 .pill2 strong{font-family:var(--mono);font-size:12px}
 .status{background:#6d28d9;color:#fff;border-radius:7px;padding:6px 12px;font-size:12px;font-weight:600}
+.status.live{background:#16a34a;display:inline-flex;align-items:center;gap:8px;box-shadow:0 0 0 0 rgba(22,163,74,.55);animation:liveglow 2s ease-out infinite}
+.status.live i{width:9px;height:9px;border-radius:50%;background:#bbf7d0;box-shadow:0 0 6px 2px #86efac}
+@keyframes liveglow{0%{box-shadow:0 0 0 0 rgba(22,163,74,.55)}70%{box-shadow:0 0 0 10px rgba(22,163,74,0)}100%{box-shadow:0 0 0 0 rgba(22,163,74,0)}}
 .status.wait{background:#b45309}
 .ws{position:relative;min-height:560px;background:#dfe6ee;overflow:hidden}
 .side{position:absolute;left:0;top:0;bottom:0;width:76px;background:#0d1f3c;z-index:600;display:flex;flex-direction:column;padding:6px 0;overflow-y:auto;scrollbar-width:none}
@@ -416,16 +419,16 @@ const CONFIG = {
   // live:true once survey files are uploaded. area = Nagar Nigam area (km², from the project deck).
   // costs: eight numbers in ₹ crore, in the order of the Project Costs table, e.g. costs:[120,80,60,15,10,8,12,5]
   cities: [
-    {id:"lucknow",   name:"Lucknow",   hi:"लखनऊ",     lat:26.8467, lng:80.9462, prefix:"lucknow_",   live:false, area:562.00, wards:110, drains:null, culverts:null, rovers:null, team:null, costs:null},
-    {id:"prayagraj", name:"Prayagraj", hi:"प्रयागराज", lat:25.4358, lng:81.8463, prefix:"prayagraj_", twin3d:{url:"https://iuswdmpstorage.blob.core.windows.net/tiles/prayagraj_3d/georgetown_points/index.html", img:"prayagraj_3d_preview.jpg", name:"George Town", area:"1.3 sq km"}, live:false, area:314.79, wards:null, drains:null, culverts:null, rovers:null, team:null, costs:null},
-    {id:"kanpur",    name:"Kanpur",    hi:"कानपुर",    lat:26.4499, lng:80.3319, prefix:"kanpur_",    live:false, area:265.59, wards:null, drains:null, culverts:null, rovers:null, team:null, costs:null},
+    {id:"lucknow",   name:"Lucknow",   hi:"लखनऊ",     lat:26.8467, lng:80.9462, prefix:"lucknow_",   live:true, area:562.00, wards:110, drains:null, culverts:null, rovers:null, team:null, costs:null},
+    {id:"prayagraj", name:"Prayagraj", hi:"प्रयागराज", lat:25.4358, lng:81.8463, prefix:"prayagraj_", twin3d:{url:"https://iuswdmpstorage.blob.core.windows.net/tiles/prayagraj_3d/georgetown_points/index.html", img:"prayagraj_3d_preview.jpg", name:"George Town", area:"1.3 sq km"}, live:true, area:314.79, wards:null, drains:null, culverts:null, rovers:null, team:null, costs:null},
+    {id:"kanpur",    name:"Kanpur",    hi:"कानपुर",    lat:26.4499, lng:80.3319, prefix:"kanpur_",    live:true, area:265.59, wards:null, drains:null, culverts:null, rovers:null, team:null, costs:null},
     {id:"varanasi",  name:"Varanasi",  hi:"वाराणसी",   lat:25.3176, lng:82.9739, prefix:"",           live:true,  area:149.23, wards:100,  drains:91.4, culverts:309,  rovers:6,
       team:{rovers:6, base:2, members:10}, costs:null,
       // IDF relation  I = a × T^m / t^n   (I in mm/hr, T = return period in years, t = duration in minutes)
       idf:{a:477.89, m:0.357, n:0.67, periods:[1,2,5]},
       progress:{"Primary Drain":[58.5,null], "Secondary & Tertiary":[73.0,null], "GCP Points":[40,null], "Static Points":[3,null], "LiDAR Survey":[48.6,null]}},   // second number = scope total; left null until the client confirms it, so no percentage is shown
-    {id:"jhansi",    name:"Jhansi",    hi:"झाँसी",     lat:25.4484, lng:78.5685, prefix:"jhansi_",    live:false, area:172.22, wards:null, drains:null, culverts:null, rovers:null, team:null, costs:null},
-    {id:"ayodhya",   name:"Ayodhya",   hi:"अयोध्या",   lat:26.7922, lng:82.1998, prefix:"ayodhya_",   live:false, area:87.09,  wards:60, drains:null, culverts:null, rovers:null, team:null, costs:null}
+    {id:"jhansi",    name:"Jhansi",    hi:"झाँसी",     lat:25.4484, lng:78.5685, prefix:"jhansi_",    live:true, area:172.22, wards:null, drains:null, culverts:null, rovers:null, team:null, costs:null},
+    {id:"ayodhya",   name:"Ayodhya",   hi:"अयोध्या",   lat:26.7922, lng:82.1998, prefix:"ayodhya_",   live:true, area:87.09,  wards:60, drains:null, culverts:null, rovers:null, team:null, costs:null}
   ],
 
   // Map layers (GeoJSON files; a layer appears as soon as its file is uploaded)
@@ -654,7 +657,7 @@ const HI = {
 "Incorporate rainwater harvesting, infiltration and retention measures to reduce surface runoff, enhance groundwater recharge and support sustainable urban water management.":"सतही अपवाह घटाने, भूजल पुनर्भरण बढ़ाने और सतत शहरी जल प्रबंधन के लिए वर्षाजल संचयन, रिसाव और जल-धारण के उपाय सम्मिलित करना।",
 "View the cities →":"शहर देखें →",
 "Project coverage":"परियोजना क्षेत्र","Urban Local Bodies (ULBs) in Uttar Pradesh":"उत्तर प्रदेश के नगरीय स्थानीय निकाय","Key cities supported by NCPE":"एनसीपीई द्वारा सहयोग प्राप्त प्रमुख शहर","Survey data live":"सर्वेक्षण आँकड़े उपलब्ध","Data to be added":"आँकड़े जोड़े जाने हैं","Click a city to open it":"शहर खोलने के लिए उस पर क्लिक करें","6 KEY ULBs":"6 प्रमुख निकाय","SUPPORTED BY NCPE":"एनसीपीई द्वारा सहयोग प्राप्त","Sl.":"क्र.","Name of ULB":"निकाय का नाम","Nagar Nigam area (km²)":"नगर निगम क्षेत्रफल (वर्ग किमी)","Status":"स्थिति","Data awaited":"आँकड़े प्रतीक्षित","Total":"योग",
-"Under Progress":"कार्य प्रगति पर","Drains":"नाले","GCPs":"जीसीपी","Map layers":"मानचित्र लेयर","No. of wards":"वार्डों की संख्या","Area (sq. km)":"क्षेत्रफल (वर्ग किमी)",
+"Under Progress":"कार्य प्रगति पर","Data live":"डेटा लाइव","Drains":"नाले","GCPs":"जीसीपी","Map layers":"मानचित्र लेयर","No. of wards":"वार्डों की संख्या","Area (sq. km)":"क्षेत्रफल (वर्ग किमी)",
 "Boundaries":"सीमाएँ","Rivers and terrain":"नदियाँ एवं भू-आकृति","Survey layers":"सर्वेक्षण लेयर","Reference imagery":"संदर्भ चित्र","Rainfall":"वर्षा",
 "Ward Boundary":"वार्ड सीमा","Outer Boundary":"बाहरी सीमा","Buffer Area":"बफर क्षेत्र","Rivers":"नदियाँ","Upstream River Basin":"ऊपरी नदी बेसिन","Natural Drainage Catchments":"प्राकृतिक जलग्रहण क्षेत्र","Natural Drainage Lines":"प्राकृतिक जल निकास रेखाएँ","Contours":"समोच्च रेखाएँ","DEM":"डीईएम","Ortho Image":"ऑर्थो चित्र","Drains & Culverts":"नाले एवं पुलिया","GCP Marked":"चिह्नित जीसीपी","Survey Photos":"सर्वेक्षण फोटो","NRSC Image Procured":"एनआरएससी चित्र (प्राप्त)","Survey of India (SOI)":"भारतीय सर्वेक्षण विभाग (एसओआई)","Rainfall Data (IDF)":"वर्षा आँकड़े (आईडीएफ)",
 "loading…":"लोड हो रहा है…","to be added":"जोड़ा जाना है","file not added yet":"फ़ाइल अभी नहीं जोड़ी गई","IDF curves and table":"आईडीएफ वक्र एवं तालिका",
@@ -922,7 +925,7 @@ function cityView(c, tab){
     <a class="bk" href="#/cities" title="All cities" aria-label="All cities">←</a>
     <div><h1>${c.name}</h1><small>${c.name} Municipal Corporation · ${fmt(c.area,2)} sq km</small></div>
     <div class="pills">${pill('Drains','Primary Drain')}${pill('GCPs','GCP Points')}${pill('LiDAR','LiDAR Survey')}</div>
-    <span class="status ${c.live?'':'wait'}">${c.live?'Under Progress':'Data awaited'}</span>
+    <span class="status ${c.live?'live':'wait'}">${c.live?'<i></i>Data live':'Data awaited'}</span>
   </div>
   <div class="ws" id="ws">
     <aside class="side" aria-label="City sections">
@@ -1237,7 +1240,7 @@ function cities(){
       <div class="legendrow"><span><i style="background:var(--green)"></i>Survey data live</span><span><i style="background:var(--red)"></i>Data to be added</span><span>Click a city to open it</span></div></div>
     <div><div class="key"><b>6 KEY ULBs</b><span>SUPPORTED BY NCPE</span></div>
       <div class="tw"><table><thead><tr><th>Sl.</th><th>Name of ULB</th><th class="n">Nagar Nigam area (km²)</th><th>Status</th></tr></thead>
-      <tbody>${CONFIG.cities.map((c,i)=>`<tr><td>${i+1}</td><td><a href="#/city/${c.id}/progress"><b>${c.name}</b></a> <span style="color:var(--mut)">${c.hi}</span></td><td class="n">${fmt(c.area,2)}</td><td><span class="badge ${c.live?'live':'wait'}">${c.live?'Survey data live':'Data awaited'}</span></td></tr>`).join('')}</tbody>
+      <tbody>${CONFIG.cities.map((c,i)=>`<tr><td>${i+1}</td><td><a href="#/city/${c.id}/progress"><b>${c.name}</b></a> <span style="color:var(--mut)">${c.hi}</span></td><td class="n">${fmt(c.area,2)}</td><td><span class="badge ${c.live?'live':'wait'}">${c.live?'Data live':'Data awaited'}</span></td></tr>`).join('')}</tbody>
       <tfoot><tr><td colspan="2">Total</td><td class="n">${fmt(tot,2)}</td><td></td></tr></tfoot></table></div>
       <p class="note">Technical Associate: ${CONFIG.consultant}</p></div>
   </div></div>`;

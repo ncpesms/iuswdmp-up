@@ -1,17 +1,17 @@
 {
  "heights": {
   "note": "NRSC Cartosat-1 DEM · 2.5 m",
-  "min": 90,
-  "max": 104,
+  "min": 91,
+  "max": 105,
   "blocks": [
    {
     "name": "NRSC DEM",
     "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/nrsc/ayodhya_nrsc_dem.tif",
     "epsg": 32644,
     "kind": "dem",
-    "offset": 63.99,
-    "min": 90,
-    "max": 104,
+    "offset": 64.63,
+    "min": 91,
+    "max": 105,
     "opacity": 0.85,
     "bounds": [
      [
@@ -54,7 +54,7 @@
     "label": "Elevation",
     "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/nrsc/ayodhya_nrsc_dem.tif",
     "epsg": 32644,
-    "offset": 63.99,
+    "offset": 64.63,
     "dsm": {
      "source": "NRSC"
     },

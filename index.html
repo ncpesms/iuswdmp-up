@@ -1086,7 +1086,9 @@ function cityView(c, tab){
     const eshow = ll => { if (!eon || !ll) return; elast = ll;
       const hit = eblocks.filter(b => ll.lat >= b.bounds[0][0] && ll.lat <= b.bounds[1][0] && ll.lng >= b.bounds[0][1] && ll.lng <= b.bounds[1][1]);
       if (!hit.length){ ebox.innerHTML = '<div><small class="hint">Move over a surveyed block to read elevations</small></div>'; return; }
-      const b = hit[0], gl = b.dtm ? eread(b,'dtm',ll) : null, sf = b.dsm ? eread(b,'dsm',ll) : null;
+      let b = hit[0], gl = b.dtm ? eread(b,'dtm',ll) : null, sf = b.dsm ? eread(b,'dsm',ll) : null;
+      for (let i = 1; i < hit.length && !b.dtm && sf === null; i++) {   // block boxes overlap: fall through to the next block with data
+        const nb = hit[i]; if (nb.dtm || !nb.dsm) continue; b = nb; sf = eread(nb,'dsm',ll); }
       const ht = (typeof gl === 'number' && typeof sf === 'number') ? sf - gl
                : ((gl === undefined || sf === undefined) ? undefined : null);
       ebox.innerHTML = (b.dtm ? ecell('Ground', gl) : '') + (b.dsm ? ecell(b.label || 'Surface', sf) : '')

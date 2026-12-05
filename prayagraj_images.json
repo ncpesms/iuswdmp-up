@@ -1,6 +1,6 @@
 {
  "ortho": {
-  "note": "George Town, South, North and North-west · 3 cm",
+  "note": "George Town, South, North and North-west \u00b7 3 cm",
   "blocks": [
    {
     "name": "George Town",
@@ -208,31 +208,11 @@
       81.836187
      ]
     ]
-   },
-   {
-    "name": "NRSC 2.5 m",
-    "label": "Elevation",
-    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/nrsc/prayagraj_nrsc_dem.tif",
-    "epsg": 32644,
-    "offset": 58.39,
-    "dsm": {
-     "source": "NRSC"
-    },
-    "bounds": [
-     [
-      25.247452,
-      81.497926
-     ],
-     [
-      25.75257,
-      82.004158
-     ]
-    ]
    }
   ]
  },
  "heights": {
-  "note": "NRSC Cartosat-1 DEM · 2.5 m",
+  "note": "NRSC Cartosat-1 DEM \u00b7 2.5 m",
   "min": 77,
   "max": 103,
   "blocks": [
@@ -259,7 +239,7 @@
   ]
  },
  "nrsc": {
-  "note": "NRSC Cartosat-1 image · 2.5 m",
+  "note": "NRSC Cartosat-1 image \u00b7 2.5 m",
   "blocks": [
    {
     "name": "NRSC image",

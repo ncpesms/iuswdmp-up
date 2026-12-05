@@ -1,6 +1,6 @@
 {
  "ortho": {
-  "note": "14 blocks · up to 3.2 cm",
+  "note": "14 blocks \u00b7 up to 3.2 cm",
   "blocks": [
    {
     "name": "Ramnagar",
@@ -268,29 +268,273 @@
     ]
    },
    {
-    "name": "NRSC 2.5 m",
-    "label": "Elevation",
-    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/nrsc/varanasi_nrsc_dem.tif",
+    "name": "Badalalpur",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/dsm/varanasi_dsm_badalalpur.tif",
     "epsg": 32644,
-    "offset": 58.89,
     "dsm": {
-     "source": "NRSC"
+     "pixel": 0.5,
+     "min": 68.5,
+     "max": 107.9
     },
+    "range": [
+     50,
+     200
+    ],
     "bounds": [
      [
-      25.121618,
-      82.869223
+      25.35702,
+      82.916866
      ],
      [
-      25.503407,
-      83.131559
+      25.401767,
+      83.020727
+     ]
+    ]
+   },
+   {
+    "name": "Bhakaripur",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/dsm/varanasi_dsm_bhakaripur.tif",
+    "epsg": 32644,
+    "dsm": {
+     "pixel": 0.5,
+     "min": 74.8,
+     "max": 116.1
+    },
+    "range": [
+     50,
+     200
+    ],
+    "bounds": [
+     [
+      25.261848,
+      82.947591
+     ],
+     [
+      25.279572,
+      82.968755
+     ]
+    ]
+   },
+   {
+    "name": "Cantonment Zone",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/dsm/varanasi_dsm_cantonment_zone.tif",
+    "epsg": 32644,
+    "dsm": {
+     "pixel": 0.5,
+     "min": 66.2,
+     "max": 126.8
+    },
+    "range": [
+     50,
+     200
+    ],
+    "bounds": [
+     [
+      25.322713,
+      82.964378
+     ],
+     [
+      25.343578,
+      82.992825
+     ]
+    ]
+   },
+   {
+    "name": "Dafi",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/dsm/varanasi_dsm_dafi.tif",
+    "epsg": 32644,
+    "dsm": {
+     "pixel": 0.5,
+     "min": 63.6,
+     "max": 116.2
+    },
+    "range": [
+     50,
+     200
+    ],
+    "bounds": [
+     [
+      25.236334,
+      82.954494
+     ],
+     [
+      25.267038,
+      83.020628
+     ]
+    ]
+   },
+   {
+    "name": "Lohata",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/dsm/varanasi_dsm_lohata.tif",
+    "epsg": 32644,
+    "dsm": {
+     "pixel": 0.5,
+     "min": 71.8,
+     "max": 104.4
+    },
+    "range": [
+     50,
+     200
+    ],
+    "bounds": [
+     [
+      25.300621,
+      82.923651
+     ],
+     [
+      25.31536,
+      82.941426
+     ]
+    ]
+   },
+   {
+    "name": "Lohtara",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/dsm/varanasi_dsm_lohtara.tif",
+    "epsg": 32644,
+    "dsm": {
+     "pixel": 0.5,
+     "min": 66.4,
+     "max": 135.5
+    },
+    "range": [
+     50,
+     200
+    ],
+    "bounds": [
+     [
+      25.302471,
+      82.946752
+     ],
+     [
+      25.327268,
+      82.977674
+     ]
+    ]
+   },
+   {
+    "name": "Natthupur",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/dsm/varanasi_dsm_natthupur.tif",
+    "epsg": 32644,
+    "dsm": {
+     "pixel": 0.5,
+     "min": 67.6,
+     "max": 121.8
+    },
+    "range": [
+     50,
+     200
+    ],
+    "bounds": [
+     [
+      25.283829,
+      82.939358
+     ],
+     [
+      25.317872,
+      82.960619
+     ]
+    ]
+   },
+   {
+    "name": "Newada",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/dsm/varanasi_dsm_newada.tif",
+    "epsg": 32644,
+    "dsm": {
+     "pixel": 0.5,
+     "min": 69.9,
+     "max": 115.7
+    },
+    "range": [
+     50,
+     200
+    ],
+    "bounds": [
+     [
+      25.262307,
+      82.964153
+     ],
+     [
+      25.284876,
+      82.987457
+     ]
+    ]
+   },
+   {
+    "name": "Pandeypur",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/dsm/varanasi_dsm_pandeypur.tif",
+    "epsg": 32644,
+    "dsm": {
+     "pixel": 0.5,
+     "min": 64.2,
+     "max": 124.9
+    },
+    "range": [
+     50,
+     200
+    ],
+    "bounds": [
+     [
+      25.333214,
+      82.965315
+     ],
+     [
+      25.389394,
+      83.028946
+     ]
+    ]
+   },
+   {
+    "name": "Ramnagar",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/dsm/varanasi_dsm_ramnagar.tif",
+    "epsg": 32644,
+    "dsm": {
+     "pixel": 0.5,
+     "min": 60.2,
+     "max": 132.6
+    },
+    "range": [
+     50,
+     200
+    ],
+    "bounds": [
+     [
+      25.257721,
+      83.015814
+     ],
+     [
+      25.289606,
+      83.045187
+     ]
+    ]
+   },
+   {
+    "name": "Shivpur",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/dsm/varanasi_dsm_shivpur.tif",
+    "epsg": 32644,
+    "dsm": {
+     "pixel": 0.5,
+     "min": 65.2,
+     "max": 123.1
+    },
+    "range": [
+     50,
+     200
+    ],
+    "bounds": [
+     [
+      25.314474,
+      82.930491
+     ],
+     [
+      25.37866,
+      82.977508
      ]
     ]
    }
   ]
  },
  "heights": {
-  "note": "NRSC Cartosat-1 DEM · 2.5 m",
+  "note": "NRSC Cartosat-1 DEM \u00b7 2.5 m",
   "min": 60,
   "max": 80,
   "blocks": [
@@ -317,7 +561,7 @@
   ]
  },
  "nrsc": {
-  "note": "NRSC Cartosat-1 image · 2.5 m",
+  "note": "NRSC Cartosat-1 image \u00b7 2.5 m",
   "blocks": [
    {
     "name": "NRSC image",

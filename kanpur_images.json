@@ -1,6 +1,6 @@
 {
  "heights": {
-  "note": "NRSC Cartosat-1 DEM · 2.5 m",
+  "note": "NRSC Cartosat-1 DEM \u00b7 2.5 m",
   "min": 111,
   "max": 130,
   "blocks": [
@@ -27,7 +27,7 @@
   ]
  },
  "nrsc": {
-  "note": "NRSC Cartosat-1 image · 2.5 m",
+  "note": "NRSC Cartosat-1 image \u00b7 2.5 m",
   "blocks": [
    {
     "name": "NRSC image",
@@ -41,30 +41,6 @@
      ],
      [
       26.626804,
-      80.501613
-     ]
-    ]
-   }
-  ]
- },
- "elevation": {
-  "blocks": [
-   {
-    "name": "NRSC 2.5 m",
-    "label": "Elevation",
-    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/nrsc/kanpur_nrsc_dem.tif",
-    "epsg": 32644,
-    "offset": 60.71,
-    "dsm": {
-     "source": "NRSC"
-    },
-    "bounds": [
-     [
-      26.248184,
-      80.12216
-     ],
-     [
-      26.626808,
       80.501613
      ]
     ]

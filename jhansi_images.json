@@ -1,0 +1,74 @@
+{
+ "heights": {
+  "note": "NRSC Cartosat-1 DEM · 2.5 m",
+  "min": 194,
+  "max": 297,
+  "blocks": [
+   {
+    "name": "NRSC DEM",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/nrsc/jhansi_nrsc_dem.tif",
+    "epsg": 32644,
+    "kind": "dem",
+    "offset": 57.59,
+    "min": 194,
+    "max": 297,
+    "opacity": 0.85,
+    "bounds": [
+     [
+      25.243801,
+      78.366854
+     ],
+     [
+      25.631254,
+      78.75698
+     ]
+    ]
+   }
+  ]
+ },
+ "nrsc": {
+  "note": "NRSC Cartosat-1 image · 2.5 m",
+  "blocks": [
+   {
+    "name": "NRSC image",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/nrsc/jhansi_nrsc_image.tif",
+    "epsg": 32644,
+    "kind": "gray",
+    "bounds": [
+     [
+      25.243804,
+      78.366865
+     ],
+     [
+      25.631256,
+      78.756992
+     ]
+    ]
+   }
+  ]
+ },
+ "elevation": {
+  "blocks": [
+   {
+    "name": "NRSC 2.5 m",
+    "label": "Elevation",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/nrsc/jhansi_nrsc_dem.tif",
+    "epsg": 32644,
+    "offset": 57.59,
+    "dsm": {
+     "source": "NRSC"
+    },
+    "bounds": [
+     [
+      25.243801,
+      78.366854
+     ],
+     [
+      25.631254,
+      78.75698
+     ]
+    ]
+   }
+  ]
+ }
+}

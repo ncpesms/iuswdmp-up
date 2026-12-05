@@ -1,0 +1,74 @@
+{
+ "heights": {
+  "note": "NRSC Cartosat-1 DEM · 2.5 m",
+  "min": 110,
+  "max": 130,
+  "blocks": [
+   {
+    "name": "NRSC DEM",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/nrsc/lucknow_nrsc_dem.tif",
+    "epsg": 32644,
+    "kind": "dem",
+    "offset": 64.13,
+    "min": 110,
+    "max": 130,
+    "opacity": 0.85,
+    "bounds": [
+     [
+      26.624489,
+      80.623757
+     ],
+     [
+      27.000492,
+      81.125418
+     ]
+    ]
+   }
+  ]
+ },
+ "nrsc": {
+  "note": "NRSC Cartosat-1 image · 2.5 m",
+  "blocks": [
+   {
+    "name": "NRSC image",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/nrsc/lucknow_nrsc_image.tif",
+    "epsg": 32644,
+    "kind": "gray",
+    "bounds": [
+     [
+      26.624485,
+      80.623757
+     ],
+     [
+      27.000488,
+      81.125418
+     ]
+    ]
+   }
+  ]
+ },
+ "elevation": {
+  "blocks": [
+   {
+    "name": "NRSC 2.5 m",
+    "label": "Elevation",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/nrsc/lucknow_nrsc_dem.tif",
+    "epsg": 32644,
+    "offset": 64.13,
+    "dsm": {
+     "source": "NRSC"
+    },
+    "bounds": [
+     [
+      26.624489,
+      80.623757
+     ],
+     [
+      27.000492,
+      81.125418
+     ]
+    ]
+   }
+  ]
+ }
+}

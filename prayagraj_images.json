@@ -55,6 +55,74 @@
       82.00113
      ]
     ]
+   },
+   {
+    "name": "NRSC 2.5 m",
+    "label": "Elevation",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/nrsc/prayagraj_nrsc_dem.tif",
+    "epsg": 32644,
+    "offset": 58.39,
+    "dsm": {
+     "source": "NRSC"
+    },
+    "bounds": [
+     [
+      25.247452,
+      81.497926
+     ],
+     [
+      25.75257,
+      82.004158
+     ]
+    ]
+   }
+  ]
+ },
+ "heights": {
+  "note": "NRSC Cartosat-1 DEM · 2.5 m",
+  "min": 77,
+  "max": 103,
+  "blocks": [
+   {
+    "name": "NRSC DEM",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/nrsc/prayagraj_nrsc_dem.tif",
+    "epsg": 32644,
+    "kind": "dem",
+    "offset": 58.39,
+    "min": 77,
+    "max": 103,
+    "opacity": 0.85,
+    "bounds": [
+     [
+      25.247452,
+      81.497926
+     ],
+     [
+      25.75257,
+      82.004158
+     ]
+    ]
+   }
+  ]
+ },
+ "nrsc": {
+  "note": "NRSC Cartosat-1 image · 2.5 m",
+  "blocks": [
+   {
+    "name": "NRSC image",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/nrsc/prayagraj_nrsc_image.tif",
+    "epsg": 32644,
+    "kind": "gray",
+    "bounds": [
+     [
+      25.247454,
+      81.497922
+     ],
+     [
+      25.752572,
+      82.004154
+     ]
+    ]
    }
   ]
  }

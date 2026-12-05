@@ -1,0 +1,74 @@
+{
+ "heights": {
+  "note": "NRSC Cartosat-1 DEM · 2.5 m",
+  "min": 111,
+  "max": 130,
+  "blocks": [
+   {
+    "name": "NRSC DEM",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/nrsc/kanpur_nrsc_dem.tif",
+    "epsg": 32644,
+    "kind": "dem",
+    "offset": 60.71,
+    "min": 111,
+    "max": 130,
+    "opacity": 0.85,
+    "bounds": [
+     [
+      26.248184,
+      80.12216
+     ],
+     [
+      26.626808,
+      80.501613
+     ]
+    ]
+   }
+  ]
+ },
+ "nrsc": {
+  "note": "NRSC Cartosat-1 image · 2.5 m",
+  "blocks": [
+   {
+    "name": "NRSC image",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/nrsc/kanpur_nrsc_image.tif",
+    "epsg": 32644,
+    "kind": "gray",
+    "bounds": [
+     [
+      26.24818,
+      80.12216
+     ],
+     [
+      26.626804,
+      80.501613
+     ]
+    ]
+   }
+  ]
+ },
+ "elevation": {
+  "blocks": [
+   {
+    "name": "NRSC 2.5 m",
+    "label": "Elevation",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/nrsc/kanpur_nrsc_dem.tif",
+    "epsg": 32644,
+    "offset": 60.71,
+    "dsm": {
+     "source": "NRSC"
+    },
+    "bounds": [
+     [
+      26.248184,
+      80.12216
+     ],
+     [
+      26.626808,
+      80.501613
+     ]
+    ]
+   }
+  ]
+ }
+}

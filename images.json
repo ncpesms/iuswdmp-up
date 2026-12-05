@@ -1,1 +1,340 @@
-{"dem":{"file":"varanasi_dem.webp","bounds":[[25.238295,82.916049],[25.40208,83.061986]],"note":"30 m DEM","min":56.9,"max":80.1},"ortho":{"note":"14 blocks · up to 3.2 cm","blocks":[{"name":"Ramnagar","file":"ramnagar_ortho.webp","bounds":[[25.256155,83.014624],[25.291651,83.045603]],"tiles":"https://iuswdmpstorage.blob.core.windows.net/tiles/ramnagar/rmo_{z}_{x}_{y}.webp","tileSize":1024,"minZoom":16,"maxZoom":20},{"name":"Lohata","bounds":[[25.300442,82.923648],[25.315386,82.941423]],"tiles":"https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/lohata/{z}/{x}/{y}.jpg","tileSize":1024,"minZoom":14,"maxZoom":22},{"name":"BHU","bounds":[[25.251077,82.978902],[25.283588,83.005704]],"tiles":"https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/bhu/{z}/{x}/{y}.jpg","tileSize":1024,"minZoom":14,"maxZoom":22},{"name":"Cantonment Zone","bounds":[[25.320702,82.962163],[25.345634,82.994891]],"tiles":"https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/cantontment_zone/{z}/{x}/{y}.jpg","tileSize":1024,"minZoom":14,"maxZoom":22},{"name":"Newada","bounds":[[25.260442,82.96223],[25.286715,82.989429]],"tiles":"https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/newada/{z}/{x}/{y}.jpg","tileSize":1024,"minZoom":14,"maxZoom":22},{"name":"Bhakaripur","bounds":[[25.26006,82.945422],[25.281208,82.970851]],"tiles":"https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/bhakaripur/{z}/{x}/{y}.jpg","tileSize":1024,"minZoom":14,"maxZoom":22},{"name":"Shivpur","bounds":[[25.312476,82.928395],[25.380842,82.979423]],"tiles":"https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/shivpur/{z}/{x}/{y}.jpg","tileSize":1024,"minZoom":14,"maxZoom":22},{"name":"Natthupur","bounds":[[25.281885,82.93744],[25.319792,82.962668]],"tiles":"https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/natthupur/{z}/{x}/{y}.jpg","tileSize":1024,"minZoom":14,"maxZoom":22},{"name":"Badalalpur","bounds":[[25.355415,82.91477],[25.403554,83.023061]],"tiles":"https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/badalalpur/{z}/{x}/{y}.jpg","tileSize":1024,"minZoom":14,"maxZoom":22},{"name":"BLW","bounds":[[25.264206,82.936017],[25.298946,82.975942]],"tiles":"https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/blw/{z}/{x}/{y}.jpg","tileSize":1024,"minZoom":14,"maxZoom":22},{"name":"Sarnath","bounds":[[25.336795,83.002204],[25.384245,83.063763]],"tiles":"https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/sarnath/{z}/{x}/{y}.jpg","tileSize":1024,"minZoom":14,"maxZoom":22},{"name":"Dafi","bounds":[[25.234575,82.952444],[25.268863,83.021881]],"tiles":"https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/dafi/{z}/{x}/{y}.jpg","tileSize":1024,"minZoom":14,"maxZoom":22},{"name":"Pandeypur","bounds":[[25.33149,82.963095],[25.3912,83.03099]],"tiles":"https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/pandeypur/{z}/{x}/{y}.jpg","tileSize":1024,"minZoom":14,"maxZoom":22},{"name":"Lohatara","bounds":[[25.300753,82.944598],[25.329125,82.979693]],"tiles":"https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/lohatara/{z}/{x}/{y}.jpg","tileSize":1024,"minZoom":14,"maxZoom":22}]},"elevation":{"blocks":[{"name":"BLW","tileSize":512,"minZoom":12,"maxZoom":17,"url":"https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/varanasi_dem/blw","dsm":{"min":60.6,"max":159.0,"tiles":193},"bounds":[[25.266054,82.937919],[25.297328,82.974008]]}]}}
+{
+ "ortho": {
+  "note": "14 blocks · up to 3.2 cm",
+  "blocks": [
+   {
+    "name": "Ramnagar",
+    "file": "ramnagar_ortho.webp",
+    "bounds": [
+     [
+      25.256155,
+      83.014624
+     ],
+     [
+      25.291651,
+      83.045603
+     ]
+    ],
+    "tiles": "https://iuswdmpstorage.blob.core.windows.net/tiles/ramnagar/rmo_{z}_{x}_{y}.webp",
+    "tileSize": 1024,
+    "minZoom": 16,
+    "maxZoom": 20
+   },
+   {
+    "name": "Lohata",
+    "bounds": [
+     [
+      25.300442,
+      82.923648
+     ],
+     [
+      25.315386,
+      82.941423
+     ]
+    ],
+    "tiles": "https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/lohata/{z}/{x}/{y}.jpg",
+    "tileSize": 1024,
+    "minZoom": 14,
+    "maxZoom": 22
+   },
+   {
+    "name": "BHU",
+    "bounds": [
+     [
+      25.251077,
+      82.978902
+     ],
+     [
+      25.283588,
+      83.005704
+     ]
+    ],
+    "tiles": "https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/bhu/{z}/{x}/{y}.jpg",
+    "tileSize": 1024,
+    "minZoom": 14,
+    "maxZoom": 22
+   },
+   {
+    "name": "Cantonment Zone",
+    "bounds": [
+     [
+      25.320702,
+      82.962163
+     ],
+     [
+      25.345634,
+      82.994891
+     ]
+    ],
+    "tiles": "https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/cantontment_zone/{z}/{x}/{y}.jpg",
+    "tileSize": 1024,
+    "minZoom": 14,
+    "maxZoom": 22
+   },
+   {
+    "name": "Newada",
+    "bounds": [
+     [
+      25.260442,
+      82.96223
+     ],
+     [
+      25.286715,
+      82.989429
+     ]
+    ],
+    "tiles": "https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/newada/{z}/{x}/{y}.jpg",
+    "tileSize": 1024,
+    "minZoom": 14,
+    "maxZoom": 22
+   },
+   {
+    "name": "Bhakaripur",
+    "bounds": [
+     [
+      25.26006,
+      82.945422
+     ],
+     [
+      25.281208,
+      82.970851
+     ]
+    ],
+    "tiles": "https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/bhakaripur/{z}/{x}/{y}.jpg",
+    "tileSize": 1024,
+    "minZoom": 14,
+    "maxZoom": 22
+   },
+   {
+    "name": "Shivpur",
+    "bounds": [
+     [
+      25.312476,
+      82.928395
+     ],
+     [
+      25.380842,
+      82.979423
+     ]
+    ],
+    "tiles": "https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/shivpur/{z}/{x}/{y}.jpg",
+    "tileSize": 1024,
+    "minZoom": 14,
+    "maxZoom": 22
+   },
+   {
+    "name": "Natthupur",
+    "bounds": [
+     [
+      25.281885,
+      82.93744
+     ],
+     [
+      25.319792,
+      82.962668
+     ]
+    ],
+    "tiles": "https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/natthupur/{z}/{x}/{y}.jpg",
+    "tileSize": 1024,
+    "minZoom": 14,
+    "maxZoom": 22
+   },
+   {
+    "name": "Badalalpur",
+    "bounds": [
+     [
+      25.355415,
+      82.91477
+     ],
+     [
+      25.403554,
+      83.023061
+     ]
+    ],
+    "tiles": "https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/badalalpur/{z}/{x}/{y}.jpg",
+    "tileSize": 1024,
+    "minZoom": 14,
+    "maxZoom": 22
+   },
+   {
+    "name": "BLW",
+    "bounds": [
+     [
+      25.264206,
+      82.936017
+     ],
+     [
+      25.298946,
+      82.975942
+     ]
+    ],
+    "tiles": "https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/blw/{z}/{x}/{y}.jpg",
+    "tileSize": 1024,
+    "minZoom": 14,
+    "maxZoom": 22
+   },
+   {
+    "name": "Sarnath",
+    "bounds": [
+     [
+      25.336795,
+      83.002204
+     ],
+     [
+      25.384245,
+      83.063763
+     ]
+    ],
+    "tiles": "https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/sarnath/{z}/{x}/{y}.jpg",
+    "tileSize": 1024,
+    "minZoom": 14,
+    "maxZoom": 22
+   },
+   {
+    "name": "Dafi",
+    "bounds": [
+     [
+      25.234575,
+      82.952444
+     ],
+     [
+      25.268863,
+      83.021881
+     ]
+    ],
+    "tiles": "https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/dafi/{z}/{x}/{y}.jpg",
+    "tileSize": 1024,
+    "minZoom": 14,
+    "maxZoom": 22
+   },
+   {
+    "name": "Pandeypur",
+    "bounds": [
+     [
+      25.33149,
+      82.963095
+     ],
+     [
+      25.3912,
+      83.03099
+     ]
+    ],
+    "tiles": "https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/pandeypur/{z}/{x}/{y}.jpg",
+    "tileSize": 1024,
+    "minZoom": 14,
+    "maxZoom": 22
+   },
+   {
+    "name": "Lohatara",
+    "bounds": [
+     [
+      25.300753,
+      82.944598
+     ],
+     [
+      25.329125,
+      82.979693
+     ]
+    ],
+    "tiles": "https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/lohatara/{z}/{x}/{y}.jpg",
+    "tileSize": 1024,
+    "minZoom": 14,
+    "maxZoom": 22
+   }
+  ]
+ },
+ "elevation": {
+  "blocks": [
+   {
+    "name": "BLW",
+    "tileSize": 512,
+    "minZoom": 12,
+    "maxZoom": 17,
+    "url": "https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/varanasi_dem/blw",
+    "dsm": {
+     "min": 60.6,
+     "max": 159.0,
+     "tiles": 193
+    },
+    "bounds": [
+     [
+      25.266054,
+      82.937919
+     ],
+     [
+      25.297328,
+      82.974008
+     ]
+    ]
+   },
+   {
+    "name": "NRSC 2.5 m",
+    "label": "Elevation",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/nrsc/varanasi_nrsc_dem.tif",
+    "epsg": 32644,
+    "offset": 58.89,
+    "dsm": {
+     "source": "NRSC"
+    },
+    "bounds": [
+     [
+      25.121618,
+      82.869223
+     ],
+     [
+      25.503407,
+      83.131559
+     ]
+    ]
+   }
+  ]
+ },
+ "heights": {
+  "note": "NRSC Cartosat-1 DEM · 2.5 m",
+  "min": 60,
+  "max": 80,
+  "blocks": [
+   {
+    "name": "NRSC DEM",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/nrsc/varanasi_nrsc_dem.tif",
+    "epsg": 32644,
+    "kind": "dem",
+    "offset": 58.89,
+    "min": 60,
+    "max": 80,
+    "opacity": 0.85,
+    "bounds": [
+     [
+      25.121618,
+      82.869223
+     ],
+     [
+      25.503407,
+      83.131559
+     ]
+    ]
+   }
+  ]
+ },
+ "nrsc": {
+  "note": "NRSC Cartosat-1 image · 2.5 m",
+  "blocks": [
+   {
+    "name": "NRSC image",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/nrsc/varanasi_nrsc_image.tif",
+    "epsg": 32644,
+    "kind": "gray",
+    "bounds": [
+     [
+      25.121621,
+      82.869237
+     ],
+     [
+      25.503409,
+      83.131574
+     ]
+    ]
+   }
+  ]
+ }
+}

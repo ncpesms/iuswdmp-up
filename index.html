@@ -1091,6 +1091,7 @@ function cityView(c, tab){
         const nb = hit[i]; if (nb.dtm || !nb.dsm) continue; b = nb; sf = eread(nb,'dsm',ll); }
       const ht = (typeof gl === 'number' && typeof sf === 'number') ? sf - gl
                : ((gl === undefined || sf === undefined) ? undefined : null);
+      if (!b.dtm && sf === null){ ebox.innerHTML = '<div><small class="hint">No drone heights at this point</small></div>'; return; }
       ebox.innerHTML = (b.dtm ? ecell('Ground', gl) : '') + (b.dsm ? ecell(b.label || 'Surface', sf) : '')
         + (b.dtm && b.dsm ? ecell('Height', ht) : '') + `<div><small>Block</small><b>${b.name}</b></div>`; };
     const emv = e => eshow(e.latlng);

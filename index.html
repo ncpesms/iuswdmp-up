@@ -1082,16 +1082,17 @@ function cityView(c, tab){
       const ix = Math.min(t.w-1, Math.floor(p.fx*t.w)), iy = Math.min(t.w-1, Math.floor(p.fy*t.w)), i = (iy*t.w + ix)*4;
       if (t.d[i+3] < 128) return null;
       return -10000 + (t.d[i]*65536 + t.d[i+1]*256 + t.d[i+2]) * 0.1; };
-    const ecell = (label, v) => `<div><small>${label}</small><b>${v === undefined ? '…' : (v === null ? '—' : fmt(v,1)+' m')}</b></div>`;
+    const ecell = (label, v) => `<div><small>${label}</small><b>${v === undefined ? '…' : (v === null ? '—' : v.toFixed(3)+' m')}</b></div>`;
     const eshow = ll => { if (!eon || !ll) return; elast = ll;
       const hit = eblocks.filter(b => ll.lat >= b.bounds[0][0] && ll.lat <= b.bounds[1][0] && ll.lng >= b.bounds[0][1] && ll.lng <= b.bounds[1][1]);
-      if (!hit.length){ ebox.innerHTML = '<div><small class="hint">Move over a surveyed block to read elevations</small></div>'; return; }
+      if (!hit.length){ ebox.hidden = true; return; }
       let b = hit[0], gl = b.dtm ? eread(b,'dtm',ll) : null, sf = b.dsm ? eread(b,'dsm',ll) : null;
       for (let i = 1; i < hit.length && !b.dtm && sf === null; i++) {   // block boxes overlap: fall through to the next block with data
         const nb = hit[i]; if (nb.dtm || !nb.dsm) continue; b = nb; sf = eread(nb,'dsm',ll); }
       const ht = (typeof gl === 'number' && typeof sf === 'number') ? sf - gl
                : ((gl === undefined || sf === undefined) ? undefined : null);
-      if (!b.dtm && sf === null){ ebox.innerHTML = '<div><small class="hint">No drone heights at this point</small></div>'; return; }
+      if (!b.dtm && sf === null){ ebox.hidden = true; return; }
+      ebox.hidden = false;
       ebox.innerHTML = (b.dtm ? ecell('Ground', gl) : '') + (b.dsm ? ecell(b.label || 'Surface', sf) : '')
         + (b.dtm && b.dsm ? ecell('Height', ht) : '') + `<div><small>Block</small><b>${b.name}</b></div>`; };
     const emv = e => eshow(e.latlng);

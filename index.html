@@ -376,10 +376,33 @@ html[lang="hi"] .land .enter small,html[lang="hi"] .land h1 .en{display:none}
 .wsph .mx{border:0;background:none;cursor:pointer;font-size:14px;color:var(--mut)}
 .wsch{width:100%;height:170px;display:block;margin-top:4px}.wsch text{font:500 10px var(--mono);fill:#64748b}.wsch .g{stroke:#e5eaf2}.wsch .pl{fill:none;stroke:#0b7d6e;stroke-width:2.2;vector-effect:non-scaling-stroke}.wsch .cur{stroke:#111;stroke-dasharray:3 3}
 .wsnote{font-size:10.5px;color:var(--mut)}.wsnote b{color:var(--txt)}
-.wsmsg{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:600;background:var(--navy);color:#fff;border-radius:99px;padding:7px 16px;font:600 12px var(--sans)}.wsmsg[hidden]{display:none}
+.wsmsg{position:absolute;left:50%;top:62px;transform:translateX(-50%);z-index:600;background:var(--navy);color:#fff;border-radius:99px;padding:7px 16px;font:600 12px var(--sans)}.wsmsg[hidden]{display:none}
 .mapbox.wsdrag::after{content:"Drop KMZ / KML files here";position:absolute;inset:10px;z-index:700;border:3px dashed var(--blue);border-radius:14px;background:rgba(21,101,192,.08);display:flex;align-items:center;justify-content:center;font:700 18px var(--sans);color:var(--navy)}
 .mapbox.wspick .leaflet-container{cursor:crosshair}
+.wsgt{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:565;display:flex;gap:2px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:3px;box-shadow:0 4px 16px rgba(10,42,102,.16)}
+.wsgt button{border:0;background:none;border-radius:7px;padding:7px 11px;font:600 12.5px var(--sans);color:var(--navy);cursor:pointer;white-space:nowrap}.wsgt button:hover{background:var(--sky)}.wsgt button.on{background:var(--navy);color:#fff}
+.wsdlg{position:absolute;left:300px;top:62px;width:300px;z-index:590;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(10,42,102,.25);padding:10px 12px;font-size:12px}
+.wsdlg[hidden]{display:none}.wsdh{display:flex;align-items:center;margin-bottom:6px}.wsdh b{flex:1;font-size:14px;color:var(--navy)}.wsdh .mx{border:0;background:none;cursor:pointer;font-size:14px;color:var(--mut)}
+.wsdlg label{display:block;font-weight:600;color:var(--mut);margin:6px 0 0;font-size:11px}
+.wsdlg input:not([type=color]):not([type=range]):not([type=checkbox]),.wsdlg select,.wsdlg textarea{display:block;width:100%;border:1px solid var(--line);border-radius:7px;padding:6px 8px;font:500 12.5px var(--sans);color:var(--txt);margin-top:2px}
+.wsdlg textarea{resize:vertical}.wsst{display:flex;flex-wrap:wrap;gap:6px 12px;margin:8px 0 2px;align-items:center;color:var(--mut);font-weight:600;font-size:11px}.wsst span{display:flex;align-items:center;gap:4px}
+.wsst input[type=color]{width:26px;height:22px;border:1px solid var(--line);border-radius:5px;padding:0;background:none}.wsst input[type=range]{width:80px}.wsst select{border:1px solid var(--line);border-radius:5px;font-size:12px}
+.wsms{background:var(--sky);border-radius:7px;padding:6px 8px;margin-top:8px;color:var(--mut)}.wsms b{color:var(--txt)}
+.wshint{color:var(--mut);font-size:10.5px;margin-top:6px}.wsbtns{display:flex;gap:6px;margin-top:10px}.wsbtns span{flex:1}
+.wsbtns button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 12px;font:600 12px var(--sans);color:var(--navy);cursor:pointer}.wsbtns .pri{background:var(--navy);color:#fff;border-color:var(--navy)}
+.wsvx{background:#fff;border:2.5px solid #111;border-radius:50%;cursor:move}.wsvx.first{border-color:#16a34a}
+.wspin i{display:block;width:22px;height:22px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.45);cursor:move}
+.mapbox.wsdrawing .leaflet-container{cursor:crosshair}
+.leaflet-tooltip.wslab{background:rgba(255,255,255,.85);border:0;box-shadow:none;font:600 11px var(--sans);color:#111;padding:1px 5px}.leaflet-tooltip.wslab::before{display:none}
+.wsact{display:flex;gap:6px;margin:6px 0}.wsact button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 9px;font:600 11.5px var(--sans);color:var(--navy);cursor:pointer}
+.wsdt{display:flex;align-items:center;gap:6px;font-size:11.5px;margin-bottom:4px}.wsdt label{flex:1;display:flex;align-items:center;gap:5px;color:var(--mut)}
+.wsdt button,.wsdi button[data-e],.wsdi button[data-d]{border:1px solid var(--line);background:#fff;border-radius:7px;padding:3px 8px;font:600 11px var(--sans);color:var(--navy);cursor:pointer}
+.wsdt button.warn,.wsdi button.warn{background:#fee2e2;border-color:#fca5a5;color:#b91c1c}
+.wsdi{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid #eef2f7}.wsico{font-size:15px;width:18px;text-align:center}
+.wsdn{flex:1;min-width:0;text-align:left;border:0;background:none;cursor:pointer;font:600 12px var(--sans);color:var(--txt);padding:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wsdn small{display:block;font-weight:500;color:var(--mut);font-size:10.5px}
+.wsec small{text-transform:none;letter-spacing:0;font-family:var(--sans)}
 @media(max-width:900px){.wsprof{left:8px;right:8px}}
+@media(max-width:900px){.wsdlg{left:8px;right:8px;width:auto}.wsgt{top:auto;bottom:12px}}
 @media(max-width:900px){
  .rpanel{position:static;width:auto;margin:10px}
  .cpage{position:static}
@@ -1370,24 +1393,29 @@ const WS_LIBS = () => Promise.all([loadJS('https://cdn.jsdelivr.net/npm/jszip@3.
                                    loadJS('https://cdn.jsdelivr.net/npm/@tmcw/togeojson@7.1.4/dist/togeojson.umd.js')]);
 const wesc = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
 const WS_COLORS = ['#e11d48','#7c3aed','#0891b2','#ea580c','#16a34a','#db2777','#2563eb','#ca8a04'];
-const WS_STYLE_KEYS = ['description','styleUrl','styleHash','styleMapHash','stroke','stroke-opacity','stroke-width','fill','fill-opacity','icon','icon-color','icon-opacity','icon-scale','icon-offset','icon-offset-units','label-scale','label-color','label-opacity','visibility','_file','_i'];
+const WS_STYLE_KEYS = ['_hide','description','styleUrl','styleHash','styleMapHash','stroke','stroke-opacity','stroke-width','fill','fill-opacity','icon','icon-color','icon-opacity','icon-scale','icon-offset','icon-offset-units','label-scale','label-color','label-opacity','visibility','_file','_i'];
 const WS_PANEL = `<div class="ph" style="display:block"><div class="k">Office tool · files stay on this computer</div><h2>KMZ Workstation</h2></div>
   <div class="pb">
     <label class="wsdrop" id="wsDrop"><input type="file" id="wsFile" accept=".kmz,.kml" multiple hidden><b>+ Open KMZ / KML</b><small>or drag the files onto the map</small></label>
+    <div class="wsec">My drawings <small>(kept in this browser)</small></div>
+    <div id="wsDraw"></div>
+    <div class="wsec">Opened files</div>
     <div id="wsList"></div>
     <div class="wsec">Tools</div>
     <button class="wsb" id="wsProf">⛰ Elevation along a line</button>
     <div class="wsrow"><button class="wsb" id="wsCmp">⇄ Compare with portal drains</button><select id="wsTol" title="How close a line must be to a portal drain to count as the same drain"><option value="10">10 m</option><option value="15" selected>15 m</option><option value="25">25 m</option></select></div>
     <div id="wsCmpRes"></div>
     <div class="wsrow"><button class="wsb" id="wsExK">⤓ Export KMZ</button><button class="wsb" id="wsExG">⤓ Export GeoJSON</button></div>
-    <p class="note">Measure length or area with the ruler button on the map. Switch portal layers (ortho, drains, wards…) on and off in Map layers.</p>
+    <p class="note">Draw with 📍 Placemark, 〰 Path and ⬠ Polygon at the top of the map, like Google Earth. Measure with the ruler button. Switch portal layers (ortho, drains, wards…) on and off in Map layers.</p>
   </div>`;
 
 function wsInit(c, m, pad){
   const files = [], listEl = $('#wsList'), cmpEl = $('#wsCmpRes'), box = $('.mapbox');
   m.createPane('kmz').style.zIndex = 460;
   const hl = L.layerGroup().addTo(m);                       // compare and profile highlights
-  let profMode = false, nextColor = 0;
+  let profMode = false, nextColor = 0, ed = null;
+  const D = {id:'draw', isDraw:true, name:'My drawings', assets:{}, urls:{}, dir:'', color:'#facc15', on:true, gj:{type:'FeatureCollection', features:[]}, path:() => null, url:() => null}, DKEY = 'iuswdmp_ws_' + c.id;
+  try { const g = JSON.parse(localStorage.getItem(DKEY) || 'null'); if (g && Array.isArray(g.features)) D.gj.features = g.features.filter(x => x && x.geometry); } catch(e){}
   const rad = Math.PI/180, A = 6378137, E2 = 0.00669437999014;
   const radii = lat => { const s = Math.sin(lat*rad), w = 1 - E2*s*s; return [A*(1-E2)/Math.pow(w,1.5), A/Math.sqrt(w)]; };
   const segLen = (p,q) => { const [M,N] = radii((p[1]+q[1])/2); return Math.hypot((q[0]-p[0])*rad*N*Math.cos((p[1]+q[1])/2*rad), (q[1]-p[1])*rad*M); };
@@ -1411,8 +1439,9 @@ function wsInit(c, m, pad){
     const meas = L1.length ? `<div class="wsm">Length <b>${fLen(L1.reduce((t,cs)=>t+lineLen(cs),0))}</b></div>` : P1.length ? `<div class="wsm">Area <b>${fArea(P1.reduce((t,pp)=>t+ringArea(pp[0]),0))}</b></div>` : '';
     const rows = Object.entries(p).filter(([k,v]) => !WS_STYLE_KEYS.includes(k) && k !== 'name' && v !== null && v !== '' && typeof v !== 'object').slice(0, 30)
       .map(([k,v]) => `<tr><td>${wesc(k)}</td><td>${wesc(v)}</td></tr>`).join('');
-    const desc = p.description ? clean(typeof p.description === 'object' ? p.description.value : p.description, f) : '';
-    return `<div class="wspop"><b class="wst">${wesc(p.name || '(no name)')}</b><small>${wesc(f.name)}</small>${meas}${desc ? `<div class="wsd">${desc}</div>` : ''}${rows && !/<table/i.test(desc) ? `<table class="wstb">${rows}</table>` : ''}</div>`; };
+    const desc = !p.description ? '' : f.isDraw ? wesc(p.description).replace(/\n/g, '<br>') : clean(typeof p.description === 'object' ? p.description.value : p.description, f);
+    const k = f.isDraw ? D.gj.features.indexOf(ft) : -1, acts = f.isDraw ? `<div class="wsact"><button data-ed="${k}">✎ Edit</button>${L1.length ? `<button data-pr="${k}">⛰ Elevation</button>` : ''}<button data-dl="${k}">🗑 Delete</button></div>` : '';
+    return `<div class="wspop"><b class="wst">${wesc(p.name || '(no name)')}</b><small>${wesc(f.isDraw ? 'My drawings' + (p.category ? ' · ' + p.category : '') : f.name)}</small>${meas}${acts}${desc ? `<div class="wsd">${desc}</div>` : ''}${rows && !f.isDraw && !/<table/i.test(desc) ? `<table class="wstb">${rows}</table>` : ''}</div>`; };
 
   async function read(file){
     await WS_LIBS();
@@ -1434,16 +1463,23 @@ function wsInit(c, m, pad){
       const parts = (f.dir + src).split('/'), out = []; parts.forEach(s => s === '..' ? out.pop() : s && s !== '.' && out.push(s)); const k = out.join('/');
       return f.assets[k] ? k : f.assets[src] ? src : null; };
     f.url = src => { const k = f.path(src); if (!k) return null; return f.urls[k] || (f.urls[k] = URL.createObjectURL(f.assets[k])); };
-    f.layer = L.geoJSON(f.gj, {pane:'kmz',
-      style: ft => ({color: ft.properties.stroke || f.color, weight: 4, opacity: .95, fillColor: ft.properties.fill || f.color, fillOpacity: .18}),
-      pointToLayer: (ft, ll) => L.circleMarker(ll, {pane:'kmz', radius: 6.5, color:'#fff', weight: 2, fillColor: ft.properties['icon-color'] || f.color, fillOpacity: 1}),
-      onEachFeature: (ft, l) => { l.bindPopup(() => popup(ft, f), {maxWidth: 420, minWidth: 260});
-        if (lines(ft.geometry).length) l.on('click', e => { if (!profMode) return; L.DomEvent.stop(e); l.closePopup(); profile(ft, f); }); }}).addTo(m);
-    f.stats = {lines: 0, km: 0, points: 0, shapes: 0, photos: Object.keys(f.assets).filter(k => /\.(jpe?g|png|gif|webp)$/i.test(k)).length};
-    f.gj.features.forEach(x => { const ls = lines(x.geometry), ps = polys(x.geometry);
-      if (ls.length){ f.stats.lines++; f.stats.km += ls.reduce((t,cs)=>t+lineLen(cs),0)/1000; } else if (ps.length) f.stats.shapes++; else f.stats.points++; });
+    makeLayer(f); stats(f);
     files.push(f); render(); try { m.fitBounds(f.layer.getBounds(), pad()); } catch(e){}
   }
+  function makeLayer(f){
+    if (f.layer) m.removeLayer(f.layer);
+    f.layer = L.geoJSON({type:'FeatureCollection', features: f.gj.features.filter(x => !(f.isDraw && (x === (ed && ed.orig) || x.properties._hide)))}, {pane:'kmz',
+      style: ft => { const p = ft.properties; if (/Point/.test(ft.geometry.type)) return {color:'#fff', weight: 2, fillColor: p['icon-color'] || f.color, fillOpacity: 1}; return {color: p.stroke || f.color, weight: +p['stroke-width'] || 4, opacity: .95, fillColor: p.fill || f.color, fillOpacity: p['fill-opacity'] != null ? +p['fill-opacity'] : .18}; },
+      pointToLayer: (ft, ll) => L.circleMarker(ll, {pane:'kmz', radius: 7, color:'#fff', weight: 2, fillColor: ft.properties['icon-color'] || f.color, fillOpacity: 1}),
+      onEachFeature: (ft, l) => { if (f.isDraw && ft.properties.name && ft.geometry.type === 'Point') l.bindTooltip(wesc(ft.properties.name), {permanent: true, direction: 'right', className: 'wslab', offset: [8, 0]});
+        l.on('click', e => { if (ed) return; L.DomEvent.stop(e);
+          if (profMode && lines(ft.geometry).length) return profile(ft, f);
+          L.popup({maxWidth: 420, minWidth: 260}).setLatLng(e.latlng).setContent(popup(ft, f)).openOn(m); }); }});
+    if (f.on) f.layer.addTo(m); }
+  function stats(f){ f.stats = {lines: 0, km: 0, points: 0, shapes: 0, photos: Object.keys(f.assets).filter(k => /\.(jpe?g|png|gif|webp)$/i.test(k)).length};
+    f.gj.features.forEach(x => { const ls = lines(x.geometry), ps = polys(x.geometry);
+      if (ls.length){ f.stats.lines++; f.stats.km += ls.reduce((t,cs)=>t+lineLen(cs),0)/1000; } else if (ps.length) f.stats.shapes++; else f.stats.points++; }); }
+  const all = () => (D.gj.features.length ? [D] : []).concat(files);
   async function open(list){ for (const file of list){ if (!/\.(kmz|kml)$/i.test(file.name)){ say(file.name + ': only .kmz or .kml files'); continue; }
       try { say('Opening ' + file.name + '…'); await read(file); } catch(e){ say(file.name + ': ' + (e.message || 'could not be opened')); } } }
   function render(){
@@ -1460,13 +1496,16 @@ function wsInit(c, m, pad){
   box.addEventListener('dragover', e => { e.preventDefault(); box.classList.add('wsdrag'); });
   box.addEventListener('dragleave', e => { if (e.target === box || !box.contains(e.relatedTarget)) box.classList.remove('wsdrag'); });
   box.addEventListener('drop', e => { e.preventDefault(); box.classList.remove('wsdrag'); open([...e.dataTransfer.files]); });
-  m.on('popupopen', e => { const el = e.popup.getElement(); el && el.querySelectorAll('img[data-full]').forEach(i => i.onclick = () => window.open(i.dataset.full, '_blank')); });
+  m.on('popupopen', e => { if (ed){ m.closePopup(e.popup); return; } const el = e.popup.getElement(); if (!el) return; el.querySelectorAll('img[data-full]').forEach(i => i.onclick = () => window.open(i.dataset.full, '_blank'));
+    el.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => { m.closePopup(); edit(D.gj.features[+b.dataset.ed]); });
+    el.querySelectorAll('[data-pr]').forEach(b => b.onclick = () => { m.closePopup(); profile(D.gj.features[+b.dataset.pr], D); });
+    el.querySelectorAll('[data-dl]').forEach(b => b.onclick = () => { m.closePopup(); delDraw(D.gj.features[+b.dataset.dl]); }); });
 
   /* ---- elevation along a line, read from the drone DSM ---- */
   const pbox = document.createElement('div'); pbox.className = 'wsprof'; pbox.hidden = true; box.appendChild(pbox);
   L.DomEvent.disableClickPropagation(pbox); L.DomEvent.disableScrollPropagation(pbox);
   const setProf = v => { profMode = v; $('#wsProf').classList.toggle('on', v); box.classList.toggle('wspick', v); if (v) say('Click a KMZ line on the map'); };
-  $('#wsProf').onclick = () => { if (!files.some(f => f.stats.lines)) return say('Open a KMZ with lines first'); setProf(!profMode); };
+  $('#wsProf').onclick = () => { if (!all().some(f => f.stats.lines)) return say('Open a KMZ or draw a path first'); setProf(!profMode); };
   async function profile(ft, f){
     setProf(false);
     const cs = lines(ft.geometry).reduce((a,b) => lineLen(b) > lineLen(a) ? b : a), tot = lineLen(cs);
@@ -1502,8 +1541,8 @@ function wsInit(c, m, pad){
 
   /* ---- which KMZ lines are already in the portal's drain layer ---- */
   $('#wsCmp').onclick = async () => {
-    const mine = files.filter(f => f.on).flatMap(f => f.gj.features.filter(x => lines(x.geometry).length).map(x => ({x, f})));
-    if (!mine.length) return say('Open a KMZ with lines first');
+    const mine = all().filter(f => f.on).flatMap(f => f.gj.features.filter(x => lines(x.geometry).length).map(x => ({x, f})));
+    if (!mine.length) return say('Open a KMZ or draw a path first');
     const d = CONFIG.layers.find(l => l.id === 'drains'), gj = d && await loadData(c, d);
     if (!gj || !(gj.features || []).length){ cmpEl.innerHTML = `<p class="wsempty">${c.name} has no drain layer on the portal to compare with.</p>`; return; }
     const tol = +$('#wsTol').value, lat0 = c.lat * rad, kx = 111320 * Math.cos(lat0), ky = 110574, xy = q => [q[0] * kx, q[1] * ky], G = 60, grid = new Map();
@@ -1530,7 +1569,7 @@ function wsInit(c, m, pad){
   const save = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
   const stamp = () => new Date().toISOString().slice(0,10);
   const plain = (p, f) => { const o = {}; Object.entries(p).forEach(([k,v]) => { if (!WS_STYLE_KEYS.includes(k) && typeof v !== 'object') o[k] = v; }); o.source_file = f.name; return o; };
-  $('#wsExG').onclick = () => { const on = files.filter(f => f.on); if (!on.length) return say('Open a file first');
+  $('#wsExG').onclick = () => { const on = all().filter(f => f.on); if (!on.length) return say('Open a file first');
     const fc = {type:'FeatureCollection', features: on.flatMap(f => f.gj.features.map(x => ({type:'Feature', geometry: x.geometry, properties: plain(x.properties, f)})))};
     save(new Blob([JSON.stringify(fc)], {type:'application/geo+json'}), `iuswdmp_${c.id}_workstation_${stamp()}.geojson`); };
   const xe = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[ch]));
@@ -1543,20 +1582,111 @@ function wsInit(c, m, pad){
     : g.type === 'MultiLineString' ? `<MultiGeometry>${g.coordinates.map(q => kgeom({type:'LineString', coordinates: q})).join('')}</MultiGeometry>`
     : g.type === 'MultiPolygon' ? `<MultiGeometry>${g.coordinates.map(q => kgeom({type:'Polygon', coordinates: q})).join('')}</MultiGeometry>`
     : g.type === 'GeometryCollection' ? `<MultiGeometry>${g.geometries.map(kgeom).join('')}</MultiGeometry>` : '';
-  $('#wsExK').onclick = async () => { const on = files.filter(f => f.on); if (!on.length) return say('Open a file first'); await WS_LIBS(); say('Preparing the KMZ…');
+  $('#wsExK').onclick = () => kmz(all().filter(f => f.on), 'workstation');
+  async function kmz(on, tag){ if (!on.length) return say('Open a file first'); await WS_LIBS(); say('Preparing the KMZ…');
     const extra = []; let folders = '';
     on.forEach((f, n) => { const base = `files/${n+1}/`;
       Object.entries(f.assets).forEach(([k, blob]) => extra.push([base + k, blob]));
       folders += `<Folder><name>${xe(f.name)}</name>` + f.gj.features.map(x => { const p = x.properties || {};
         let desc = p.description ? (typeof p.description === 'object' ? p.description.value : p.description) : '';
         desc = String(desc).replace(/(<img[^>]*\ssrc=)(["'])([^"']+)\2/gi, (all, pre, q, src) => { const k = f.path(src); return k ? pre + q + base + k + q : all; }).replace(/]]>/g, ']]&gt;');
-        const style = `<Style><LineStyle><color>${kc(p.stroke || f.color)}</color><width>4</width></LineStyle><PolyStyle><color>${kc(p.fill || f.color).replace(/^ff/, '55')}</color></PolyStyle><IconStyle><color>${kc(p['icon-color'] || f.color)}</color><Icon><href>http://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon></IconStyle></Style>`;
+        const fo = p['fill-opacity'] != null ? +p['fill-opacity'] : .33, style = `<Style><LineStyle><color>${kc(p.stroke || f.color)}</color><width>${+p['stroke-width'] || 4}</width></LineStyle><PolyStyle><color>${kc(p.fill || f.color).replace(/^ff/, Math.round(fo * 255).toString(16).padStart(2, '0'))}</color></PolyStyle><IconStyle><color>${kc(p['icon-color'] || f.color)}</color><Icon><href>http://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon></IconStyle></Style>`;
         const ext = Object.entries(plain(p, f)).map(([k,v]) => `<Data name="${xe(k)}"><value>${xe(v)}</value></Data>`).join('');
         return `<Placemark><name>${xe(p.name || '')}</name>${desc ? `<description><![CDATA[${desc}]]></description>` : ''}${style}<ExtendedData>${ext}</ExtendedData>${kgeom(x.geometry)}</Placemark>`; }).join('') + '</Folder>'; });
     const z = new JSZip();   // doc.kml first, as Google Earth expects
     z.file('doc.kml', `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>IUSWDMP ${xe(c.name)} · workstation export ${stamp()}</name>${folders}</Document></kml>`);
     extra.forEach(([k, blob]) => z.file(k, blob));
-    save(await z.generateAsync({type:'blob', mimeType:'application/vnd.google-earth.kmz'}), `iuswdmp_${c.id}_workstation_${stamp()}.kmz`); };
+    save(await z.generateAsync({type:'blob', mimeType:'application/vnd.google-earth.kmz'}), `iuswdmp_${c.id}_${tag}_${stamp()}.kmz`); }
+  /* ---- drawing, like Google Earth: Placemark, Path and Polygon, each with a name, description and style ---- */
+  const CATS = ['Drain', 'Culvert', 'Outfall', 'Waterlogging', 'Road', 'Boundary', 'Other'];
+  const KIND = {Point: ['📍', 'Placemark'], LineString: ['〰', 'Path'], Polygon: ['⬠', 'Polygon']};
+  const gbar = document.createElement('div'); gbar.className = 'wsgt';
+  gbar.innerHTML = Object.entries(KIND).map(([k, [i, n]]) => `<button data-k="${k}" title="Add ${n}">${i} ${n}</button>`).join('') + `<button data-r title="Ruler: measure a distance or an area">📏 Ruler</button>`;
+  box.appendChild(gbar); L.DomEvent.disableClickPropagation(gbar);
+  gbar.querySelectorAll('[data-k]').forEach(b => b.onclick = () => start(b.dataset.k));
+  gbar.querySelector('[data-r]').onclick = () => { if (ed) cancel(); $('#mDist').click(); };
+  const dlg = document.createElement('div'); dlg.className = 'wsdlg'; dlg.hidden = true; box.appendChild(dlg);
+  L.DomEvent.disableClickPropagation(dlg); L.DomEvent.disableScrollPropagation(dlg);
+  const save2 = () => { try { localStorage.setItem(DKEY, JSON.stringify({type:'FeatureCollection', features: D.gj.features})); } catch(e){ say('Browser storage is full: export your drawings as KMZ'); } };
+  const refreshD = () => { stats(D); makeLayer(D); renderDraw(); save2(); };
+  const v = id => dlg.querySelector('#' + id);
+  function start(kind, ft){
+    if (ed) cancel(); setProf(false); m.closePopup();
+    if ($('#mDist') && $('#mDist').classList.contains('on')) $('#mDist').click();
+    const p = ft ? Object.assign({}, ft.properties) : {}, g = ft && ft.geometry;
+    const pts = !g ? [] : g.type === 'Point' ? [L.latLng(g.coordinates[1], g.coordinates[0])] : g.type === 'LineString' ? g.coordinates.map(q => L.latLng(q[1], q[0])) : g.coordinates[0].slice(0, -1).map(q => L.latLng(q[1], q[0]));
+    if (!ft && kind === 'Point'){ const cc = m.getCenter(); pts.push(cc); }
+    ed = {kind, pts, orig: ft || null, g: L.layerGroup().addTo(m)};
+    gbar.querySelectorAll('[data-k]').forEach(b => b.classList.toggle('on', b.dataset.k === kind));
+    makeLayer(D); m.doubleClickZoom.disable(); box.classList.add('wsdrawing');
+    const n = D.gj.features.filter(x => x.geometry.type === kind).length + 1, col = p.stroke || p['icon-color'] || (kind === 'Polygon' ? '#2563eb' : kind === 'Point' ? '#e11d48' : '#dc2626');
+    dlg.innerHTML = `<div class="wsdh"><b>${ft ? 'Edit' : 'New'} ${KIND[kind][1]}</b><button class="mx" title="Cancel">✕</button></div>
+      <label>Name<input id="dN" value="${wesc(p.name || 'Untitled ' + KIND[kind][1] + ' ' + n)}"></label>
+      <label>Category<select id="dC"><option value="">—</option>${CATS.map(x => `<option ${p.category === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
+      <label>Description<textarea id="dDe" rows="3">${wesc(p.description || '')}</textarea></label>
+      <div class="wsst">${kind === 'Point' ? `<span>Colour <input type="color" id="dCol" value="${col}"></span>`
+        : `<span>Line <input type="color" id="dCol" value="${col}"></span><span>Width <select id="dW">${[1,2,3,4,5,6,8].map(w => `<option ${+(p['stroke-width'] || 4) === w ? 'selected' : ''}>${w}</option>`).join('')}</select></span>`
+        + (kind === 'Polygon' ? `<span>Fill <input type="color" id="dF" value="${p.fill || col}"></span><span>Opacity <input type="range" id="dO" min="0" max="100" value="${Math.round((p['fill-opacity'] != null ? +p['fill-opacity'] : .25) * 100)}"></span>` : '')}</div>
+      <div class="wsms" id="dMs"></div>
+      <div class="wshint">${kind === 'Point' ? 'Click on the map or drag the pin to place it.' : 'Click on the map to add points. Drag a point to move it; double-click a point to remove it.'}</div>
+      <div class="wsbtns">${kind === 'Point' ? '' : '<button id="dU">Undo point</button>'}<span></span><button id="dX">Cancel</button><button id="dOk" class="pri">OK</button></div>`;
+    dlg.hidden = false;
+    dlg.querySelector('.mx').onclick = cancel; v('dX').onclick = cancel; v('dOk').onclick = ok;
+    if (v('dU')) v('dU').onclick = () => { ed.pts.pop(); shape(); };
+    dlg.querySelectorAll('input[type=color],select,input[type=range]').forEach(i => i.oninput = shape);
+    v('dN').select(); shape();
+    if (ft) try { m.fitBounds(L.latLngBounds(ed.pts).pad(.3), pad()); } catch(e){}
+  }
+  const edit = ft => start(ft.geometry.type, ft);
+  function shape(){ if (!ed) return; ed.g.clearLayers(); const col = v('dCol').value, w = v('dW') ? +v('dW').value : 4, P = ed.pts;
+    let main = null;
+    if (ed.kind === 'Point'){ if (P[0]){ const mk = L.marker(P[0], {draggable: true, icon: L.divIcon({className: 'wspin', html: `<i style="background:${col}"></i>`, iconSize: [22, 30], iconAnchor: [11, 30]})}).addTo(ed.g);
+        mk.on('drag', e => { P[0] = e.latlng; meas(); }); } }
+    else { main = ed.kind === 'Polygon' && P.length > 2 ? L.polygon(P, {color: col, weight: w, fillColor: v('dF').value, fillOpacity: +v('dO').value / 100, interactive: false, pane:'kmz'}) : L.polyline(P, {color: col, weight: w, interactive: false, pane:'kmz'});
+      main.addTo(ed.g);
+      P.forEach((ll, i) => { const mk = L.marker(ll, {draggable: true, icon: L.divIcon({className: 'wsvx' + (i === 0 ? ' first' : ''), iconSize: [12, 12], iconAnchor: [6, 6]})}).addTo(ed.g);
+        mk.on('drag', e => { P[i] = e.latlng; main.setLatLngs(P); meas(); });
+        mk.on('dblclick', e => { L.DomEvent.stop(e); P.splice(i, 1); shape(); }); }); }
+    meas(); }
+  const toC = ll => [+ll.lng.toFixed(7), +ll.lat.toFixed(7)];
+  function meas(){ const P = ed.pts, el = v('dMs');
+    if (ed.kind === 'Point') el.innerHTML = P[0] ? `Lat <b>${P[0].lat.toFixed(6)}</b> · Long <b>${P[0].lng.toFixed(6)}</b>` : '';
+    else if (ed.kind === 'LineString') el.innerHTML = `Points <b>${P.length}</b> · Length <b>${fLen(lineLen(P.map(toC)))}</b>`;
+    else { const r = P.map(toC); el.innerHTML = `Points <b>${P.length}</b> · Perimeter <b>${fLen(P.length > 1 ? lineLen(r.concat([r[0]])) : 0)}</b> · Area <b>${P.length > 2 ? fArea(ringArea(r.concat([r[0]]))) : '—'}</b>`; } }
+  function ok(){ const P = ed.pts, k = ed.kind;
+    if ((k === 'LineString' && P.length < 2) || (k === 'Polygon' && P.length < 3) || !P.length) return say(k === 'Polygon' ? 'A polygon needs at least 3 points' : k === 'LineString' ? 'A path needs at least 2 points' : 'Place the pin first');
+    const c0 = P.map(toC), geometry = k === 'Point' ? {type: 'Point', coordinates: c0[0]} : k === 'LineString' ? {type: 'LineString', coordinates: c0} : {type: 'Polygon', coordinates: [c0.concat([c0[0]])]};
+    const props = Object.assign({}, ed.orig ? ed.orig.properties : {created: new Date().toISOString()}, {name: v('dN').value.trim() || 'Untitled ' + KIND[k][1], category: v('dC').value, description: v('dDe').value, updated: new Date().toISOString()});
+    delete props._hide;
+    if (k === 'Point'){ props['icon-color'] = v('dCol').value; } else { props.stroke = v('dCol').value; props['stroke-width'] = +v('dW').value; }
+    if (k === 'Polygon'){ props.fill = v('dF').value; props['fill-opacity'] = +v('dO').value / 100; }
+    const ft = {type: 'Feature', geometry, properties: props}, i = ed.orig ? D.gj.features.indexOf(ed.orig) : -1;
+    if (i >= 0) D.gj.features[i] = ft; else D.gj.features.push(ft);
+    end(); refreshD(); say('Saved: ' + props.name); }
+  function cancel(){ if (!ed) return; end(); makeLayer(D); }
+  function end(){ ed.g.remove(); ed = null; dlg.hidden = true; m.doubleClickZoom.enable(); box.classList.remove('wsdrawing'); gbar.querySelectorAll('.on').forEach(b => b.classList.remove('on')); }
+  m.on('click', e => { if (!ed) return; const tg = e.originalEvent && e.originalEvent.target; if (tg && tg.closest && tg.closest('.wsvx,.wspin')) return; if (ed.kind === 'Point') ed.pts = [e.latlng]; else ed.pts.push(e.latlng); shape(); });
+  document.addEventListener('keydown', e => { if (!ed || !maps.includes(m)) return; const typing = /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
+    if (e.key === 'Escape') cancel(); else if (e.key === 'Enter' && !typing) ok(); else if ((e.key === 'Backspace' || e.key === 'Delete') && !typing && ed.kind !== 'Point'){ ed.pts.pop(); shape(); } });
+  function delDraw(ft){ const i = D.gj.features.indexOf(ft); if (i < 0) return; const gone = D.gj.features.splice(i, 1)[0]; refreshD();
+    say('Deleted: ' + (gone.properties.name || 'item')); }
+  const zoomTo = ft => { try { ft.geometry.type === 'Point' ? m.setView([ft.geometry.coordinates[1], ft.geometry.coordinates[0]], Math.max(m.getZoom(), 18)) : m.fitBounds(L.geoJSON(ft).getBounds(), pad()); } catch(e){} };
+  function renderDraw(){ const el = $('#wsDraw'), F = D.gj.features;
+    if (!F.length){ el.innerHTML = '<p class="wsempty">Nothing drawn yet. Use 📍 Placemark, 〰 Path or ⬠ Polygon at the top of the map.</p>'; return; }
+    el.innerHTML = `<div class="wsdt"><label><input type="checkbox" id="dAll" ${D.on ? 'checked' : ''}> Show all · ${F.length} item${F.length > 1 ? 's' : ''}</label><button id="dKmz" title="Save only my drawings as a KMZ">⤓ KMZ</button><button id="dClr" title="Delete all drawings">Clear</button></div>`
+      + F.map((ft, i) => { const p = ft.properties, t = ft.geometry.type, L1 = lines(ft.geometry), P1 = polys(ft.geometry);
+        const ms = L1.length ? fLen(L1.reduce((a, cs) => a + lineLen(cs), 0)) : P1.length ? fArea(ringArea(P1[0][0])) : '';
+        return `<div class="wsdi" data-i="${i}"><input type="checkbox" ${p._hide ? '' : 'checked'} title="Show or hide"><span class="wsico" style="color:${p.stroke || p['icon-color'] || D.color}">${(KIND[t] || ['•'])[0]}</span>
+          <button class="wsdn" title="Zoom to it">${wesc(p.name || '(no name)')}<small>${[p.category, ms].filter(Boolean).join(' · ')}</small></button><button data-e title="Edit">✎</button><button data-d title="Delete">🗑</button></div>`; }).join('');
+    v2('dAll').onchange = e => { D.on = e.target.checked; makeLayer(D); };
+    v2('dKmz').onclick = () => kmz([D], 'drawings');
+    const clr = v2('dClr'); clr.onclick = () => { if (clr.dataset.sure){ D.gj.features = []; refreshD(); return; } clr.dataset.sure = 1; clr.textContent = 'Sure? Click again'; clr.classList.add('warn'); setTimeout(() => { if (clr.isConnected){ delete clr.dataset.sure; clr.textContent = 'Clear'; clr.classList.remove('warn'); } }, 3000); };
+    el.querySelectorAll('.wsdi').forEach(row => { const ft = F[+row.dataset.i];
+      row.querySelector('[type=checkbox]').onchange = e => { if (e.target.checked) delete ft.properties._hide; else ft.properties._hide = true; makeLayer(D); save2(); };
+      row.querySelector('.wsdn').onclick = () => zoomTo(ft); row.querySelector('[data-e]').onclick = () => edit(ft);
+      const del = row.querySelector('[data-d]'); del.onclick = () => { if (del.dataset.sure) return delDraw(ft); del.dataset.sure = 1; del.textContent = 'Sure?'; del.classList.add('warn'); setTimeout(() => { if (del.isConnected){ delete del.dataset.sure; del.textContent = '🗑'; del.classList.remove('warn'); } }, 3000); }; }); }
+  const v2 = id => document.getElementById(id);
+  stats(D); makeLayer(D); renderDraw();
   render();
 }
 

@@ -63,8 +63,7 @@ const API = 'https://iuswdmp-field.azurewebsites.net/api';
 const CITY = {varanasi:'Varanasi',prayagraj:'Prayagraj',lucknow:'Lucknow',kanpur:'Kanpur',ayodhya:'Ayodhya',jhansi:'Jhansi'};
 const KIND = {drain:['Drain','#008C3C'],culvert:['Culvert','#B45309'],outfall:['Outfall','#1B1A17'],flood:['Waterlogging','#0369A1']};
 const LABEL = {width_m:'Width (m)',depth_m:'Depth (m)',water_now:'Water now',silt:'Silt / blockage',blocked_by:'Blocked by',damage:'Damage',opening:'Opening',openings:'No. of openings',discharging:'Water coming out',flap_gate:'Flap gate',
-  water_depth:'Water depth',water_stays:'Water stays',how_often:'How often',cause:'Cause',length_m:'Length (m)',flows_into:'Flows into',gets_from:'Gets water from',on_drain:'On drain',ward:'Ward',note:'Note',gps_accuracy_m:'GPS accuracy (m)',
-  drain_type:'Drain type',cover:'Cover',drain_class:'Drain class',office_remark:'Office remark'};
+  drain_type:'Drain type', cover:'Cover', water_depth:'Water depth',water_stays:'Water stays',how_often:'How often',cause:'Cause',length_m:'Length (m)',flows_into:'Flows into',gets_from:'Gets water from',on_drain:'On drain',ward:'Ward',note:'Note',gps_accuracy_m:'GPS accuracy (m)',drain_class:'Drain class',office_remark:'Office remark'};
 const OFFICE = [['drain_type','Drain type',['Kachha','Pucca']],['cover','Cover',['Open','Covered']],['drain_class','Drain class',['Lateral','Collector','Trunk']]];
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -96,8 +95,8 @@ function card(f, inner){ const P = f.properties, k = KIND[P.kind] || [P.kind,'#5
 
 function renderPending(){ const L = $('#list');
   if (!DATA.pending.length){ L.innerHTML = '<div class="empty">Nothing is waiting. New uploads from the field will show here.</div>'; return; }
-  L.innerHTML = DATA.pending.map(f => { const P = f.properties, o = office[P.id] || (office[P.id] = {});
-    const off = P.kind === 'drain' ? OFFICE.map(([key,lab,opts]) => `<div class="q">${lab} <small>read from the photo</small></div><div class="chips" data-id="${P.id}" data-k="${key}">${opts.map(v => `<button class="${o[key]===v?'on':''}">${v}</button>`).join('')}</div>`).join('') : '';
+  L.innerHTML = DATA.pending.map(f => { const P = f.properties, o = office[P.id] || (office[P.id] = {drain_type:P.drain_type || null, cover:P.cover || null});
+    const off = P.kind === 'drain' ? OFFICE.map(([key,lab,opts]) => `<div class="q">${lab} <small>${key === 'drain_class' ? 'set in the office' : 'from the surveyor, change if the photo shows otherwise'}</small></div><div class="chips" data-id="${P.id}" data-k="${key}">${opts.map(v => `<button class="${o[key]===v?'on':''}">${v}</button>`).join('')}</div>`).join('') : '';
     return `<div class="card" id="c-${P.id}"><div class="pics">${f.photos.map(n => `<a target="_blank" data-ph="${P.city}|${P.id}|${n}"></a>`).join('')}</div><div>${card(f, off + `
       <div class="q">Remark <small>optional, shown on the portal</small></div><input class="inp" data-rm="${P.id}" value="${esc(o.remark || '')}">
       <div class="acts"><button class="btn" data-ok="${P.id}" data-c="${P.city}">Approve and publish</button><button class="btn bad" data-no="${P.id}" data-c="${P.city}">Reject</button></div>`)}</div></div>`; }).join('');

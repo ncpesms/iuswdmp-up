@@ -224,7 +224,7 @@ const HI = {
 "Add at least 2 points":"कम से कम 2 बिंदु जोड़ें","Discard this drawing?":"यह ड्रॉइंग हटाएँ?","Yes, discard":"हाँ, हटाएँ","Keep drawing":"ड्रॉइंग जारी रखें",
 "Weak GPS. Place it on the map.":"कमज़ोर GPS। मानचित्र पर जगह चुनें।","Now draw the other side. Same direction as the water flows.":"अब दूसरी तरफ़ बनाएँ। पानी के बहाव की दिशा में।",
 "Water flows this way":"पानी इस दिशा में बहता है","Reverse":"उलटें","Adjust":"बदलें","Location":"स्थान","Ward":"वार्ड",
-"Top width":"ऊपरी चौड़ाई","Depth":"गहराई","Other":"अन्य","metres":"मीटर",
+"Drain type":"नाले का प्रकार","Kachha":"कच्चा","Pucca open":"पक्का खुला","Pucca covered":"पक्का ढका","Top width":"ऊपरी चौड़ाई","Depth":"गहराई","Other":"अन्य","metres":"मीटर",
 "Water now":"अभी पानी","Flowing":"बह रहा है","Standing":"रुका हुआ","Dry":"सूखा",
 "Silt / blockage":"गाद / रुकावट","None":"नहीं","Under 20%":"20% से कम","20 to 50%":"20 से 50%","Over 50%":"50% से ज़्यादा",
 "Blocked by":"किससे रुका है","Garbage":"कचरा","Silt":"गाद","Debris":"मलबा","Plants":"पौधे",
@@ -317,9 +317,10 @@ const KINDS = {
            svg:I('<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>')}};
 const SILT = ['None','Under 20%','20 to 50%','Over 50%'];
 const siltCol = v => v === 'Over 50%' ? '#B91C1C' : v === '20 to 50%' ? '#D97706' : '#0F766E';
-// only what a photo cannot show is asked on site. Pucca / kachha, open / covered, class and road side are read from the photo and the line in the office.
+// kept short: drain class and road side are worked out in the office from the photo and the line.
 const FORMS = {
   drain: [
+    {k:'dtype', l:'Drain type', o:['Kachha','Pucca open','Pucca covered'], req:true},
     {k:'width', l:'Top width', size:[0.3,0.45,0.6,0.9,1.2,1.5], req:true},
     {k:'depth', l:'Depth', size:[0.3,0.45,0.6,0.9,1.2,1.5], req:true},
     {k:'water', l:'Water now', o:['Flowing','Standing','Dry'], req:true},
@@ -630,7 +631,7 @@ function renderLogin(){ $('#login').hidden = false; $('#app').hidden = true;
 /* ===================== my work, details ===================== */
 async function refresh(){ FEATS = (await dbAll('feats')).filter(f => f.city === CITY().id).sort((a,b) => b.time-a.time); drawFeats(); syncUI(); }
 const titleOf = f => f.kind === 'drain' ? `${t('Drain')} · ${fmtLen(f.len || lenOf(f.pts))}` : t(KINDS[f.kind].name);
-const lineOf = f => { const P = f.props, a = []; if (P.width) a.push(f.kind === 'drain' && P.depth ? `${P.width} × ${P.depth} m` : `${P.width} m`); if (P.silt && P.silt !== 'None') a.push(t(P.silt)); if (P.wdepth) a.push(t(P.wdepth)); return a.join(' · '); };
+const lineOf = f => { const P = f.props, a = []; if (P.dtype) a.push(t(P.dtype)); if (P.width) a.push(f.kind === 'drain' && P.depth ? `${P.width} × ${P.depth} m` : `${P.width} m`); if (P.silt && P.silt !== 'None') a.push(t(P.silt)); if (P.wdepth) a.push(t(P.wdepth)); return a.join(' · '); };
 async function renderWork(){ const w = $('#work'), today = dayKey(Date.now()), td = FEATS.filter(f => dayKey(f.time) === today), dr = td.filter(f => f.kind === 'drain'), wait = FEATS.filter(f => f.status === 'saved').length;
   let h = `<div class="stats"><div class="stat hero"><b>${(dr.reduce((s,f) => s + (f.len||0), 0)/1000).toFixed(2)}</b><span>${t('km of drain')} · ${t('Today')}</span></div><div class="stat"><b>${td.length - dr.length}</b><span>${t('points')}</span></div><div class="stat"><b>${td.reduce((s,f) => s + (f.nPhotos||0), 0)}</b><span>${t('photos')}</span></div></div>`;
   h += API ? (USER.token ? `<button class="btn dk" id="wSync" ${wait?'':'disabled'}>↑ ${t('Sync now')} (${wait})</button>` : `<button class="btn dk" id="wPin">${t('Enter PIN to upload')}</button>`) + `<button class="lnk" id="wAll">${t('Send as a file instead')} (${FEATS.length})</button>`
@@ -684,6 +685,7 @@ function makeZip(files){ const enc = new TextEncoder(), parts = [], cen = []; le
 function toFeature(f, names, heads){ const P = f.props;
   const geometry = f.kind === 'drain' ? {type:'LineString', coordinates:f.pts.map(p => [p[1],p[0]])} : {type:'Point', coordinates:[f.pt[1], f.pt[0]]};
   return {type:'Feature', geometry, properties:{id:f.id, code:f.code, kind:f.kind, city:f.city, ward:f.ward || null, time:new Date(f.time).toISOString(),
+    drain_type:P.dtype ? (P.dtype === 'Kachha' ? 'Kachha' : 'Pucca') : null, cover:P.dtype ? (P.dtype === 'Pucca covered' ? 'Covered' : 'Open') : null,
     width_m:P.width ?? null, depth_m:P.depth ?? null, water_now:P.water || null, silt:P.silt || null, blocked_by:P.blockedBy || [], damage:P.problems || [],
     opening:P.ctype || null, openings:P.openings || null, discharging:P.discharge || null, flap_gate:P.flap || null,
     water_depth:P.wdepth || null, water_stays:P.stays || null, how_often:P.often || null, cause:P.cause || null,

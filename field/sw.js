@@ -1,5 +1,5 @@
 // IUSWDMP Field Survey v5 - offline support
-const V = 'fs-v5';
+const V = 'fs-v6';
 const SHELL = ['./','./index.html','./leaflet.js','./leaflet.css','./ncpe.jpg','./icon-192.png','./manifest.webmanifest'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== 'fs-tiles').map(k => caches.delete(k)))).then(() => self.clients.claim())); });

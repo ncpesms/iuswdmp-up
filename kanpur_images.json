@@ -1,4 +1,52 @@
 {
+ "ortho": {
+  "note": "1 block \u00b7 2 cm",
+  "blocks": [
+   {
+    "name": "Block 27-1",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/kanpur_ortho/kanpur_271_ortho.tif",
+    "epsg": 32644,
+    "bounds": [
+     [
+      26.504837,
+      80.201465
+     ],
+     [
+      26.546343,
+      80.223269
+     ]
+    ]
+   }
+  ]
+ },
+ "elevation": {
+  "blocks": [
+   {
+    "name": "Block 27-1",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/kanpur_ortho/kanpur_271_dsm.tif",
+    "epsg": 32644,
+    "dsm": {
+     "pixel": 0.5,
+     "min": 122.2,
+     "max": 160.0
+    },
+    "range": [
+     100,
+     200
+    ],
+    "bounds": [
+     [
+      26.504836,
+      80.201464
+     ],
+     [
+      26.546341,
+      80.223269
+     ]
+    ]
+   }
+  ]
+ },
  "heights": {
   "note": "NRSC Cartosat-1 DEM \u00b7 2.5 m",
   "min": 111,

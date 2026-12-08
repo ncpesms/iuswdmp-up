@@ -3,140 +3,171 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#0a2a66">
+<meta name="theme-color" content="#F6F8F1">
 <meta name="robots" content="noindex">
 <title>IUSWDMP Field Survey</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="leaflet.css">
 <style>
-:root{--navy:#0a2a66;--blue:#1565c0;--sky:#e8f2fb;--red:#c62828;--green:#0b7d6e;--amber:#b45309;--txt:#16233a;--mut:#62708a;--line:#d9e2ee;--bg:#f5f8fc;
---sans:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari","Noto Sans",sans-serif}
+:root{--clay:#008C3C;--clay2:#006B2E;--clayS:#DDF3E4;--teal:#0F766E;--tealS:#DDF1EE;--paper:#F6F8F1;--card:#FFFFFF;--ink:#1B1A17;--mut:#5F675C;--line:#DDE5D6;
+--ok:#15803D;--warn:#B45309;--bad:#B91C1C;--sh:0 6px 22px rgba(20,40,20,.16);
+--sans:"Mukta","Noto Sans Devanagari",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;font-family:var(--sans);color:var(--txt);background:var(--bg);font-size:16px;overscroll-behavior:none}
+html,body{margin:0;height:100%;font-family:var(--sans);color:var(--ink);background:var(--paper);font-size:16px;overscroll-behavior:none}
 button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
 [hidden]{display:none!important}
-#app{display:flex;flex-direction:column;height:100dvh}
-header{flex:none;display:flex;align-items:center;gap:10px;background:var(--navy);color:#fff;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
-header h1{margin:0;font-size:16px;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-header h1 small{display:block;font-size:11px;font-weight:500;opacity:.8}
-.net{font-size:11px;font-weight:600;padding:3px 8px;border-radius:99px;background:#16a34a;white-space:nowrap}
-.net.off{background:#b45309}
-.lang{display:flex;border:1.5px solid rgba(255,255,255,.5);border-radius:99px;overflow:hidden;flex:none}
-.lang button{border:0;background:none;color:#fff;padding:5px 10px;font-size:12.5px;font-weight:600}
-.lang button.on{background:#fff;color:var(--navy)}
-.hbtn{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:8px;min-width:40px;height:40px;font-size:20px}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
 main{flex:1;position:relative;overflow:hidden}
 .view{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch}
 #vMap{overflow:hidden}
-#map{position:absolute;inset:0;background:#dde3ea}
-nav{flex:none;display:flex;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;border:0;background:none;padding:9px 4px 8px;font-size:12.5px;font-weight:600;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
-nav button.on{color:var(--navy)}
-nav svg{width:24px;height:24px}
-nav .badge{position:absolute;left:calc(50% + 6px);top:3px;background:var(--amber);color:#fff;border-radius:99px;font-size:11px;padding:1px 6px}
-.fab{position:absolute;left:50%;transform:translateX(-50%);bottom:18px;z-index:500;border:0;background:var(--navy);color:#fff;font-weight:700;font-size:17px;padding:15px 30px;border-radius:99px;box-shadow:0 6px 18px rgba(10,42,102,.4);display:flex;align-items:center;gap:8px;white-space:nowrap}
-.fab b{font-size:24px;line-height:0}
-.gps{position:absolute;top:10px;left:10px;z-index:500;background:#fff;border-radius:10px;padding:7px 11px;font-size:13px;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.15);display:flex;align-items:center;gap:7px}
-.dot{width:10px;height:10px;border-radius:50%;background:#9ca3af;flex:none}
-.dot.g{background:#16a34a}.dot.a{background:#d97706}.dot.r{background:#c62828}
-.mtools{position:absolute;top:10px;right:10px;z-index:500;display:flex;flex-direction:column;gap:8px}
-.mbtn{width:44px;height:44px;border-radius:10px;border:0;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15);font-size:20px;color:var(--navy);display:grid;place-items:center}
+#map{position:absolute;inset:0;background:#E4E8DD}
+/* top strip floating over the map */
+.top{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;z-index:500;display:flex;gap:8px;align-items:center;pointer-events:none}
+.top>*{pointer-events:auto}
+.chip{border:0;background:var(--card);border-radius:99px;padding:8px 13px;font-size:13.5px;font-weight:700;box-shadow:var(--sh);display:flex;align-items:center;gap:7px;white-space:nowrap;min-height:38px}
+.chip small{font-weight:600;color:var(--mut);font-size:12px;max-width:30vw;overflow:hidden;text-overflow:ellipsis}
+.chip.wait{background:var(--ink);color:#fff}
+.chip svg{width:16px;height:16px}
+.dot{width:11px;height:11px;border-radius:50%;background:#A8A29E;flex:none}
+.dot.g{background:var(--ok);box-shadow:0 0 0 4px #15803D26}.dot.a{background:#D97706}.dot.r{background:var(--bad)}
+.lang{display:flex;background:var(--card);border-radius:99px;overflow:hidden;box-shadow:var(--sh);flex:none;padding:3px}
+.lang button{border:0;background:none;padding:5px 10px;font-size:12.5px;font-weight:700;border-radius:99px;color:var(--mut)}
+.lang button.on{background:var(--ink);color:#fff}
+.mtools{position:absolute;top:calc(60px + env(safe-area-inset-top));right:10px;z-index:500;display:flex;flex-direction:column;gap:8px}
+.mbtn{width:46px;height:46px;border-radius:16px;border:0;background:var(--card);box-shadow:var(--sh);color:var(--ink);display:grid;place-items:center}
 .mbtn svg{width:22px;height:22px}
-.mbtn.on{background:var(--navy);color:#fff}
-.legend{position:absolute;left:10px;bottom:84px;z-index:400;background:rgba(255,255,255,.95);border-radius:8px;padding:6px 9px;font-size:11.5px;line-height:1.7;box-shadow:0 1px 6px rgba(0,0,0,.12)}
+.mbtn.on{background:var(--ink);color:#fff}
+.legend{position:absolute;left:10px;bottom:112px;z-index:400;background:rgba(255,255,255,.96);border-radius:14px;padding:8px 11px;font-size:12px;font-weight:600;line-height:1.75;box-shadow:var(--sh)}
 .legend i{display:inline-block;width:20px;border-radius:2px;vertical-align:middle;margin-right:6px}
 .legend .pt{width:11px;height:11px;border-radius:50%;margin:0 10px 0 4px;border:2px solid #fff;box-shadow:0 0 0 1px #0003}
+/* bottom dock */
+nav{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:600;display:flex;align-items:center;background:var(--card);border-radius:26px;box-shadow:0 10px 30px rgba(20,40,20,.22);padding:6px 8px;height:68px}
+nav button.tab{flex:1;border:0;background:none;font-size:12.5px;font-weight:700;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:1px;position:relative;height:100%;justify-content:center;border-radius:20px}
+nav button.tab.on{color:var(--clay)}
+nav button.tab svg{width:24px;height:24px}
+nav .badge{position:absolute;left:calc(50% + 8px);top:4px;background:var(--clay);color:#fff;border-radius:99px;font-size:11px;padding:0 6px;line-height:17px}
+.cap{flex:none;width:78px;height:78px;margin:-30px 6px 0;border-radius:50%;border:5px solid var(--paper);background:linear-gradient(160deg,#10A84E,var(--clay2));color:#fff;display:grid;place-items:center;box-shadow:0 10px 22px rgba(0,140,60,.45)}
+.cap svg{width:34px;height:34px}
+.cap:active{transform:scale(.94)}
+/* drawing */
 .cross{position:absolute;left:50%;top:50%;width:46px;height:46px;transform:translate(-50%,-50%);z-index:450;pointer-events:none}
-.cross::before,.cross::after{content:"";position:absolute;background:#c62828;box-shadow:0 0 0 1.5px #fff}
+.cross::before,.cross::after{content:"";position:absolute;background:#DC2626;box-shadow:0 0 0 1.5px #fff}
 .cross::before{left:22px;top:0;width:2px;height:46px}.cross::after{top:22px;left:0;height:2px;width:46px}
-.cross i{position:absolute;inset:13px;border:2.5px solid #c62828;border-radius:50%;box-shadow:0 0 0 1.5px #fff}
-.cross.snap i{inset:6px;border-color:#16a34a;border-width:3px}
-.banner{position:absolute;top:10px;left:10px;right:64px;z-index:500;background:rgba(10,42,102,.94);color:#fff;border-radius:12px;padding:9px 12px;font-size:13.5px;font-weight:600;line-height:1.35}
-.banner small{display:block;font-weight:500;opacity:.85;font-size:12px;margin-top:2px}
-.banner .snp{display:inline-block;background:#16a34a;border-radius:99px;padding:1px 8px;margin-top:4px;font-size:12px}
-.dbar{position:absolute;left:0;right:0;bottom:0;z-index:500;background:#fff;border-top:1px solid var(--line);padding:10px 10px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:stretch;box-shadow:0 -4px 14px rgba(10,42,102,.12)}
-.dbar button{border:0;border-radius:12px;background:var(--sky);color:var(--navy);font-weight:700;font-size:13px;padding:8px 6px;min-height:58px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;line-height:1.1}
+.cross i{position:absolute;inset:13px;border:2.5px solid #DC2626;border-radius:50%;box-shadow:0 0 0 1.5px #fff}
+.cross.snap i{inset:6px;border-color:var(--ok);border-width:3px}
+.banner{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;right:66px;z-index:500;background:var(--ink);color:#fff;border-radius:18px;padding:10px 14px;font-size:14px;font-weight:700;line-height:1.3}
+.banner small{display:block;font-weight:500;opacity:.8;font-size:12.5px;margin-top:2px}
+.banner .snp{display:inline-block;background:var(--ok);border-radius:99px;padding:1px 9px;margin-top:5px;font-size:12px}
+.dbar{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:600;background:var(--card);border-radius:24px;padding:8px;display:flex;gap:6px;align-items:stretch;box-shadow:0 10px 30px rgba(20,40,20,.22)}
+.dbar button{border:0;border-radius:18px;background:var(--paper);color:var(--ink);font-weight:700;font-size:12.5px;padding:8px 4px;min-height:60px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;line-height:1.1}
 .dbar button svg{width:22px;height:22px}
-.dbar button.main{background:var(--navy);color:#fff;flex:1.6;font-size:15px}
-.dbar button.ok{background:#16a34a;color:#fff}
-.dbar button.on{background:#d97706;color:#fff}
+.dbar button.main{background:var(--clay);color:#fff;flex:1.6;font-size:14.5px}
+.dbar button.ok{background:var(--ok);color:#fff}
+.dbar button.on{background:var(--teal);color:#fff}
 .dbar button:disabled{opacity:.4}
-.dstat{position:absolute;left:50%;transform:translateX(-50%);bottom:92px;z-index:500;background:#fff;border-radius:99px;padding:5px 12px;font-size:13px;font-weight:700;color:var(--navy);box-shadow:0 2px 10px rgba(0,0,0,.18);white-space:nowrap}
-.pad{padding:14px 14px 28px;max-width:640px;margin:0 auto}
-.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:12px}
-.hint{font-size:12.5px;color:var(--mut);margin:4px 0 0}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;font-size:14.5px;font-weight:600;min-height:46px}
-.chips button.on{background:var(--navy);border-color:var(--navy);color:#fff}
-.chips button small{display:block;font-size:11px;font-weight:500;opacity:.8}
-.inp{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:12px;font-size:16px;background:#fff}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-label.f{display:block;font-size:13px;font-weight:700;color:var(--txt);margin:14px 0 6px}
-label.f .req{color:var(--red)}
-label.f small{font-weight:500;color:var(--mut)}
-.btn{border:0;border-radius:12px;padding:14px 16px;font-weight:700;font-size:16px;background:var(--navy);color:#fff;width:100%;min-height:52px}
-.btn.sec{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
-.btn:disabled{opacity:.45}
-.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.ph{aspect-ratio:1;border:2px dashed var(--line);border-radius:10px;background:#fafcff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--mut);text-align:center;padding:4px;position:relative;overflow:hidden}
-.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.ph svg{width:28px;height:28px;margin-bottom:3px}
-.alert{border-radius:10px;padding:10px 12px;font-size:13.5px;font-weight:600;margin-top:10px}
-.alert.w{background:#fff4e0;color:#8a4b00;border:1px solid #f3cf8e}
-.alert.e{background:#fdecec;color:#9b1c1c;border:1px solid #f5b5b5}
-.alert.g{background:#e7f6f1;color:#0b5d52;border:1px solid #a9dccf}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
-.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 4px;text-align:center}
-.stat b{display:block;font-size:21px;color:var(--navy)}
-.stat span{font-size:11px;color:var(--mut);font-weight:600}
-.item{display:flex;gap:11px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px;margin-bottom:8px;width:100%;text-align:left}
-.item .ic{width:46px;height:46px;border-radius:10px;flex:none;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px}
-.item b{display:block;font-size:14.5px}
-.item small{color:var(--mut);font-size:12px}
-.tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}
-.tag.s{background:#fff4e0;color:#8a4b00}.tag.u{background:#e7f6f1;color:#0b5d52}
-.kv{width:100%;border-collapse:collapse;font-size:14px}
-.kv td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.dstat{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(98px + env(safe-area-inset-bottom));z-index:500;background:var(--card);border-radius:99px;padding:5px 13px;font-size:13px;font-weight:800;box-shadow:var(--sh);white-space:nowrap}
+/* pages */
+.phead{position:sticky;top:0;z-index:5;background:var(--paper);padding:calc(14px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+.phead h1{margin:0;font-size:24px;font-weight:800;flex:1;line-height:1.1}
+.phead h1 small{display:block;font-size:13px;font-weight:600;color:var(--mut)}
+.rbtn{width:42px;height:42px;border-radius:14px;border:0;background:var(--card);box-shadow:var(--sh);font-size:20px;display:grid;place-items:center}
+.pad{padding:4px 14px 130px;max-width:640px;margin:0 auto}
+.card{background:var(--card);border-radius:20px;padding:14px;margin-bottom:12px;box-shadow:0 2px 10px rgba(20,40,20,.06)}
+.hint{font-size:13px;color:var(--mut);margin:6px 0 0}
+.stats{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:10px;margin-bottom:12px}
+.stat{background:var(--card);border-radius:20px;padding:12px 12px 10px;box-shadow:0 2px 10px rgba(20,40,20,.06)}
+.stat b{display:block;font-size:28px;font-weight:800;line-height:1}
+.stat span{font-size:12px;color:var(--mut);font-weight:700}
+.stat.hero{background:var(--teal);color:#fff}.stat.hero span{color:#CFEDE9}
+.item{display:flex;gap:12px;align-items:center;background:var(--card);border:0;border-radius:20px;padding:8px;margin-bottom:9px;width:100%;text-align:left;box-shadow:0 2px 10px rgba(20,40,20,.06)}
+.item .ic{width:58px;height:58px;border-radius:14px;flex:none;display:grid;place-items:center;color:#fff;background-size:cover;background-position:center}
+.item .ic svg{width:26px;height:26px}
+.item b{display:block;font-size:15.5px;font-weight:700;line-height:1.2}
+.item small{color:var(--mut);font-size:12.5px;font-weight:500}
+.tag{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.tag.s{background:var(--clayS);color:var(--clay2)}.tag.u{background:var(--tealS);color:var(--teal)}
+.kv{width:100%;border-collapse:collapse;font-size:14.5px}
+.kv td{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.kv tr:last-child td{border-bottom:0}
 .kv td:first-child{color:var(--mut);width:42%}
-.login{min-height:100dvh;background:var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
-.login .box{background:#fff;border-radius:16px;padding:22px;width:100%;max-width:400px}
-.login img{height:62px;display:block;margin:0 auto 8px}
-.login h2{text-align:center;margin:0 0 2px;color:var(--navy);font-size:20px}
-.login p{text-align:center;margin:0 0 6px;color:var(--mut);font-size:13px}
-.sheet{position:fixed;inset:0;z-index:2000;background:rgba(10,20,40,.5);display:flex;align-items:flex-end}
-.sheet .in{background:#fff;border-radius:16px 16px 0 0;width:100%;max-height:90dvh;overflow:auto;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
-.sheet h3{margin:0;font-size:17px;color:var(--navy)}
-.sheet .sub{font-size:12.5px;color:var(--mut);margin-top:2px}
-.addlist{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.addlist button{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-size:14.5px;color:var(--navy)}
-.addlist button small{font-weight:500;font-size:11.5px;color:var(--mut);text-align:center}
-.addlist .sym{width:44px;height:44px;border-radius:12px;display:grid;place-items:center}
-.addlist .sym svg{width:28px;height:28px}
-.toast{pointer-events:none;position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#16233a;color:#fff;padding:10px 16px;border-radius:99px;font-size:14px;font-weight:600;z-index:3000;max-width:90vw;text-align:center}
-.me{width:18px;height:18px;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 0 0 2px #2563eb55}
-.vx{width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid #c62828}
-.vx.s{border-color:#16a34a;width:16px;height:16px}
-.pmk{width:18px;height:18px;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.kv td:last-child{font-weight:700}
+.btn{border:0;border-radius:18px;padding:14px 16px;font-weight:800;font-size:16.5px;background:var(--clay);color:#fff;width:100%;min-height:56px}
+.btn.sec{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.btn.dk{background:var(--ink)}
+.btn:disabled{opacity:.45}
+.lnk{border:0;background:none;color:var(--mut);font-weight:700;font-size:14px;padding:12px;width:100%}
+.alert{border-radius:16px;padding:11px 13px;font-size:13.5px;font-weight:600;margin-top:10px}
+.alert.w{background:#FEF3C7;color:#78350F}.alert.e{background:#FEE2E2;color:#7F1D1D}
+/* sheets */
+.sheet{position:fixed;inset:0;z-index:2000;background:rgba(27,26,23,.55);display:flex;align-items:flex-end;animation:fade .15s}
+.sheet .in{background:var(--paper);border-radius:28px 28px 0 0;width:100%;max-height:93dvh;overflow:auto;padding:8px 14px calc(16px + env(safe-area-inset-bottom));animation:up .22s cubic-bezier(.2,.8,.2,1)}
+.sheet .in::before{content:"";display:block;width:44px;height:5px;border-radius:9px;background:#C9D3C2;margin:2px auto 12px}
+@keyframes up{from{transform:translateY(40px);opacity:.6}}@keyframes fade{from{opacity:0}}
+.sheet h3{margin:0;font-size:21px;font-weight:800;line-height:1.15}
+.sheet .sub{font-size:13px;color:var(--mut);font-weight:600;margin-top:2px}
+.kinds{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.kinds button{border:0;border-radius:22px;padding:16px 12px 14px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;font-weight:800;font-size:17px;color:#fff;text-align:left;min-height:118px;position:relative;overflow:hidden}
+.kinds button small{font-weight:500;font-size:12.5px;opacity:.9;line-height:1.25}
+.kinds button svg{width:34px;height:34px}
+.kinds button::after{content:"";position:absolute;right:-22px;bottom:-22px;width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.13)}
+.q{font-size:14px;font-weight:800;margin:18px 2px 8px;display:flex;align-items:baseline;gap:6px}
+.q .req{color:var(--clay)}.q small{font-weight:600;color:var(--mut);font-size:12px}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.chips.c2{grid-template-columns:1fr 1fr}.chips.c4{grid-template-columns:repeat(4,1fr)}.chips.c6{grid-template-columns:repeat(6,1fr)}
+.chips button{border:0;background:var(--card);border-radius:16px;padding:8px 4px;font-size:14.5px;font-weight:700;min-height:54px;box-shadow:inset 0 0 0 2px var(--line);line-height:1.15}
+.chips button.on{background:var(--clay);box-shadow:none;color:#fff}
+.chips button small{display:block;font-size:11px;font-weight:500;opacity:.8}
+.inp{width:100%;border:0;box-shadow:inset 0 0 0 2px var(--line);border-radius:16px;padding:13px 14px;font-size:17px;background:var(--card);font-weight:600}
+.inp:focus{outline:0;box-shadow:inset 0 0 0 2px var(--clay)}
+label.f{display:block;font-size:13.5px;font-weight:800;margin:14px 2px 6px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.shots{display:flex;gap:10px;margin-top:12px;overflow-x:auto;padding-bottom:2px}
+.shot{flex:none;width:calc(50% - 5px);aspect-ratio:4/3;border:0;border-radius:20px;background:var(--ink);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:700;text-align:center;padding:8px;position:relative;overflow:hidden}
+.shot.more{background:var(--card);color:var(--mut);box-shadow:inset 0 0 0 2px var(--line);width:30%}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shot svg{width:32px;height:32px}
+.shot .rq{position:absolute;top:8px;right:10px;font-size:11px;background:var(--clay);border-radius:99px;padding:1px 8px}
+.shot .del{position:absolute;top:6px;right:6px;width:30px;height:30px;border-radius:50%;background:rgba(27,26,23,.7);display:grid;place-items:center;font-size:16px;z-index:2}
+.loc{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:10px 12px;margin-top:12px;font-size:13.5px;font-weight:700;box-shadow:inset 0 0 0 2px var(--line)}
+.loc small{display:block;font-weight:500;color:var(--mut);font-size:12px}
+.loc button{margin-left:auto;border:0;background:var(--tealS);color:var(--teal);border-radius:12px;padding:9px 11px;font-weight:800;font-size:13px;white-space:nowrap}
+.gal{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gal img{width:100%;border-radius:14px;display:block}
+.toast{pointer-events:none;position:fixed;left:50%;bottom:calc(108px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:99px;font-size:14.5px;font-weight:700;z-index:3000;max-width:90vw;text-align:center}
+.me{width:18px;height:18px;border-radius:50%;background:var(--teal);border:3px solid #fff;box-shadow:0 0 0 2px #0F766E66}
+.vx{width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid #DC2626}
+.vx.s{border-color:var(--ok);width:16px;height:16px}
+.pmk{width:30px;height:30px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.45);display:grid;place-items:center;color:#fff}
+.pmk svg{width:15px;height:15px;transform:rotate(45deg)}
 .leaflet-popup-content{margin:10px 12px;font-family:var(--sans);font-size:13.5px}
-.lnk{border:0;background:none;color:var(--mut);font-weight:600;font-size:14px;padding:10px;text-decoration:underline;width:100%}
-.dirbox{display:flex;align-items:center;gap:10px;background:var(--sky);border-radius:10px;padding:9px 10px;margin-top:10px;font-size:13.5px;font-weight:600}
-.dirbox button{margin-left:auto;border:1.5px solid var(--navy);background:#fff;color:var(--navy);border-radius:9px;padding:8px 10px;font-weight:700;font-size:13px;white-space:nowrap}
+/* login */
+.login{min-height:100dvh;background:radial-gradient(120% 70% at 0% 0%,#17AD55 0,var(--clay) 45%,var(--clay2) 100%);display:flex;flex-direction:column;padding:calc(30px + env(safe-area-inset-top)) 18px 22px;color:#fff;position:relative;overflow:hidden}
+.login::before{content:"";position:absolute;right:-90px;top:-70px;width:280px;height:280px;border-radius:50%;background:rgba(255,255,255,.09)}
+.login::after{content:"";position:absolute;left:-60px;top:150px;width:150px;height:150px;border-radius:50%;background:rgba(0,120,192,.32)}
+.login .hd{position:relative;z-index:1;margin-bottom:20px}
+.login .hd img{height:44px;border-radius:10px;background:#fff;padding:4px;display:block;margin-bottom:14px}
+.login .hd h2{margin:0;font-size:34px;font-weight:800;line-height:1.05}
+.login .hd p{margin:6px 0 0;font-size:15px;opacity:.9;font-weight:500}
+.login .box{background:var(--paper);color:var(--ink);border-radius:28px;padding:8px 18px 20px;width:100%;max-width:440px;margin:auto auto 0;position:relative;z-index:1;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.login .lang{box-shadow:inset 0 0 0 2px var(--line)}
 </style>
 </head>
 <body>
 <div id="login" class="login" hidden></div>
 <div id="app" hidden>
-  <header>
-    <button class="hbtn" id="back" hidden aria-label="Back">&#8592;</button>
-    <h1><span id="ttl">IUSWDMP</span><small id="sub"></small></h1>
-    <span class="net" id="net"></span>
-    <span class="lang"><button data-l="hi">हिंदी</button><button data-l="en">EN</button></span>
-  </header>
   <main>
     <section class="view" id="vMap">
       <div id="map"></div>
-      <div class="gps" id="gpsPill"><span class="dot" id="gDot"></span><span id="gTxt"></span></div>
+      <div class="top" id="topbar">
+        <div class="chip" id="gpsPill"><span class="dot" id="gDot"></span><span id="gTxt"></span><small id="gWard"></small></div>
+        <span style="flex:1"></span>
+        <button class="chip" id="syncChip" hidden></button>
+        <span class="lang"><button data-l="hi">हिं</button><button data-l="en">EN</button></span>
+      </div>
       <div class="banner" id="banner" hidden></div>
       <div class="mtools">
         <button class="mbtn" id="locate" aria-label="My location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
@@ -146,16 +177,16 @@ label.f small{font-weight:500;color:var(--mut)}
       <div class="legend" id="legend" hidden></div>
       <div class="cross" id="cross" hidden><i></i></div>
       <div class="dstat" id="dstat" hidden></div>
-      <button class="fab" id="fab"><b>+</b><span data-t="Add"></span></button>
       <div class="dbar" id="dbar" hidden></div>
     </section>
-    <section class="view" id="vWork" hidden><div class="pad" id="work"></div></section>
-    <section class="view" id="vDet" hidden><div class="pad" id="det"></div></section>
+    <section class="view" id="vWork" hidden><div class="phead"><h1><span data-t="My work"></span><small id="wSub"></small></h1><span class="lang"><button data-l="hi">हिं</button><button data-l="en">EN</button></span></div><div class="pad" id="work"></div></section>
+    <section class="view" id="vDet" hidden><div class="phead"><button class="rbtn" id="back" aria-label="Back">&#8592;</button><h1 id="dTtl"></h1></div><div class="pad" id="det"></div></section>
+    <nav id="nav">
+      <button class="tab" data-v="vMap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg><span data-t="Map"></span></button>
+      <button class="cap" id="fab" aria-label="Capture"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M12 10.5v5M9.5 13h5"/></svg></button>
+      <button class="tab" data-v="vWork"><span class="badge" id="badge" hidden></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/></svg><span data-t="My work"></span></button>
+    </nav>
   </main>
-  <nav id="nav">
-    <button data-v="vMap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg><span data-t="Map"></span></button>
-    <button data-v="vWork"><span class="badge" id="badge" hidden></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span data-t="My work"></span></button>
-  </nav>
 </div>
 <input type="file" id="cam" accept="image/*" capture="environment" hidden>
 <script src="leaflet.js"></script>
@@ -170,46 +201,51 @@ const CITIES = [
   {id:'ayodhya',  name:'Ayodhya',  hi:'अयोध्या',  c:[26.7922,82.1998], p:'ayodhya_'},
   {id:'jhansi',   name:'Jhansi',   hi:'झाँसी',    c:[25.4484,78.5685], p:'jhansi_'}];
 const PORTAL = '../';           // the portal's own layer files (same site)
-const API = '';                 // upload service address. Empty = test mode: data stays on the phone and is shared as a file.
+const API = 'https://iuswdmp-field.azurewebsites.net/api';   // upload service. Empty = data stays on the phone and is shared as a file.
 const ACC_WARN = 15;            // metres: above this a GPS point is flagged as low accuracy
+const ACC_PLACE = 30;           // metres: above this a point is placed on the map by hand instead of by GPS
 const STEP = 4;                 // metres: while walking with GPS on, a new point is added every few metres
 const SNAP_PX = 22;             // screen pixels: the target snaps to a drain this close
 const AVG_MS = 5000;
 
 /* ===================== language ===================== */
 const HI = {
-"Field Survey":"फील्ड सर्वे","Map":"मानचित्र","My work":"मेरा काम","Online":"ऑनलाइन","Offline":"ऑफ़लाइन","Add":"जोड़ें",
-"Your name":"आपका नाम","Mobile number":"मोबाइल नंबर","PIN":"पिन","Start":"शुरू करें","City":"शहर","Drain mapping survey":"नाला मैपिंग सर्वे",
-"Enter your name":"अपना नाम लिखें","Enter a 10-digit mobile number":"10 अंकों का मोबाइल नंबर लिखें","Choose the city":"शहर चुनें",
-"Finding GPS…":"जीपीएस खोज रहा है…","GPS off or blocked":"जीपीएस बंद है या अनुमति नहीं",
-"What do you want to add?":"क्या जोड़ना है?","Drain":"नाला","Culvert":"पुलिया","Outfall":"आउटफॉल","Waterlogging":"जलभराव",
-"Draw the drain line":"नाले की लाइन बनाएँ","Pipe or slab crossing":"पाइप या स्लैब","Where the drain empties":"जहाँ नाला खाली होता है","Water stands after rain":"बारिश के बाद पानी रुकता है",
+"Field Survey":"फील्ड सर्वे","Map":"मानचित्र","My work":"मेरा काम","Storm water drain survey":"बरसाती नाला सर्वे",
+"Your name":"आपका नाम","Mobile number":"मोबाइल नंबर","PIN":"पिन","Start survey":"सर्वे शुरू करें","City":"शहर",
+"Enter your name":"अपना नाम लिखें","Enter a 10-digit mobile number":"10 अंकों का मोबाइल नंबर लिखें",
+"Finding GPS…":"जीपीएस खोज रहा है…","GPS off":"जीपीएस बंद","on phone":"फ़ोन में",
+"What are you capturing?":"क्या दर्ज करना है?","Drain":"नाला","Culvert":"पुलिया","Outfall":"आउटफॉल","Waterlogging":"जलभराव",
+"Walk or draw the line, then photo":"चलकर या बनाकर लाइन, फिर फोटो","Photo of the pipe or slab crossing":"पाइप या स्लैब की फोटो","Photo where the drain empties":"जहाँ नाला गिरता है उसकी फोटो","Photo where water stands":"जहाँ पानी रुकता है उसकी फोटो",
 "Start where the water comes from. Add points in the direction it flows.":"जहाँ से पानी आता है वहाँ से शुरू करें। बहाव की दिशा में बिंदु जोड़ें।",
-"Move the map so the red target is on the drain, then tap Add point.":"मानचित्र खिसकाएँ ताकि लाल निशान नाले पर हो, फिर बिंदु जोड़ें दबाएँ।",
+"Move the map so the target is on the drain, then tap Add point.":"मानचित्र खिसकाएँ ताकि निशान नाले पर हो, फिर बिंदु जोड़ें दबाएँ।",
 "Walking: a point is added every few metres.":"चलते हुए: हर कुछ मीटर पर बिंदु अपने आप जुड़ता है।",
 "Joins drain":"नाले से जुड़ेगा","Undo":"वापस","Walk (GPS)":"चलकर (GPS)","Stop walk":"रोकें","Add point":"बिंदु जोड़ें","Finish":"पूरा","Cancel":"रद्द करें",
-"Place here":"यहाँ रखें","Use my GPS":"मेरा GPS","Move the map so the red target is on the spot.":"मानचित्र खिसकाएँ ताकि लाल निशान उस जगह पर हो।",
+"Place here":"यहाँ रखें","Use my GPS":"मेरा GPS","Move the map so the target is on the spot.":"मानचित्र खिसकाएँ ताकि निशान उस जगह पर हो।",
 "Add at least 2 points":"कम से कम 2 बिंदु जोड़ें","Discard this drawing?":"यह ड्रॉइंग हटाएँ?","Yes, discard":"हाँ, हटाएँ","Keep drawing":"ड्रॉइंग जारी रखें",
-"Drain details":"नाले का विवरण","Flow direction":"बहाव की दिशा","Arrows show the way water flows.":"तीर बहाव की दिशा दिखाते हैं।","Reverse":"उलटें",
-"Drain class":"नाले का वर्ग","Lateral":"लेटरल","Collector":"कलेक्टर","Trunk":"ट्रंक","small, from houses":"छोटा, घरों से","takes laterals":"लेटरल का पानी लेता है","main drain":"मुख्य नाला",
-"Side of road":"सड़क की तरफ़","facing the way water flows":"बहाव की ओर मुँह करके","Left":"बायाँ","Right":"दायाँ","Middle of road":"सड़क के बीच","Not along a road":"सड़क के साथ नहीं",
-"Water now":"अभी पानी","Flowing":"बह रहा है","Standing":"रुका हुआ","Dry":"सूखा","Drain type":"नाले का प्रकार","Kachha":"कच्चा","Pucca open":"पक्का खुला","Pucca covered":"पक्का ढका",
-"Size":"आकार","optional":"ज़रूरी नहीं","Width (cm)":"चौड़ाई (सेमी)","Depth (cm)":"गहराई (सेमी)","Problem":"समस्या","Garbage":"कचरा","Blocked":"जाम","Broken wall":"टूटी दीवार","Encroachment":"अतिक्रमण","Silt":"गाद",
-"Water goes into":"पानी कहाँ जाता है","Gets water from":"पानी कहाँ से आता है","River / outfall":"नदी / आउटफॉल","Not known":"पता नहीं","Photos":"फोटो","Take photo":"फोटो लें","Note":"टिप्पणी",
-"Save":"सहेजें","Saved":"सहेजा गया","Fill the items marked *":"* वाले विकल्प भरें","Is there a drain on the other side of this road too?":"क्या इस सड़क के दूसरी तरफ़ भी नाला है?",
-"Draw other side":"दूसरी तरफ़ बनाएँ","No":"नहीं","Now draw the other side. Same direction as the water flows.":"अब दूसरी तरफ़ बनाएँ। पानी के बहाव की दिशा में।",
-"Culvert size":"पुलिया का आकार","Small pipe":"छोटा पाइप","Large pipe":"बड़ा पाइप","Box / slab":"बॉक्स / स्लैब","Condition":"हालत","Clear":"साफ़","Partly blocked":"आंशिक जाम","Fully blocked":"पूरा जाम",
-"Empties into":"किसमें गिरता है","River":"नदी","Big drain":"बड़ा नाला","Pond":"तालाब","Open land":"खुली ज़मीन","Flap gate":"फ्लैप गेट","Yes":"हाँ",
-"Water depth":"पानी की गहराई","Ankle":"टखने तक","Knee":"घुटने तक","Above knee":"घुटने से ऊपर","Water stays":"पानी रुकता है","Under 1 hour":"1 घंटे से कम","A few hours":"कुछ घंटे","A day or more":"एक दिन या ज़्यादा",
-"How often":"कितनी बार","Every rain":"हर बारिश","Heavy rain only":"सिर्फ़ तेज़ बारिश","On drain":"नाले पर",
-"Today":"आज","drains":"नाले","km drawn":"किमी बने","points":"बिंदु","Waiting":"बाकी","Sync now":"अभी सिंक करें","Share today's file":"आज की फ़ाइल भेजें","Share all":"सब भेजें",
-"Nothing yet. Go to Map and tap + Add.":"अभी कुछ नहीं। मानचित्र पर जाएँ और + जोड़ें दबाएँ।","Earlier":"पहले के","Uploaded":"अपलोड हुए","Saved on phone":"फ़ोन में सहेजा",
-"Test mode: everything stays on this phone. Send the file to your supervisor at the end of the day.":"टेस्ट मोड: सब कुछ इसी फ़ोन में रहता है। दिन के अंत में फ़ाइल अपने सुपरवाइज़र को भेजें।",
-"File ready":"फ़ाइल तैयार","Nothing to share":"भेजने के लिए कुछ नहीं","Details":"विवरण","Edit details":"जानकारी बदलें","Delete":"हटाएँ","Delete this item and its photos from this phone?":"क्या यह और इसकी फोटो इस फ़ोन से हटाएँ?","Yes, delete":"हाँ, हटाएँ",
-"Surveyor":"सर्वेयर","Time":"समय","Length":"लंबाई","Location":"स्थान","Sign out":"साइन आउट","Change city":"शहर बदलें","Photo could not be read":"फोटो नहीं पढ़ी जा सकी","Wait for GPS":"जीपीएस का इंतज़ार करें",
-"Street map":"सड़क मानचित्र","Satellite":"सैटेलाइट","Drone photo":"ड्रोन फोटो","Map type":"मानचित्र का प्रकार","Major drains (portal)":"मुख्य नाले (पोर्टल)","Not classed":"वर्ग नहीं",
-"Weak GPS":"कमज़ोर GPS","Upload failed. Will try again.":"अपलोड नहीं हुआ। दोबारा कोशिश होगी।","All uploaded":"सब अपलोड हो गया","No signal":"सिग्नल नहीं","Uploaded items can no longer be changed here.":"अपलोड हुई चीज़ें यहाँ नहीं बदली जा सकतीं।",
-"Done":"हो गया","Add photo":"फोटो जोड़ें"
+"Weak GPS. Place it on the map.":"कमज़ोर GPS। मानचित्र पर जगह चुनें।","Now draw the other side. Same direction as the water flows.":"अब दूसरी तरफ़ बनाएँ। पानी के बहाव की दिशा में।",
+"Water flows this way":"पानी इस दिशा में बहता है","Reverse":"उलटें","Adjust":"बदलें","Location":"स्थान","Ward":"वार्ड",
+"Top width":"ऊपरी चौड़ाई","Depth":"गहराई","Other":"अन्य","metres":"मीटर",
+"Water now":"अभी पानी","Flowing":"बह रहा है","Standing":"रुका हुआ","Dry":"सूखा",
+"Silt / blockage":"गाद / रुकावट","None":"नहीं","Under 20%":"20% से कम","20 to 50%":"20 से 50%","Over 50%":"50% से ज़्यादा",
+"Blocked by":"किससे रुका है","Garbage":"कचरा","Silt":"गाद","Debris":"मलबा","Plants":"पौधे",
+"Any damage?":"कोई नुकसान?","Broken":"टूटा","Encroached":"अतिक्रमण","Overflowing":"उफन रहा है","Cover missing":"ढक्कन नहीं","optional":"ज़रूरी नहीं",
+"Opening":"मुँह","Pipe":"पाइप","Box / slab":"बॉक्स / स्लैब","Opening size":"मुँह का आकार","No. of openings":"मुँह की संख्या",
+"Size":"आकार","Water coming out now?":"अभी पानी निकल रहा है?","Yes":"हाँ","No":"नहीं","Flowing back":"उल्टा बह रहा है",
+"Flap gate":"फ्लैप गेट","Working":"चालू","Not working":"ख़राब",
+"Water depth":"पानी की गहराई","Ankle":"टखने तक","Knee":"घुटने तक","Waist":"कमर तक","Water stays":"पानी रुकता है","Under 2 hours":"2 घंटे से कम","2 to 6 hours":"2 से 6 घंटे","6 to 24 hours":"6 से 24 घंटे","Over a day":"एक दिन से ज़्यादा",
+"How often":"कितनी बार","Every rain":"हर बारिश","Heavy rain only":"सिर्फ़ तेज़ बारिश","Few times a year":"साल में कुछ बार",
+"Why?":"कारण?","Low spot":"नीची जगह","Blocked drain":"नाला जाम","No drain":"नाला नहीं","River water":"नदी का पानी",
+"Along the drain":"नाले के साथ","Across, with tape":"आर-पार, फीते के साथ","Upstream side":"ऊपर की तरफ़","Downstream side":"नीचे की तरफ़","Outfall mouth":"आउटफॉल का मुँह","Where it falls":"जहाँ गिरता है","The spot":"वह जगह","Around it":"आस-पास",
+"Photo":"फोटो","More":"और","needed":"ज़रूरी","Note":"टिप्पणी","Save":"सहेजें","Saved":"सहेजा गया",
+"Take at least one photo":"कम से कम एक फोटो लें","Please answer":"कृपया भरें","Water goes into":"पानी जाता है","Gets water from":"पानी आता है","On drain":"नाले पर",
+"Today":"आज","km of drain":"किमी नाला","points":"बिंदु","photos":"फोटो","Sync now":"अभी सिंक करें","Send today's file":"आज की फ़ाइल भेजें","Send all":"सब भेजें",
+"Nothing yet. Tap the round button to capture.":"अभी कुछ नहीं। दर्ज करने के लिए गोल बटन दबाएँ।","Uploaded":"भेजा गया","On phone":"फ़ोन में",
+"Data stays on this phone until you send it. Send the file to your supervisor at the end of the day.":"भेजने तक डेटा इसी फ़ोन में रहता है। दिन के अंत में फ़ाइल सुपरवाइज़र को भेजें।",
+"File ready":"फ़ाइल तैयार","Nothing to send":"भेजने के लिए कुछ नहीं","Edit":"बदलें","Delete":"हटाएँ","Delete this item and its photos from this phone?":"क्या यह और इसकी फोटो इस फ़ोन से हटाएँ?","Yes, delete":"हाँ, हटाएँ",
+"Surveyor":"सर्वेयर","Time":"समय","Length":"लंबाई","Sign out":"साइन आउट","Change city":"शहर बदलें","Photo could not be read":"फोटो नहीं पढ़ी जा सकी","Wait for GPS":"जीपीएस का इंतज़ार करें",
+"Street map":"सड़क मानचित्र","Satellite":"सैटेलाइट","Drone photo":"ड्रोन फोटो","Map type":"मानचित्र का प्रकार","Major drains (portal)":"मुख्य नाले (पोर्टल)",
+"Upload failed. Will try again.":"अपलोड नहीं हुआ। दोबारा कोशिश होगी।","Wrong PIN":"गलत पिन","Too many tries. Wait 15 minutes.":"बहुत बार कोशिश। 15 मिनट रुकें।","No signal. You can survey now and sign in later to upload.":"सिग्नल नहीं। अभी सर्वे करें, अपलोड के लिए बाद में साइन इन करें।","Enter PIN to upload":"अपलोड के लिए पिन डालें","Send as a file instead":"फ़ाइल के रूप में भेजें","Please sign in again to upload":"अपलोड के लिए दोबारा साइन इन करें","All uploaded":"सब अपलोड हो गया","No signal":"सिग्नल नहीं","Uploaded items can no longer be changed here.":"अपलोड हुई चीज़ें यहाँ नहीं बदली जा सकतीं।",
+"Done":"हो गया","Add photo":"फोटो जोड़ें","Show on map":"मानचित्र पर देखें","Draw other side of road":"सड़क की दूसरी तरफ़ बनाएँ","Clean":"साफ़","Some silt":"कुछ गाद","Heavy silt":"ज़्यादा गाद","Facing":"दिशा","Remove this photo?":"यह फोटो हटाएँ?","Yes, remove":"हाँ, हटाएँ"
 };
 let LANG = 'hi'; try { LANG = localStorage.getItem('fs_lang') || 'hi'; } catch(e){}
 const t = k => LANG === 'hi' && HI[k] ? HI[k] : k;
@@ -222,6 +258,7 @@ const pad2 = n => String(n).padStart(2,'0');
 const fmtTime = ms => { const d = new Date(ms); return pad2(d.getDate())+'-'+pad2(d.getMonth()+1)+'-'+d.getFullYear()+' '+pad2(d.getHours())+':'+pad2(d.getMinutes()); };
 const dayKey = ms => { const d = new Date(ms); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); };
 let toastT; function toast(m){ let e = $('.toast'); if (!e){ e = document.createElement('div'); e.className = 'toast'; document.body.appendChild(e); } e.textContent = m; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => e.hidden = true, 2600); }
+const buzz = n => { try { if (navigator.vibrate) navigator.vibrate(n); } catch(e){} };
 const R = 6371000, rad = d => d*Math.PI/180;
 const dist = (a,b) => { const k = Math.cos(rad((a[0]+b[0])/2)); return Math.hypot((b[0]-a[0]), (b[1]-a[1])*k) * rad(1)*R; };
 const lenOf = pts => { let s = 0; for (let i = 1; i < pts.length; i++) s += dist(pts[i-1], pts[i]); return s; };
@@ -229,10 +266,11 @@ function bearing(a,b){ const y = Math.sin(rad(b[1]-a[1]))*Math.cos(rad(b[0])), x
 function dest(p,brg,d){ const la = rad(p[0]), b = rad(brg), dr = d/R; const la2 = Math.asin(Math.sin(la)*Math.cos(dr)+Math.cos(la)*Math.sin(dr)*Math.cos(b)); const lo2 = rad(p[1])+Math.atan2(Math.sin(b)*Math.sin(dr)*Math.cos(la),Math.cos(dr)-Math.sin(la)*Math.sin(la2)); return [la2*180/Math.PI, lo2*180/Math.PI]; }
 const fmtLen = m => m >= 1000 ? (m/1000).toFixed(2) + ' km' : Math.round(m) + ' m';
 const r7 = x => +x.toFixed(7);
+const COMPASS = ['N','NE','E','SE','S','SW','W','NW'];
 
 /* ===================== storage on the phone ===================== */
 let dbp;
-function db(){ return dbp || (dbp = new Promise((res,rej) => { const r = indexedDB.open('iuswdmp_field3',1);
+function db(){ return dbp || (dbp = new Promise((res,rej) => { const r = indexedDB.open('iuswdmp_field4',1);
   r.onupgradeneeded = () => { const d = r.result; d.createObjectStore('feats',{keyPath:'id'}); d.createObjectStore('photos',{keyPath:'id'}).createIndex('feat','featId'); };
   r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); })); }
 async function tx(store, mode, fn){ const d = await db(); return new Promise((res,rej) => { const x = d.transaction(store,mode); const out = fn(x.objectStore(store)); x.oncomplete = () => res(out && out.result !== undefined ? out.result : out); x.onerror = () => rej(x.error); }); }
@@ -241,58 +279,75 @@ const dbGet = (s,k) => tx(s,'readonly', o => o.get(k));
 const dbPut = (s,v) => tx(s,'readwrite', o => o.put(v));
 const dbDel = (s,k) => tx(s,'readwrite', o => o.delete(k));
 const photosOf = async id => ((await tx('photos','readonly', o => o.index('feat').getAll(id))) || []).sort((a,b) => a.n-b.n);
-let USER = null; try { USER = JSON.parse(localStorage.getItem('fs3_user')||'null'); } catch(e){}
+let USER = null; try { USER = JSON.parse(localStorage.getItem('fs4_user')||'null'); } catch(e){}
 const CITY = () => CITIES.find(c => c.id === (USER && USER.city)) || CITIES[0];
 
-/* ===================== GPS ===================== */
-let pos = null, posErr = null, fixes = [];
+/* ===================== GPS, compass, ward ===================== */
+let pos = null, posErr = null, fixes = [], heading = null, WARDS = [];
 function startGPS(){
   if (!navigator.geolocation){ posErr = 'none'; return; }
-  navigator.geolocation.watchPosition(p => { pos = {lat:p.coords.latitude, lon:p.coords.longitude, acc:p.coords.accuracy, t:Date.now()}; fixes.push(pos); if (fixes.length > 40) fixes.shift(); posErr = null; onPos(); },
+  navigator.geolocation.watchPosition(p => { pos = {lat:p.coords.latitude, lon:p.coords.longitude, acc:p.coords.accuracy, alt:p.coords.altitude, t:Date.now()}; fixes.push(pos); if (fixes.length > 40) fixes.shift(); posErr = null; onPos(); },
     e => { posErr = e.code === 1 ? 'denied' : 'wait'; onPos(); }, {enableHighAccuracy:true, maximumAge:1000, timeout:20000});
 }
-function avgPos(){ if (!pos) return null; const now = Date.now(), f = fixes.filter(x => now-x.t <= AVG_MS && x.acc <= Math.max(pos.acc*2, 10)); if (f.length < 2) return {lat:pos.lat, lon:pos.lon, acc:pos.acc};
+function avgPos(){ if (!pos) return null; const now = Date.now(), f = fixes.filter(x => now-x.t <= AVG_MS && x.acc <= Math.max(pos.acc*2, 10)); if (f.length < 2) return {lat:pos.lat, lon:pos.lon, acc:pos.acc, alt:pos.alt};
   let w = 0, la = 0, lo = 0, best = 1e9; for (const x of f){ const k = 1/Math.max(1,x.acc*x.acc); w += k; la += x.lat*k; lo += x.lon*k; best = Math.min(best,x.acc); }
-  return {lat:la/w, lon:lo/w, acc:best}; }
-const accClass = a => a <= 8 ? 'g' : a <= ACC_WARN ? 'a' : 'r';
+  return {lat:la/w, lon:lo/w, acc:best, alt:pos.alt}; }
+const accClass = a => a <= 10 ? 'g' : a <= 20 ? 'a' : 'r';
+// which way the back camera looks (works with the phone held upright); falls back to the top edge when the phone lies flat
+function onOrient(e){ if (e.webkitCompassHeading != null){ heading = e.webkitCompassHeading; return; } if (e.alpha == null || (e.type === 'deviceorientation' && !e.absolute)) return;
+  const a = rad(e.alpha), b = rad(e.beta || 0), g = rad(e.gamma || 0), sA = Math.sin(a), cA = Math.cos(a), sB = Math.sin(b), cB = Math.cos(b), sG = Math.sin(g), cG = Math.cos(g);
+  const vx = -(cG*sA*sB + cA*sG), vy = -(sA*sG - cA*cG*sB);
+  heading = Math.hypot(vx, vy) > .35 ? (Math.atan2(vx, vy)*180/Math.PI + 360) % 360 : (360 - e.alpha) % 360; }
+window.addEventListener('deviceorientationabsolute', onOrient); window.addEventListener('deviceorientation', onOrient);
+const headTxt = h => h == null ? null : Math.round(h) + '° ' + COMPASS[Math.round(h/45) % 8];
+function inRing(pt, ring){ let c = false; for (let i = 0, j = ring.length-1; i < ring.length; j = i++){ const a = ring[i], b = ring[j]; if ((a[1] > pt[0]) !== (b[1] > pt[0]) && pt[1] < (b[0]-a[0])*(pt[0]-a[1])/(b[1]-a[1]) + a[0]) c = !c; } return c; }
+function wardAt(pt){ if (!pt) return null; for (const w of WARDS){ if (pt[0] < w.bb[0] || pt[0] > w.bb[2] || pt[1] < w.bb[1] || pt[1] > w.bb[3]) continue;
+    for (const poly of w.polys) if (inRing(pt, poly[0]) && !poly.slice(1).some(h => inRing(pt, h))) return w.name; } return null; }
 
-/* ===================== what can be added ===================== */
+/* ===================== what can be captured ===================== */
+const I = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const KINDS = {
-  drain:  {name:'Drain', sub:'Draw the drain line', col:'#1565c0', code:'D', line:true,
-           svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 18c4 0 4-6 8-6s5 4 10 1"/><path d="m17 10 4 3-4 3"/></svg>'},
-  culvert:{name:'Culvert', sub:'Pipe or slab crossing', col:'#d97706', code:'C',
-           svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="7" width="16" height="10" rx="2"/><circle cx="12" cy="12" r="2.6"/></svg>'},
-  outfall:{name:'Outfall', sub:'Where the drain empties', col:'#0b7d6e', code:'O',
-           svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 5v6h6"/><path d="M10 11c0 4 3 6 7 6"/><path d="M4 20h16"/></svg>'},
-  flood:  {name:'Waterlogging', sub:'Water stands after rain', col:'#2563eb', code:'W',
-           svg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></svg>'}};
-const CLS = {Trunk:{col:'#0a2a66', w:6}, Collector:{col:'#1565c0', w:4.5}, Lateral:{col:'#38bdf8', w:3}};
+  drain:  {name:'Drain', sub:'Walk or draw the line, then photo', col:'#008C3C', code:'D', line:true, shots:['Along the drain','Across, with tape'],
+           svg:I('<path d="M3 17c4 0 4-6 8-6s5 4 10 1"/><path d="m17 9 4 3-4 3"/>')},
+  culvert:{name:'Culvert', sub:'Photo of the pipe or slab crossing', col:'#B45309', code:'C', shots:['Upstream side','Downstream side'],
+           svg:I('<rect x="3" y="7" width="18" height="10" rx="2"/><circle cx="12" cy="12" r="2.8"/>')},
+  outfall:{name:'Outfall', sub:'Photo where the drain empties', col:'#1B1A17', code:'O', shots:['Outfall mouth','Where it falls'],
+           svg:I('<path d="M4 5v6h6"/><path d="M10 11c0 4 3 6 7 6"/><path d="M4 20h16"/>')},
+  flood:  {name:'Waterlogging', sub:'Photo where water stands', col:'#0369A1', code:'W', shots:['The spot','Around it'],
+           svg:I('<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>')}};
+const SILT = ['None','Under 20%','20 to 50%','Over 50%'];
+const siltCol = v => v === 'Over 50%' ? '#B91C1C' : v === '20 to 50%' ? '#D97706' : '#0F766E';
+// only what a photo cannot show is asked on site. Pucca / kachha, open / covered, class and road side are read from the photo and the line in the office.
 const FORMS = {
   drain: [
-    {k:'cls', l:'Drain class', req:true, o:[['Lateral','small, from houses'],['Collector','takes laterals'],['Trunk','main drain']]},
-    {k:'side', l:'Side of road', s:'facing the way water flows', req:true, o:['Left','Right','Middle of road','Not along a road']},
-    {k:'water', l:'Water now', o:['Flowing','Standing','Dry']},
-    {k:'dtype', l:'Drain type', o:['Kachha','Pucca open','Pucca covered']},
-    {k:'size', l:'Size', s:'optional', num:[['width','Width (cm)'],['depth','Depth (cm)']]},
-    {k:'problems', l:'Problem', multi:true, o:['Garbage','Silt','Blocked','Broken wall','Encroachment']}],
+    {k:'width', l:'Top width', size:[0.3,0.45,0.6,0.9,1.2,1.5], req:true},
+    {k:'depth', l:'Depth', size:[0.3,0.45,0.6,0.9,1.2,1.5], req:true},
+    {k:'water', l:'Water now', o:['Flowing','Standing','Dry'], req:true},
+    {k:'silt', l:'Silt / blockage', o:SILT, req:true, cols:4},
+    {k:'blockedBy', l:'Blocked by', multi:true, o:['Garbage','Silt','Debris','Plants'], cols:4, when:P => P.silt && P.silt !== 'None'},
+    {k:'problems', l:'Any damage?', s:'optional', multi:true, o:['Broken','Encroached','Overflowing','Cover missing'], cols:2}],
   culvert: [
-    {k:'csize', l:'Culvert size', req:true, o:['Small pipe','Large pipe','Box / slab']},
-    {k:'cond', l:'Condition', o:['Clear','Partly blocked','Fully blocked']},
-    {k:'size', l:'Size', s:'optional', num:[['width','Width (cm)'],['depth','Depth (cm)']]}],
+    {k:'ctype', l:'Opening', o:['Pipe','Box / slab'], req:true, cols:2},
+    {k:'width', l:'Opening size', size:[0.3,0.45,0.6,0.9,1.2,1.5], req:true},
+    {k:'openings', l:'No. of openings', o:['1','2','3','4+'], cols:4},
+    {k:'silt', l:'Silt / blockage', o:SILT, req:true, cols:4}],
   outfall: [
-    {k:'into', l:'Empties into', req:true, o:['River','Big drain','Pond','Open land']},
-    {k:'flap', l:'Flap gate', o:['Yes','No']},
-    {k:'cond', l:'Condition', o:['Clear','Partly blocked','Fully blocked']}],
+    {k:'width', l:'Size', size:[0.3,0.45,0.6,0.9,1.2,1.5], req:true},
+    {k:'discharge', l:'Water coming out now?', o:['Yes','No','Flowing back'], req:true},
+    {k:'flap', l:'Flap gate', o:['Working','Not working','None']},
+    {k:'silt', l:'Silt / blockage', o:SILT, cols:4}],
   flood: [
-    {k:'wdepth', l:'Water depth', req:true, o:['Ankle','Knee','Above knee']},
-    {k:'stays', l:'Water stays', o:['Under 1 hour','A few hours','A day or more']},
-    {k:'often', l:'How often', o:['Every rain','Heavy rain only']}]};
+    {k:'wdepth', l:'Water depth', o:[['Ankle','≤ 15 cm'],['Knee','≤ 45 cm'],['Waist','> 45 cm']], req:true},
+    {k:'stays', l:'Water stays', o:['Under 2 hours','2 to 6 hours','6 to 24 hours','Over a day'], cols:2, req:true},
+    {k:'often', l:'How often', o:['Every rain','Heavy rain only','Few times a year']},
+    {k:'cause', l:'Why?', s:'optional', o:['Low spot','Blocked drain','No drain','River water'], cols:2}]};
 
 /* ===================== map ===================== */
 let map, canvas, meMk, meAcc, follow = true, FEATS = [], REF = [], featLy, refLy, drawLy, bases = {}, baseName = 'street', droneLy = null;
 function initMap(){
   const c = CITY();
-  map = L.map('map',{zoomControl:false, preferCanvas:false, maxZoom:22}).setView(c.c, 14); canvas = L.canvas({padding:.3});
+  map = L.map('map',{zoomControl:false, preferCanvas:false, maxZoom:22, attributionControl:false}).setView(c.c, 14); canvas = L.canvas({padding:.3});
+  L.control.attribution({position:'topleft', prefix:false}).addTo(map);
   bases.street = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:22, maxNativeZoom:19, attribution:'&copy; OpenStreetMap'});
   bases.sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:22, maxNativeZoom:19, attribution:'Imagery &copy; Esri'});
   bases.street.addTo(map);
@@ -304,14 +359,19 @@ function initMap(){
   $('#locate').onclick = () => { follow = true; if (pos) map.setView([pos.lat,pos.lon], Math.max(map.getZoom(),18)); };
   $('#baseBtn').onclick = baseSheet;
   $('#legBtn').onclick = () => { const l = $('#legend'); l.hidden = !l.hidden; $('#legBtn').classList.toggle('on', !l.hidden); legend(); };
-  $('#fab').onclick = addSheet;
+  $('#fab').onclick = addSheet; $('#syncChip').onclick = () => show('vWork');
 }
 async function loadCityLayers(){
-  const c = CITY(); REF = [];
+  const c = CITY(); REF = []; WARDS = [];
   try { const g = await fetch(PORTAL + c.p + 'drains.geojson').then(r => r.ok ? r.json() : null);
     if (g) for (const f of g.features || []){ if (!f.geometry) continue; const gs = f.geometry.type === 'LineString' ? [f.geometry.coordinates] : f.geometry.type === 'MultiLineString' ? f.geometry.coordinates : [];
       gs.forEach(cs => REF.push({id:'ref:' + (f.properties['Drain ID'] || f.properties.Name || REF.length), name:f.properties['Drain ID'] || f.properties.Name || t('Major drains (portal)'), pts:cs.map(q => [q[1],q[0]])})); } } catch(e){}
   drawRef();
+  try { const g = await fetch(PORTAL + c.p + 'ward_boundary.geojson').then(r => r.ok ? r.json() : null);
+    if (g) for (const f of g.features || []){ if (!f.geometry) continue; const P = f.properties || {}, polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.type === 'MultiPolygon' ? f.geometry.coordinates : []; if (!polys.length) continue;
+      const bb = [90,180,-90,-180]; polys.forEach(p => p[0].forEach(q => { bb[0] = Math.min(bb[0],q[1]); bb[1] = Math.min(bb[1],q[0]); bb[2] = Math.max(bb[2],q[1]); bb[3] = Math.max(bb[3],q[0]); }));
+      const no = P['Ward No'] != null ? String(P['Ward No']).replace(/^0+/, '') : '', nm = P['Ward'] || P['Ward Name'] || P.Name || '';
+      WARDS.push({name:('Ward ' + no + ' ' + nm).trim(), bb, polys}); } } catch(e){}
   if (droneLy){ map.removeLayer(droneLy); droneLy = null; }
   try { const im = await fetch(PORTAL + c.p + 'images.json').then(r => r.ok ? r.json() : null);
     const o = im && im.ortho; const parts = o ? (o.blocks && o.blocks.length ? o.blocks : [o]) : [];
@@ -319,16 +379,17 @@ async function loadCityLayers(){
       return L.tileLayer(b.tiles, {tileSize:ts, zoomOffset:-Math.round(Math.log2(ts/256)), pane:'drone', bounds:b.bounds, minNativeZoom:b.minZoom||14, maxNativeZoom:b.maxZoom||20, minZoom:13, maxZoom:22}); });
     if (tl.length) droneLy = L.layerGroup(tl);
   } catch(e){}
+  onPos();
 }
-function baseSheet(){ const s = sheet(`<h3>${t('Map type')}</h3><div class="chips" style="margin-top:12px">
+function baseSheet(){ const s = sheet(`<h3>${t('Map type')}</h3><div class="chips" style="margin-top:14px">
     <button data-b="street" class="${baseName==='street'?'on':''}">${t('Street map')}</button><button data-b="sat" class="${baseName==='sat'?'on':''}">${t('Satellite')}</button>
-    ${droneLy ? `<button data-d="1" class="${map.hasLayer(droneLy)?'on':''}">${t('Drone photo')}</button>` : ''}</div><button class="btn" style="margin-top:16px" data-x="1">${t('Done')}</button>`);
+    ${droneLy ? `<button data-d="1" class="${map.hasLayer(droneLy)?'on':''}">${t('Drone photo')}</button>` : ''}</div><button class="btn dk" style="margin-top:16px" data-x="1">${t('Done')}</button>`);
   s.onclick = e => { if (e.target === s) return s.remove(); const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.b){ map.removeLayer(bases[baseName]); baseName = b.dataset.b; bases[baseName].addTo(map); }
     if (b.dataset.d){ map.hasLayer(droneLy) ? map.removeLayer(droneLy) : droneLy.addTo(map); }
     if (b.dataset.x) return s.remove(); s.remove(); baseSheet(); }; }
-function legend(){ $('#legend').innerHTML = Object.entries(CLS).map(([k,v]) => `<div><i style="background:${v.col};height:${v.w}px"></i>${t(k)}</div>`).join('')
-  + `<div><i style="background:#94a3b8;height:3px"></i>${t('Not classed')}</div><div><i style="border-top:3px dashed #7c8ea8;height:0"></i>${t('Major drains (portal)')}</div>`
+function legend(){ $('#legend').innerHTML = [['Clean','#0F766E'],['Some silt','#D97706'],['Heavy silt','#B91C1C']].map(([k,c]) => `<div><i style="background:${c};height:4px"></i>${t('Drain')} · ${t(k)}</div>`).join('')
+  + `<div><i style="border-top:3px dashed #8C8273;height:0"></i>${t('Major drains (portal)')}</div>`
   + ['culvert','outfall','flood'].map(k => `<div><span class="pt" style="display:inline-block;background:${KINDS[k].col}"></span>${t(KINDS[k].name)}</div>`).join(''); }
 // chevrons along a line, pointing the way the water flows
 function arrows(pts, col, ly){ const z = map.getZoom(); if (z < 15 || pts.length < 2) return;
@@ -340,62 +401,74 @@ function arrows(pts, col, ly){ const z = map.getZoom(); if (z < 15 || pts.length
     L.polyline([dest(p, br+150, sz), p, dest(p, br-150, sz)], {renderer:canvas, color:'#fff', weight:5, opacity:.95, interactive:false}).addTo(ly);
     L.polyline([dest(p, br+150, sz), p, dest(p, br-150, sz)], {renderer:canvas, color:col, weight:2.6, interactive:false}).addTo(ly); } }
 function drawRef(){ if (!map) return; refLy.clearLayers();
-  for (const r of REF){ L.polyline(r.pts, {color:'#7c8ea8', weight:3.5, dashArray:'8 6', opacity:.85}).addTo(refLy).bindPopup(`<b>${esc(r.name)}</b><br><small>${t('Major drains (portal)')}</small>`); } }
+  for (const r of REF){ L.polyline(r.pts, {color:'#8C8273', weight:3.5, dashArray:'8 6', opacity:.85}).addTo(refLy).bindPopup(`<b>${esc(r.name)}</b><br><small>${t('Major drains (portal)')}</small>`); } }
 function drawFeats(){ if (!map) return; featLy.clearLayers();
   for (const f of FEATS){ if (drawState && drawState.editId === f.id) continue;
-    if (f.kind === 'drain'){ const st = CLS[f.props.cls] || {col:'#94a3b8', w:3};
-      L.polyline(f.pts, {color:'#fff', weight:st.w + 3, opacity:.9, interactive:false}).addTo(featLy);
-      L.polyline(f.pts, {color:st.col, weight:st.w, opacity:1}).addTo(featLy).on('click', () => openDet(f.id));
-      arrows(f.pts, st.col, featLy); }
-    else L.marker(f.pt, {icon:L.divIcon({className:'', html:`<div class="pmk" style="background:${KINDS[f.kind].col};border-radius:${f.kind==='culvert'?'4px':'50%'}"></div>`, iconSize:[18,18], iconAnchor:[9,9]})}).addTo(featLy).on('click', () => openDet(f.id)); } }
+    if (f.kind === 'drain'){ const col = siltCol(f.props.silt);
+      L.polyline(f.pts, {color:'#fff', weight:8, opacity:.9, interactive:false}).addTo(featLy);
+      L.polyline(f.pts, {color:col, weight:5, opacity:1}).addTo(featLy).on('click', () => openDet(f.id));
+      arrows(f.pts, col, featLy); }
+    else L.marker(f.pt, {icon:L.divIcon({className:'', html:`<div class="pmk" style="background:${KINDS[f.kind].col}">${KINDS[f.kind].svg}</div>`, iconSize:[30,30], iconAnchor:[15,30]})}).addTo(featLy).on('click', () => openDet(f.id)); } }
 function onPos(){
-  const d = $('#gDot'), x = $('#gTxt');
-  if (posErr === 'denied' || posErr === 'none'){ d.className = 'dot r'; x.textContent = t('GPS off or blocked'); }
-  else if (!pos){ d.className = 'dot'; x.textContent = t('Finding GPS…'); }
-  else { d.className = 'dot ' + accClass(pos.acc); x.textContent = 'GPS ±' + Math.round(pos.acc) + ' m';
+  const d = $('#gDot'), x = $('#gTxt'), w = $('#gWard');
+  if (posErr === 'denied' || posErr === 'none'){ d.className = 'dot r'; x.textContent = t('GPS off'); w.textContent = ''; }
+  else if (!pos){ d.className = 'dot'; x.textContent = t('Finding GPS…'); w.textContent = ''; }
+  else { d.className = 'dot ' + accClass(pos.acc); x.textContent = '±' + Math.round(pos.acc) + ' m'; w.textContent = wardAt([pos.lat,pos.lon]) || '';
     if (map){ const ll = [pos.lat,pos.lon];
-      if (!meMk){ meMk = L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[18,18],iconAnchor:[9,9]}),interactive:false,zIndexOffset:900}).addTo(map); meAcc = L.circle(ll,{radius:pos.acc,color:'#2563eb',weight:1,fillOpacity:.08,interactive:false}).addTo(map); if (!drawState) map.setView(ll,18); }
+      if (!meMk){ meMk = L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[18,18],iconAnchor:[9,9]}),interactive:false,zIndexOffset:900}).addTo(map); meAcc = L.circle(ll,{radius:pos.acc,color:'#0F766E',weight:1,fillOpacity:.08,interactive:false}).addTo(map); if (!drawState) map.setView(ll,18); }
       else { meMk.setLatLng(ll); meAcc.setLatLng(ll).setRadius(pos.acc); if (follow && view === 'vMap') map.panTo(ll,{animate:true}); } }
     if (drawState && drawState.walk) walkStep(); } }
 
-/* ===================== drawing (Field Maps style: target + Add point) ===================== */
-let drawState = null, snapNow = null;
-function addSheet(){ const s = sheet(`<h3>${t('What do you want to add?')}</h3><div class="addlist">${Object.entries(KINDS).map(([k,v]) =>
-    `<button data-k="${k}"><span class="sym" style="background:${v.col}1f;color:${v.col}">${v.svg}</span>${t(v.name)}<small>${t(v.sub)}</small></button>`).join('')}</div><button class="lnk" data-x="1">${t('Cancel')}</button>`);
-  s.onclick = e => { const b = e.target.closest('button'); if (e.target === s || (b && b.dataset.x)) return s.remove(); if (b && b.dataset.k){ s.remove(); startDraw(b.dataset.k); } }; }
+/* ===================== capture: pick type -> (line) -> photo -> a few taps ===================== */
+let drawState = null, snapNow = null, formFeat = null, camFor = null;
+function addSheet(){ const s = sheet(`<h3>${t('What are you capturing?')}</h3><div class="kinds">${Object.entries(KINDS).map(([k,v]) =>
+    `<button data-k="${k}" style="background:${v.col}">${v.svg}<span>${t(v.name)}<small><br>${t(v.sub)}</small></span></button>`).join('')}</div><button class="lnk" data-x="1">${t('Cancel')}</button>`);
+  s.onclick = e => { const b = e.target.closest('button'); if (e.target === s || (b && b.dataset.x)) return s.remove(); if (b && b.dataset.k){ s.remove(); capture(b.dataset.k); } }; }
+function capture(kind){ show('vMap'); if (KINDS[kind].line) return startDraw(kind);
+  const g = avgPos(); if (!g || g.acc > ACC_PLACE){ toast(t('Weak GPS. Place it on the map.')); return startDraw(kind); }
+  newFeat(kind, [[r7(g.lat), r7(g.lon)]], []); openCam(formFeat); renderForm(); }
+function nextCode(kind){ const pre = (USER.phone || '0000').slice(-4) + '-' + KINDS[kind].code; let n = 0; for (const f of FEATS) if (f.kind === kind && f.code && f.code.startsWith(pre)){ const v = parseInt(f.code.slice(pre.length)); if (v > n) n = v; } return pre + pad2(n + 1); }
+function newFeat(kind, pts, snaps, preset){ const line = KINDS[kind].line, g = avgPos();
+  formFeat = {id:uid(), kind, code:nextCode(kind), city:CITY().id, time:Date.now(), surveyor:USER.name, phone:USER.phone, props:{}, nPhotos:0, status:'saved', isNew:true,
+    gps:g ? {lat:r7(g.lat), lon:r7(g.lon), acc:Math.round(g.acc*10)/10, alt:g.alt == null ? null : Math.round(g.alt)} : null};
+  if (line){ formFeat.pts = pts.slice(); formFeat.from = snaps[0] || null; formFeat.into = snaps[snaps.length-1] || null; formFeat.ward = wardAt(pts[0]); }
+  else { formFeat.pt = pts[0]; formFeat.ward = wardAt(pts[0]); const nd = nearDrains(formFeat.pt, 15); if (kind !== 'flood' && nd[0]) formFeat.onDrain = nd[0].id; }
+  if (preset && preset.props) Object.assign(formFeat.props, preset.props); }
+function openCam(f){ camFor = f; const c = $('#cam'); c.value = ''; c.click(); }
 function startDraw(kind, preset){ drawState = {kind, pts:[], snaps:[], walk:false, preset:preset || null, editId:null};
-  follow = false; if (pos && !preset) map.setView([pos.lat,pos.lon], Math.max(map.getZoom(), 18));
-  $('#fab').hidden = true; $('#nav').hidden = true; $('#cross').hidden = false; $('#gpsPill').hidden = true; $('#legend').hidden = true; $('#legBtn').classList.remove('on');
+  follow = false; if (preset && preset.adjust) map.setView(preset.adjust, Math.max(map.getZoom(), 19)); else if (pos && !preset) map.setView([pos.lat,pos.lon], Math.max(map.getZoom(), 18));
+  $('#nav').hidden = true; $('#cross').hidden = false; $('#topbar').hidden = true; $('#legend').hidden = true; $('#legBtn').classList.remove('on');
   setTimeout(() => map.invalidateSize(), 50); renderDbar(); onMapMove(); }
 function endDraw(){ if (drawState && drawState.walk) drawState.walk = false; drawState = null; snapNow = null; drawLy.clearLayers();
-  $('#fab').hidden = false; $('#nav').hidden = false; $('#cross').hidden = true; $('#dbar').hidden = true; $('#banner').hidden = true; $('#dstat').hidden = true; $('#gpsPill').hidden = false;
+  $('#nav').hidden = false; $('#cross').hidden = true; $('#dbar').hidden = true; $('#banner').hidden = true; $('#dstat').hidden = true; $('#topbar').hidden = false;
   setTimeout(() => map.invalidateSize(), 50); drawFeats(); }
-function renderDbar(){ const d = drawState, k = KINDS[d.kind], b = $('#dbar'), ban = $('#banner'); b.hidden = false; ban.hidden = false;
-  const I = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+function renderDbar(){ const d = drawState, k = KINDS[d.kind], b = $('#dbar'), ban = $('#banner'), adjust = d.preset && d.preset.adjust; b.hidden = false; ban.hidden = false;
   if (k.line){
-    ban.innerHTML = `${t(d.preset && d.preset.other ? 'Now draw the other side. Same direction as the water flows.' : 'Start where the water comes from. Add points in the direction it flows.')}<small>${t(d.walk ? 'Walking: a point is added every few metres.' : 'Move the map so the red target is on the drain, then tap Add point.')}</small><span id="snapTag"></span>`;
-    b.innerHTML = `<button id="dUndo" ${d.pts.length?'':'disabled'}>${I('<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>')}${t('Undo')}</button>
+    ban.innerHTML = `${t(d.preset && d.preset.other ? 'Now draw the other side. Same direction as the water flows.' : 'Start where the water comes from. Add points in the direction it flows.')}<small>${t(d.walk ? 'Walking: a point is added every few metres.' : 'Move the map so the target is on the drain, then tap Add point.')}</small><span id="snapTag"></span>`;
+    b.innerHTML = `<button id="dX">${I('<path d="M6 6l12 12M18 6 6 18"/>')}${t('Cancel')}</button>
+      <button id="dUndo" ${d.pts.length?'':'disabled'}>${I('<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>')}${t('Undo')}</button>
       <button id="dWalk" class="${d.walk?'on':''}">${I('<circle cx="12" cy="5" r="2"/><path d="m10 22 2-7 3 3v4M8 12l3-3 3 2 3 1M11 9l-1 6"/>')}${t(d.walk?'Stop walk':'Walk (GPS)')}</button>
       <button id="dAdd" class="main">${I('<path d="M12 5v14M5 12h14"/>')}${t('Add point')}</button>
-      <button id="dDone" class="ok" ${d.pts.length >= 2 ? '' : 'disabled'}>${I('<path d="m5 12 5 5 9-10"/>')}${t('Finish')}</button>
-      <button id="dX">${I('<path d="M6 6l12 12M18 6 6 18"/>')}${t('Cancel')}</button>`;
+      <button id="dDone" class="ok" ${d.pts.length >= 2 ? '' : 'disabled'}>${I('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3"/>')}${t('Finish')}</button>`;
     $('#dUndo').onclick = () => { d.pts.pop(); d.snaps.pop(); afterEdit(); };
     $('#dWalk').onclick = () => { if (!pos) return toast(t('Wait for GPS')); d.walk = !d.walk; if (d.walk){ follow = true; walkStep(true); } renderDbar(); };
-    $('#dAdd').onclick = () => { const c = map.getCenter(); const s = snapNow; d.pts.push(s ? s.ll : [r7(c.lat), r7(c.lng)]); d.snaps.push(s ? s.id : null); if (navigator.vibrate) navigator.vibrate(25); afterEdit(); };
-    $('#dDone').onclick = () => { if (d.pts.length < 2) return toast(t('Add at least 2 points')); d.walk = false; openForm(); };
+    $('#dAdd').onclick = () => { const c = map.getCenter(); const s = snapNow; d.pts.push(s ? s.ll : [r7(c.lat), r7(c.lng)]); d.snaps.push(s ? s.id : null); buzz(25); afterEdit(); };
+    $('#dDone').onclick = () => { if (d.pts.length < 2) return toast(t('Add at least 2 points')); d.walk = false; newFeat(d.kind, d.pts, d.snaps, d.preset); openCam(formFeat); renderForm(); };
   } else {
-    ban.innerHTML = `${t(k.name)}<small>${t('Move the map so the red target is on the spot.')}</small>`;
+    ban.innerHTML = `${t(k.name)}<small>${t('Move the map so the target is on the spot.')}</small>`;
     b.innerHTML = `<button id="dX">${I('<path d="M6 6l12 12M18 6 6 18"/>')}${t('Cancel')}</button>
       <button id="dGps">${I('<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>')}${t('Use my GPS')}</button>
       <button id="dHere" class="main">${I('<path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>')}${t('Place here')}</button>`;
     $('#dGps').onclick = () => { const p = avgPos(); if (!p) return toast(t('Wait for GPS')); map.setView([p.lat,p.lon], Math.max(map.getZoom(),19)); };
-    $('#dHere').onclick = () => { const c = map.getCenter(); d.pts = [[r7(c.lat), r7(c.lng)]]; openForm(); };
+    $('#dHere').onclick = () => { const c = map.getCenter(), pt = [r7(c.lat), r7(c.lng)]; buzz(25);
+      if (adjust){ formFeat.pt = pt; formFeat.ward = wardAt(pt); endDraw(); return renderForm(); }
+      newFeat(d.kind, [pt], []); endDraw(); openCam(formFeat); renderForm(); };
   }
-  $('#dX').onclick = () => { if (!d.pts.length || !k.line) return endDraw();
-    const s = sheet(`<b style="font-size:16px">${t('Discard this drawing?')}</b><button class="btn" style="background:var(--red);margin-top:14px" data-y="1">${t('Yes, discard')}</button><button class="btn sec" style="margin-top:8px">${t('Keep drawing')}</button>`);
-    s.onclick = async e => { const b2 = e.target.closest('button'); if (!b2 && e.target !== s) return; s.remove();
-      if (b2 && b2.dataset.y){ if (formFeat && !(await dbGet('feats', formFeat.id))){ for (const x of await photosOf(formFeat.id)) await dbDel('photos', x.id); } formFeat = null; endDraw(); } }; };
+  $('#dX').onclick = () => { if (adjust){ endDraw(); return renderForm(); } if (!d.pts.length || !k.line) return endDraw();
+    const s = sheet(`<h3>${t('Discard this drawing?')}</h3><button class="btn" style="background:var(--bad);margin-top:16px" data-y="1">${t('Yes, discard')}</button><button class="btn sec" style="margin-top:8px">${t('Keep drawing')}</button>`);
+    s.onclick = async e => { const b2 = e.target.closest('button'); if (!b2 && e.target !== s) return; s.remove(); if (b2 && b2.dataset.y){ await dropNew(); endDraw(); } }; };
 }
+async function dropNew(){ const f = formFeat; formFeat = null; if (f && f.isNew && !(await dbGet('feats', f.id))) for (const x of await photosOf(f.id)) await dbDel('photos', x.id); }
 function afterEdit(){ renderDbar(); drawDraft(); onMapMove(); }
 function walkStep(force){ const d = drawState; if (!d || !d.walk || !pos) return; if (pos.acc > ACC_WARN && !force) return;
   const p = [r7(pos.lat), r7(pos.lon)], last = d.pts[d.pts.length-1];
@@ -411,157 +484,194 @@ function snapTo(ll){ const P = map.latLngToContainerPoint(ll); let best = null;
 function onMapMove(){ if (!drawState || !KINDS[drawState.kind].line) return; const c = map.getCenter(); snapNow = snapTo([c.lat, c.lng]);
   $('#cross').classList.toggle('snap', !!snapNow); const st = $('#snapTag'); if (st) st.innerHTML = snapNow ? `<span class="snp">${t('Joins drain')}: ${esc(snapNow.name)}</span>` : '';
   drawDraft(true); }
-function drawDraft(light){ if (!drawState || !map) return; drawLy.clearLayers(); const d = drawState, pts = d.pts;
+function drawDraft(){ if (!drawState || !map) return; drawLy.clearLayers(); const d = drawState, pts = d.pts;
   if (KINDS[d.kind].line){
     if (pts.length){ const c = map.getCenter(), cur = snapNow ? snapNow.ll : [c.lat, c.lng];
-      L.polyline([pts[pts.length-1], cur], {color:'#c62828', weight:3, dashArray:'4 7', interactive:false}).addTo(drawLy); }
-    if (pts.length > 1){ L.polyline(pts, {color:'#fff', weight:8, interactive:false}).addTo(drawLy); L.polyline(pts, {color:'#c62828', weight:4.5, interactive:false}).addTo(drawLy); arrows(pts, '#c62828', drawLy); }
+      L.polyline([pts[pts.length-1], cur], {color:'#DC2626', weight:3, dashArray:'4 7', interactive:false}).addTo(drawLy); }
+    if (pts.length > 1){ L.polyline(pts, {color:'#fff', weight:8, interactive:false}).addTo(drawLy); L.polyline(pts, {color:'#DC2626', weight:4.5, interactive:false}).addTo(drawLy); arrows(pts, '#DC2626', drawLy); }
     pts.forEach((p,i) => L.marker(p, {interactive:false, icon:L.divIcon({className:'', html:`<div class="vx ${d.snaps[i]?'s':''}"></div>`, iconSize:[16,16], iconAnchor:[8,8]})}).addTo(drawLy));
     const ds = $('#dstat'); ds.hidden = !pts.length; ds.textContent = `${pts.length} · ${fmtLen(lenOf(pts))}`; } }
 
-/* ===================== form ===================== */
-let formFeat = null;
+/* ===================== the short form ===================== */
 function sheet(html){ document.querySelectorAll('.sheet').forEach(x => x.remove()); const s = document.createElement('div'); s.className = 'sheet'; s.innerHTML = `<div class="in">${html}</div>`; document.body.appendChild(s); return s; }
-async function nextCode(kind){ const pre = (USER.phone || '0000').slice(-4) + '-' + KINDS[kind].code; let n = 0; for (const f of FEATS) if (f.kind === kind && f.code && f.code.startsWith(pre)){ const v = parseInt(f.code.slice(pre.length)); if (v > n) n = v; } return pre + pad2(n + 1); }
-function nearDrains(ll, metres){ const out = []; for (const f of FEATS) if (f.kind === 'drain' && (!formFeat || f.id !== formFeat.id)){ let m = 1e9; for (const p of f.pts) m = Math.min(m, dist(p, ll)); if (m <= metres) out.push({id:f.id, name:f.code + (f.props.cls ? ' · ' + t(f.props.cls) : ''), m}); }
+function nearDrains(ll, metres){ const out = []; for (const f of FEATS) if (f.kind === 'drain' && (!formFeat || f.id !== formFeat.id)){ let m = 1e9; for (const p of f.pts) m = Math.min(m, dist(p, ll)); if (m <= metres) out.push({id:f.id, name:f.code, m}); }
   for (const r of REF){ let m = 1e9; for (const p of r.pts) m = Math.min(m, dist(p, ll)); if (m <= metres) out.push({id:r.id, name:r.name, m}); }
   return out.sort((a,b) => a.m - b.m).slice(0, 5); }
-async function openForm(existing){ const d = drawState;
-  if (existing){ formFeat = JSON.parse(JSON.stringify(existing)); }
-  else { const kind = d.kind, line = KINDS[kind].line, g = avgPos();
-    formFeat = {id:uid(), kind, code:await nextCode(kind), city:CITY().id, time:Date.now(), surveyor:USER.name, phone:USER.phone, props:{problems:[]}, nPhotos:0, status:'saved',
-      gps:g ? {lat:r7(g.lat), lon:r7(g.lon), acc:Math.round(g.acc*10)/10} : null};
-    if (line){ formFeat.pts = d.pts.slice(); formFeat.from = d.snaps[0] || null; formFeat.into = d.snaps[d.snaps.length-1] || null; }
-    else { formFeat.pt = d.pts[0]; const nd = nearDrains(formFeat.pt, 15); if (kind === 'culvert' && nd[0]) formFeat.onDrain = nd[0].id; }
-    if (d.preset) Object.assign(formFeat.props, d.preset.props || {}); }
-  renderForm(); }
-function nameOf(id){ if (!id) return null; if (id === 'river') return t('River / outfall'); if (id === 'unknown') return t('Not known'); const f = FEATS.find(x => x.id === id); if (f) return f.code; const r = REF.find(x => x.id === id); return r ? r.name : id; }
-async function renderForm(){ const f = formFeat, k = KINDS[f.kind], P = f.props, ph = await photosOf(f.id);
-  const field = q => { if (q.num) return `<label class="f">${t(q.l)} <small>(${t(q.s)})</small></label><div class="row2">${q.num.map(([key,lab]) => `<div><input class="inp" type="number" inputmode="numeric" min="0" data-n="${key}" placeholder="${t(lab)}" value="${P[key] ?? ''}"></div>`).join('')}</div>`;
-    return `<label class="f">${t(q.l)}${q.req?' <span class="req">*</span>':''}${q.s?` <small>(${t(q.s)})</small>`:''}</label><div class="chips" data-k="${q.k}" ${q.multi?'data-m="1"':''}>${q.o.map(o => { const [v,sub] = Array.isArray(o) ? o : [o];
+function nameOf(id){ if (!id) return null; const f = FEATS.find(x => x.id === id); if (f) return f.code; const r = REF.find(x => x.id === id); return r ? r.name : id; }
+const CAMSVG = I('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>');
+let formScroll = 0;
+async function renderForm(){ const f = formFeat; if (!f) return; const k = KINDS[f.kind], P = f.props, ph = await photosOf(f.id); if (formFeat !== f) return;
+  const old = document.querySelector('.sheet .in'); if (old && document.querySelector('.sheet #fSave')) formScroll = old.scrollTop; else formScroll = 0;
+  const field = q => { if (q.when && !q.when(P)) return '';
+    const head = `<div class="q">${t(q.l)}${q.req?'<span class="req">*</span>':''}${q.size?`<small>${t('metres')}</small>`:''}${q.s?`<small>${t(q.s)}</small>`:''}</div>`;
+    if (q.size){ const other = P[q.k] != null && !q.size.includes(P[q.k]) || P['_o'+q.k];
+      return head + `<div class="chips c4" data-k="${q.k}" data-z="1">${q.size.map(v => `<button data-o="${v}" class="${P[q.k]===v && !P['_o'+q.k]?'on':''}">${v}</button>`).join('')}<button data-o="other" class="${other?'on':''}" style="grid-column:span 2">${t('Other')}</button></div>`
+        + (other ? `<input class="inp" style="margin-top:8px" type="number" inputmode="decimal" step="0.05" min="0" data-n="${q.k}" placeholder="${t(q.l)} (m)" value="${P[q.k] ?? ''}">` : ''); }
+    return head + `<div class="chips ${q.cols?'c'+q.cols:''}" data-k="${q.k}" ${q.multi?'data-m="1"':''}>${q.o.map(o => { const [v,sub] = Array.isArray(o) ? o : [o];
       const on = q.multi ? (P[q.k]||[]).includes(v) : P[q.k] === v; return `<button data-o="${esc(v)}" class="${on?'on':''}">${t(v)}${sub?`<small>${t(sub)}</small>`:''}</button>`; }).join('')}</div>`; };
-  let head = `<h3>${t(k.name)} · ${esc(f.code)}</h3><div class="sub">${f.kind === 'drain' ? fmtLen(lenOf(f.pts)) + ' · ' + f.pts.length + ' ' + t('points') : ''}</div>`;
-  let link = '';
-  if (f.kind === 'drain'){
-    head += `<div class="dirbox"><span>&#10148; ${t('Arrows show the way water flows.')}</span><button id="fRev">&#8644; ${t('Reverse')}</button></div>`;
-    const end = f.pts[f.pts.length-1], opts = nearDrains(end, 40);
-    link = `<label class="f">${t('Water goes into')}</label><div class="chips" data-k="into">${[...opts.map(o => [o.id, o.name]), ['river', t('River / outfall')], ['unknown', t('Not known')]]
-      .map(([id,nm]) => `<button data-o="${esc(id)}" class="${f.into===id?'on':''}">${esc(nm)}</button>`).join('')}</div>`
-      + (f.from ? `<p class="hint">${t('Gets water from')}: <b>${esc(nameOf(f.from))}</b></p>` : ''); }
-  else if (f.kind === 'culvert' && f.onDrain) link = `<p class="hint">${t('On drain')}: <b>${esc(nameOf(f.onDrain))}</b></p>`;
-  const s = sheet(`${head}${FORMS[f.kind].map(field).join('')}${link}
-    <label class="f">${t('Photos')}</label><div class="photos">${ph.map(x => `<div class="ph" style="border-style:solid"><img src="${URL.createObjectURL(x.blob)}" alt=""></div>`).join('')}<button class="ph" id="fCam">${'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>'}${t('Take photo')}</button></div>
-    <label class="f">${t('Note')} <small>(${t('optional')})</small></label><textarea class="inp" id="fNote" rows="2">${esc(P.note || '')}</textarea>
+  const shots = k.shots.map((lab,i) => ph[i] ? `<div class="shot"><img src="${URL.createObjectURL(ph[i].blob)}" alt=""><span class="del" data-del="${ph[i].id}">✕</span></div>`
+      : `<button class="shot" data-cam="1">${CAMSVG}${t(lab)}${i === 0 ? `<span class="rq">${t('needed')}</span>` : ''}</button>`).join('')
+    + ph.slice(k.shots.length).map(x => `<div class="shot"><img src="${URL.createObjectURL(x.blob)}" alt=""><span class="del" data-del="${x.id}">✕</span></div>`).join('')
+    + (ph.length >= k.shots.length ? `<button class="shot more" data-cam="1">${CAMSVG}${t('More')}</button>` : '');
+  let loc;
+  if (f.kind === 'drain') loc = `<div class="loc"><span>➤ ${t('Water flows this way')}<small>${fmtLen(lenOf(f.pts))}${f.ward ? ' · ' + esc(f.ward) : ''}${f.into ? ' · → ' + esc(nameOf(f.into)) : ''}</small></span><button id="fRev">⇄ ${t('Reverse')}</button></div>`;
+  else loc = `<div class="loc"><span>${f.pt[0].toFixed(5)}° N, ${f.pt[1].toFixed(5)}° E<small>${esc(f.ward || '')}${f.onDrain ? (f.ward ? ' · ' : '') + t('On drain') + ' ' + esc(nameOf(f.onDrain)) : ''}</small></span><button id="fAdj">${t('Adjust')}</button></div>`;
+  const s = sheet(`<h3 style="display:flex;align-items:center;gap:10px"><span style="width:38px;height:38px;border-radius:12px;background:${k.col};color:#fff;display:grid;place-items:center;flex:none">${k.svg.replace('<svg','<svg width="22" height="22"')}</span><span>${t(k.name)}<div class="sub">${esc(f.code)}</div></span></h3>
+    <div class="shots">${shots}</div>${loc}${FORMS[f.kind].map(field).join('')}
+    <div class="q">${t('Note')}<small>${t('optional')}</small></div><textarea class="inp" id="fNote" rows="2" style="font-size:15px;font-weight:500">${esc(P.note || '')}</textarea>
     <div class="alert e" id="fErr" hidden></div>
-    <div class="row2" style="margin-top:16px"><button class="btn sec" id="fBack">${t(drawState ? 'Keep drawing' : 'Cancel')}</button><button class="btn" id="fSave">${t('Save')}</button></div>`);
-  s.querySelectorAll('.chips').forEach(ch => ch.onclick = e => { const b = e.target.closest('button'); if (!b) return; const key = ch.dataset.k, v = b.dataset.o;
-    if (key === 'into'){ f.into = f.into === v ? null : v; } else if (ch.dataset.m){ const a = P[key] || []; P[key] = a.includes(v) ? a.filter(x => x !== v) : a.concat(v); } else P[key] = P[key] === v ? null : v;
-    ch.querySelectorAll('button').forEach(x => x.classList.toggle('on', key === 'into' ? x.dataset.o === f.into : ch.dataset.m ? (P[key]||[]).includes(x.dataset.o) : x.dataset.o === P[key])); });
-  s.querySelectorAll('[data-n]').forEach(i => i.oninput = () => { const v = parseFloat(i.value); P[i.dataset.n] = isFinite(v) ? v : null; });
+    <div style="display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:16px"><button class="btn sec" id="fBack">${t('Cancel')}</button><button class="btn" id="fSave">${t('Save')}</button></div>`);
+  s.querySelector('.in').scrollTop = formScroll;
+  s.querySelectorAll('.chips').forEach(ch => ch.onclick = e => { const b = e.target.closest('button'); if (!b) return; const key = ch.dataset.k, v = b.dataset.o; buzz(12);
+    if (ch.dataset.z){ if (v === 'other'){ P['_o'+key] = true; if (FORMS[f.kind].find(q => q.k === key).size.includes(P[key])) P[key] = null; } else { P['_o'+key] = false; P[key] = P[key] === +v ? null : +v; } }
+    else if (ch.dataset.m){ const a = P[key] || []; P[key] = a.includes(v) ? a.filter(x => x !== v) : a.concat(v); } else P[key] = P[key] === v ? null : v;
+    if (key === 'silt' && (!P.silt || P.silt === 'None')) P.blockedBy = [];
+    renderForm(); });
+  s.querySelectorAll('[data-n]').forEach(i => i.oninput = () => { const v = parseFloat(i.value); P[i.dataset.n] = isFinite(v) && v > 0 ? v : null; });
   $('#fNote').oninput = e => P.note = e.target.value;
-  const rev = $('#fRev'); if (rev) rev.onclick = () => { f.pts.reverse(); const a = f.from; f.from = f.into && f.into !== 'river' && f.into !== 'unknown' ? f.into : null; f.into = a; if (drawState){ drawState.pts = f.pts.slice(); drawState.snaps.reverse(); drawDraft(); } else previewEdit(); renderForm(); };
-  $('#fCam').onclick = () => { camFor = f; $('#cam').value = ''; $('#cam').click(); };
-  $('#fBack').onclick = () => { s.remove(); if (!drawState) { formFeat = null; previewEdit(true); } };
+  s.querySelectorAll('[data-cam]').forEach(b => b.onclick = () => openCam(f));
+  s.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { await dbDel('photos', b.dataset.del); const left = await photosOf(f.id); for (let i = 0; i < left.length; i++){ if (left[i].n !== i){ left[i].n = i; await dbPut('photos', left[i]); } } f.nPhotos = left.length; renderForm(); });
+  const rev = $('#fRev'); if (rev) rev.onclick = () => { f.pts.reverse(); const a = f.from; f.from = f.into; f.into = a; if (drawState){ drawState.pts = f.pts.slice(); drawState.snaps.reverse(); drawDraft(); } else previewEdit(); renderForm(); };
+  const adj = $('#fAdj'); if (adj) adj.onclick = () => { s.remove(); startDraw(f.kind, {adjust:f.pt}); };
+  $('#fBack').onclick = async () => { s.remove(); if (f.isNew) await dropNew(); else formFeat = null; if (!drawState) previewEdit(true); };
   $('#fSave').onclick = () => saveForm(); }
-function previewEdit(clear){ drawLy.clearLayers(); if (clear || !formFeat || formFeat.kind !== 'drain') return; L.polyline(formFeat.pts, {color:'#c62828', weight:4.5, interactive:false}).addTo(drawLy); arrows(formFeat.pts, '#c62828', drawLy); }
-async function saveForm(){ const f = formFeat, miss = FORMS[f.kind].filter(q => q.req && !f.props[q.k]);
-  if (miss.length){ const e = $('#fErr'); e.textContent = t('Fill the items marked *') + ': ' + miss.map(q => t(q.l)).join(', '); e.hidden = false; e.scrollIntoView({block:'center'}); return; }
-  f.edited = Date.now(); if (f.kind === 'drain') f.len = Math.round(lenOf(f.pts));
-  await dbPut('feats', f); const wasOther = !!(drawState && drawState.preset && drawState.preset.other), wasNew = !!drawState, kind = f.kind, props = f.props, saved = f; formFeat = null;
+function previewEdit(clear){ drawLy.clearLayers(); if (clear || !formFeat || formFeat.kind !== 'drain') return; L.polyline(formFeat.pts, {color:'#DC2626', weight:4.5, interactive:false}).addTo(drawLy); arrows(formFeat.pts, '#DC2626', drawLy); }
+async function saveForm(){ const f = formFeat, P = f.props, er = $('#fErr'), fail = m => { er.textContent = m; er.hidden = false; er.scrollIntoView({block:'center'}); buzz([40,60,40]); };
+  const n = (await photosOf(f.id)).length; if (!n) return fail(t('Take at least one photo'));
+  const miss = FORMS[f.kind].filter(q => q.req && (!q.when || q.when(P)) && (P[q.k] == null || P[q.k] === ''));
+  if (miss.length) return fail(t('Please answer') + ': ' + miss.map(q => t(q.l)).join(', '));
+  for (const k of Object.keys(P)) if (k[0] === '_') delete P[k];
+  f.nPhotos = n; f.edited = Date.now(); if (f.kind === 'drain') f.len = Math.round(lenOf(f.pts)); delete f.isNew;
+  await dbPut('feats', f); const saved = f; formFeat = null;
   document.querySelectorAll('.sheet').forEach(x => x.remove()); if (drawState) endDraw(); else drawLy.clearLayers();
-  await refresh(); if (navigator.vibrate) navigator.vibrate(60); toast(t('Saved') + ' · ' + saved.code); sync(true);
-  if (wasNew && !wasOther && kind === 'drain' && (props.side === 'Left' || props.side === 'Right')){
-    const s = sheet(`<b style="font-size:16px">${t('Is there a drain on the other side of this road too?')}</b><button class="btn" style="margin-top:14px" data-y="1">${t('Draw other side')}</button><button class="btn sec" style="margin-top:8px">${t('No')}</button>`);
-    s.onclick = e => { const b = e.target.closest('button'); if (!b && e.target !== s) return; s.remove();
-      if (b && b.dataset.y) startDraw('drain', {other:true, props:{cls:props.cls, dtype:props.dtype, side:props.side === 'Left' ? 'Right' : 'Left', problems:[]}}); }; }
-  else if (view === 'vDet') openDet(saved.id); }
-let camFor = null;
+  await refresh(); buzz(60); toast('✓ ' + t('Saved') + ' · ' + saved.code); sync(true);
+  if (view === 'vDet') openDet(saved.id); }
 $('#cam').onchange = async e => { const file = e.target.files[0]; if (!file || !camFor) return; const f = camFor; camFor = null;
-  try { const blob = await stampPhoto(file, f); await dbPut('photos', {id:uid(), featId:f.id, n:f.nPhotos, blob}); f.nPhotos++;
-    if (formFeat && formFeat.id === f.id){ formFeat.nPhotos = f.nPhotos; const ex = await dbGet('feats', f.id); if (ex){ ex.nPhotos = f.nPhotos; await dbPut('feats', ex); } renderForm(); }
-    else { await dbPut('feats', f); await refresh(); openDet(f.id); } } catch(err){ toast(t('Photo could not be read')); } };
+  try { const blob = await stampPhoto(file, f), n = (await photosOf(f.id)).length; await dbPut('photos', {id:uid(), featId:f.id, n, blob, t:Date.now(), heading:heading == null ? null : Math.round(heading)}); f.nPhotos = n + 1; buzz(30);
+    if (formFeat && formFeat.id === f.id){ formFeat.nPhotos = f.nPhotos; renderForm(); }
+    else { const ex = await dbGet('feats', f.id); if (ex){ ex.nPhotos = f.nPhotos; await dbPut('feats', ex); } await refresh(); openDet(f.id); } } catch(err){ toast(t('Photo could not be read')); } };
+
+/* ===================== photo stamp: time, GPS, ward, direction burned on the picture + written inside the file ===================== */
 async function stampPhoto(file, f){
-  const url = URL.createObjectURL(file); const img = await new Promise((res,rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
-  const s = Math.min(1, 1600/Math.max(img.naturalWidth,img.naturalHeight)), w = Math.round(img.naturalWidth*s), h = Math.round(img.naturalHeight*s);
-  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(img,0,0,w,h); URL.revokeObjectURL(url);
-  const g = avgPos() || (f.gps ? {lat:f.gps.lat, lon:f.gps.lon, acc:f.gps.acc} : null);
-  const fs = Math.max(14, Math.round(w/52)), bh = fs*2.9;
-  x.fillStyle = 'rgba(10,25,60,.72)'; x.fillRect(0,h-bh,w,bh); x.fillStyle = '#fff'; x.font = `600 ${fs}px sans-serif`; x.textBaseline = 'middle';
-  x.fillText(`IUSWDMP · ${CITY().name} · ${KINDS[f.kind].name} ${f.code}${f.props.cls ? ' (' + f.props.cls + ')' : ''}`, fs*.6, h-bh+fs*.85);
-  x.fillText(`${fmtTime(Date.now())}${g ? ` · ${g.lat.toFixed(6)} N, ${g.lon.toFixed(6)} E · ±${Math.round(g.acc)} m` : ''}`, fs*.6, h-fs*.85);
-  return new Promise(res => c.toBlob(res,'image/jpeg',.82)); }
+  let img; try { img = await createImageBitmap(file, {imageOrientation:'from-image'}); } catch(e){ const url = URL.createObjectURL(file); img = await new Promise((res,rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; }); }
+  const iw = img.width || img.naturalWidth, ih = img.height || img.naturalHeight, s = Math.min(1, 1600/Math.max(iw,ih)), w = Math.round(iw*s), h = Math.round(ih*s);
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(img,0,0,w,h);
+  const now = new Date(), live = avgPos(), base = f.kind === 'drain' ? null : {lat:f.pt[0], lon:f.pt[1]};
+  const g = live || (f.gps ? {lat:f.gps.lat, lon:f.gps.lon, acc:f.gps.acc, alt:f.gps.alt} : base);
+  const ward = (g && wardAt([g.lat,g.lon])) || f.ward || '', hd = heading;
+  const lines = [`IUSWDMP · ${CITY().name.toUpperCase()}${ward ? ' · ' + ward : ''}`,
+    `${KINDS[f.kind].name.toUpperCase()} ${f.code} · ${pad2(now.getDate())}-${pad2(now.getMonth()+1)}-${now.getFullYear()} ${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())} IST`,
+    g ? `${Math.abs(g.lat).toFixed(5)}° ${g.lat >= 0 ? 'N' : 'S'}, ${Math.abs(g.lon).toFixed(5)}° ${g.lon >= 0 ? 'E' : 'W'}${g.acc != null ? ' · ±' + Math.round(g.acc) + ' m' : ''}${g.alt != null ? ' · ' + Math.round(g.alt) + ' m' : ''}` : 'GPS not available',
+    `${hd != null ? 'Facing ' + headTxt(hd) + ' · ' : ''}${f.surveyor} (${(f.phone || '').slice(-4)})`];
+  const fs = Math.max(13, Math.round(Math.min(w,h)/34)), lh = fs*1.38, padX = fs*.9, bh = lh*lines.length + fs*.9;
+  x.fillStyle = 'rgba(27,26,23,.78)'; x.fillRect(0,h-bh,w,bh); x.fillStyle = '#008C3C'; x.fillRect(0,h-bh,fs*.35,bh);
+  x.textBaseline = 'middle'; x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 2;
+  lines.forEach((ln,i) => { x.font = `${i < 2 ? 700 : 500} ${fs}px Mukta, "Noto Sans", sans-serif`; x.fillStyle = i === 0 ? '#BBF7D0' : '#fff'; let txt = ln; while (x.measureText(txt).width > w - padX*2 && txt.length > 10) txt = txt.slice(0,-2); x.fillText(txt, padX + fs*.2, h - bh + fs*.45 + lh*(i+.5)); });
+  const blob = await new Promise(res => c.toBlob(res,'image/jpeg',.72));
+  try { return await addExif(blob, {lat:g && g.lat, lon:g && g.lon, alt:g && g.alt, dir:hd, date:now}); } catch(e){ return blob; } }
+// writes GPS, time and direction into the JPEG itself (EXIF), so GIS software can place the photo without reading the stamp
+async function addExif(blob, m){ const jpg = new Uint8Array(await blob.arrayBuffer()); if (jpg[0] !== 0xFF || jpg[1] !== 0xD8) return blob;
+  const asc = s => { const u = new Uint8Array(s.length + 1); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i) & 127; return u; };
+  const rat = arr => { const u = new Uint8Array(arr.length*8), v = new DataView(u.buffer); arr.forEach(([n,d],i) => { v.setUint32(i*8, n, true); v.setUint32(i*8+4, d, true); }); return u; };
+  const u32 = n => { const u = new Uint8Array(4); new DataView(u.buffer).setUint32(0, n, true); return u; };
+  const dms = d => { d = Math.abs(d); const D = Math.floor(d), M = Math.floor((d-D)*60), S = Math.round(((d-D)*60-M)*60*10000); return rat([[D,1],[M,1],[S,10000]]); };
+  const ifd = (ents, base) => { const n = ents.length, head = 2 + n*12 + 4; let extra = []; let off = base + head; const u = new Uint8Array(head), v = new DataView(u.buffer); v.setUint16(0, n, true);
+    ents.forEach(([tag,type,count,val],i) => { const p = 2 + i*12; v.setUint16(p, tag, true); v.setUint16(p+2, type, true); v.setUint32(p+4, count, true);
+      if (val.length <= 4) u.set(val, p+8); else { v.setUint32(p+8, off, true); const pd = val.length % 2 ? new Uint8Array([...val,0]) : val; extra.push(pd); off += pd.length; } });
+    const out = new Uint8Array(off - base); out.set(u, 0); let q = head; extra.forEach(e => { out.set(e, q); q += e.length; }); return out; };
+  const d = m.date, dt = `${d.getFullYear()}:${pad2(d.getMonth()+1)}:${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+  const hasG = m.lat != null && m.lon != null, i0n = hasG ? 3 : 2, exifOff = 8 + 2 + i0n*12 + 4 + 20;
+  const exif = ifd([[0x9003, 2, 20, asc(dt)]], exifOff), gpsOff = exifOff + exif.length;
+  const gents = hasG ? [[0,1,4,new Uint8Array([2,3,0,0])],[1,2,2,asc(m.lat >= 0 ? 'N' : 'S')],[2,5,3,dms(m.lat)],[3,2,2,asc(m.lon >= 0 ? 'E' : 'W')],[4,5,3,dms(m.lon)]] : [];
+  if (hasG && m.alt != null){ gents.push([5,1,1,new Uint8Array([m.alt < 0 ? 1 : 0])],[6,5,1,rat([[Math.round(Math.abs(m.alt)*10),10]])]); }
+  if (hasG && m.dir != null){ gents.push([16,2,2,asc('M')],[17,5,1,rat([[Math.round(m.dir*10),10]])]); }
+  const i0 = [[0x0132, 2, 20, asc(dt)],[0x8769, 4, 1, u32(exifOff)]]; if (hasG) i0.push([0x8825, 4, 1, u32(gpsOff)]);
+  const ifd0 = ifd(i0, 8), gps = hasG ? ifd(gents, gpsOff) : new Uint8Array(0);
+  const tiff = new Uint8Array(8 + ifd0.length + exif.length + gps.length); tiff.set([0x49,0x49,0x2A,0,8,0,0,0]); tiff.set(ifd0, 8); tiff.set(exif, 8 + ifd0.length); tiff.set(gps, 8 + ifd0.length + exif.length);
+  const len = 2 + 6 + tiff.length, app1 = new Uint8Array(4 + 6 + tiff.length); app1.set([0xFF,0xE1,len >> 8,len & 255,0x45,0x78,0x69,0x66,0,0]); app1.set(tiff, 10);
+  return new Blob([jpg.subarray(0,2), app1, jpg.subarray(2)], {type:'image/jpeg'}); }
 
 /* ===================== navigation ===================== */
 let view = 'vMap';
 function show(v){ view = v; for (const s of ['vMap','vWork','vDet']) $('#'+s).hidden = s !== v;
-  $('#nav').hidden = v === 'vDet' || !!drawState; $('#back').hidden = v !== 'vDet';
-  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
-  $('#ttl').textContent = v === 'vDet' ? t('Details') : v === 'vWork' ? t('My work') : 'IUSWDMP · ' + t('Field Survey');
-  $('#sub').textContent = (LANG==='hi'?CITY().hi:CITY().name) + (USER ? ' · ' + USER.name : '');
+  $('#nav').hidden = v === 'vDet' || !!drawState;
+  document.querySelectorAll('#nav .tab').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  $('#wSub').textContent = (LANG==='hi'?CITY().hi:CITY().name) + (USER ? ' · ' + USER.name : '');
   if (v === 'vMap' && map) setTimeout(() => map.invalidateSize(), 60);
   if (v === 'vWork') renderWork(); }
 function applyLang(){ document.documentElement.lang = LANG; document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === LANG));
-  document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t)); netUI(); onPos(); legend();
+  document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t)); onPos(); legend(); syncUI();
   if (!$('#login').hidden) renderLogin(); else { show(view); if (drawState) renderDbar(); if (view === 'vDet' && detId) openDet(detId); } }
-function netUI(){ const on = navigator.onLine; $('#net').textContent = t(on ? 'Online' : 'Offline'); $('#net').classList.toggle('off', !on); }
+function syncUI(){ const w = FEATS.filter(f => f.status === 'saved').length, c = $('#syncChip'); c.hidden = !w; c.className = 'chip wait';
+  c.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6M6 11l6-6 6 6"/></svg>${w}${syncing ? ' …' : ''}`;
+  $('#badge').hidden = !w; $('#badge').textContent = w; }
 
 /* ===================== login ===================== */
 let loginCity = (USER && USER.city) || 'varanasi';
 function renderLogin(){ $('#login').hidden = false; $('#app').hidden = true;
-  $('#login').innerHTML = `<div class="box"><img src="ncpe.jpg" alt="NCPE"><h2>IUSWDMP · ${t('Field Survey')}</h2><p>${t('Drain mapping survey')}</p>
+  $('#login').innerHTML = `<div class="hd"><img src="ncpe.jpg" alt="NCPE"><h2>${t('Field Survey')}</h2><p>IUSWDMP · ${t('Storm water drain survey')}</p></div>
+   <div class="box"><label class="f">${t('City')}</label><div class="chips" id="lCity">${CITIES.map(c => `<button data-c="${c.id}" class="${loginCity===c.id?'on':''}">${LANG==='hi'?c.hi:c.name}</button>`).join('')}</div>
    <label class="f">${t('Your name')}</label><input class="inp" id="lName" autocomplete="name" value="${esc(USER ? USER.name : '')}">
    <label class="f">${t('Mobile number')}</label><input class="inp" id="lPhone" inputmode="numeric" maxlength="10" autocomplete="tel-national" value="${esc(USER ? USER.phone : '')}">
-   <label class="f">${t('City')}</label><div class="chips" id="lCity">${CITIES.map(c => `<button data-c="${c.id}" class="${loginCity===c.id?'on':''}">${LANG==='hi'?c.hi:c.name}</button>`).join('')}</div>
    ${API ? `<label class="f">${t('PIN')}</label><input class="inp" id="lPin" type="password" inputmode="numeric" maxlength="6">` : ''}
-   <div class="alert e" id="lErr" hidden></div><button class="btn" id="lGo" style="margin-top:16px">${t('Start')}</button>
-   <div style="display:flex;justify-content:center;margin-top:14px"><span class="lang" style="border-color:var(--navy)"><button data-l="hi" style="${LANG==='hi'?'background:var(--navy);color:#fff':'color:var(--navy)'}">हिंदी</button><button data-l="en" style="${LANG==='en'?'background:var(--navy);color:#fff':'color:var(--navy)'}">English</button></span></div></div>`;
+   <div class="alert e" id="lErr" hidden></div><button class="btn" id="lGo" style="margin-top:18px">${t('Start survey')} →</button>
+   <div style="display:flex;justify-content:center;margin-top:14px"><span class="lang"><button data-l="hi" class="${LANG==='hi'?'on':''}">हिंदी</button><button data-l="en" class="${LANG==='en'?'on':''}">English</button></span></div></div>`;
   $('#lCity').onclick = e => { const b = e.target.closest('button'); if (!b) return; loginCity = b.dataset.c; $('#lCity').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); };
   $('#lGo').onclick = async () => { const name = $('#lName').value.trim(), phone = $('#lPhone').value.replace(/\D/g,''), er = $('#lErr');
     const fail = m => { er.textContent = t(m); er.hidden = false; };
     if (name.length < 2) return fail('Enter your name'); if (phone.length !== 10) return fail('Enter a 10-digit mobile number');
     let token = null;
-    if (API){ try { const r = await fetch(API+'/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone, pin:$('#lPin').value})}); if (!r.ok) return fail('PIN'); token = (await r.json()).token; } catch(e){ return fail('No signal'); } }
-    const changed = !USER || USER.city !== loginCity; USER = {name, phone, token, city:loginCity}; try { localStorage.setItem('fs3_user', JSON.stringify(USER)); } catch(e){}
+    if (API){ let r = null; try { r = await fetch(API+'/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone, pin:$('#lPin').value})}); } catch(e){}
+      if (r && r.ok) token = (await r.json()).token; else if (r && r.status === 429) return fail('Too many tries. Wait 15 minutes.'); else if (r && r.status < 500) return fail('Wrong PIN');
+      else toast(t('No signal. You can survey now and sign in later to upload.')); }
+    const changed = !USER || USER.city !== loginCity; USER = {name, phone, token, city:loginCity}; try { localStorage.setItem('fs4_user', JSON.stringify(USER)); } catch(e){}
     startApp(changed); }; }
 
 /* ===================== my work, details ===================== */
-async function refresh(){ FEATS = (await dbAll('feats')).filter(f => f.city === CITY().id).sort((a,b) => b.time-a.time);
-  drawFeats(); const w = FEATS.filter(f => f.status === 'saved').length; $('#badge').hidden = !w; $('#badge').textContent = w; }
-const titleOf = f => f.kind === 'drain' ? `${f.code} · ${f.props.cls ? t(f.props.cls) : t('Not classed')} · ${fmtLen(f.len || lenOf(f.pts))}` : `${f.code} · ${t(KINDS[f.kind].name)}`;
+async function refresh(){ FEATS = (await dbAll('feats')).filter(f => f.city === CITY().id).sort((a,b) => b.time-a.time); drawFeats(); syncUI(); }
+const titleOf = f => f.kind === 'drain' ? `${t('Drain')} · ${fmtLen(f.len || lenOf(f.pts))}` : t(KINDS[f.kind].name);
+const lineOf = f => { const P = f.props, a = []; if (P.width) a.push(f.kind === 'drain' && P.depth ? `${P.width} × ${P.depth} m` : `${P.width} m`); if (P.silt && P.silt !== 'None') a.push(t(P.silt)); if (P.wdepth) a.push(t(P.wdepth)); return a.join(' · '); };
 async function renderWork(){ const w = $('#work'), today = dayKey(Date.now()), td = FEATS.filter(f => dayKey(f.time) === today), dr = td.filter(f => f.kind === 'drain'), wait = FEATS.filter(f => f.status === 'saved').length;
-  let h = `<div class="stats"><div class="stat"><b>${dr.length}</b><span>${t('drains')}</span></div><div class="stat"><b>${(dr.reduce((s,f) => s + (f.len||0), 0)/1000).toFixed(2)}</b><span>${t('km drawn')}</span></div><div class="stat"><b>${td.length - dr.length}</b><span>${t('points')}</span></div><div class="stat"><b>${wait}</b><span>${t('Waiting')}</span></div></div>`;
-  h += API ? `<button class="btn" id="wSync" ${wait?'':'disabled'}>${t('Sync now')}</button>` : `<div class="alert w" style="margin:0 0 10px">${t('Test mode: everything stays on this phone. Send the file to your supervisor at the end of the day.')}</div><button class="btn" id="wToday">${t("Share today's file")} (${td.length})</button><button class="btn sec" id="wAll" style="margin-top:8px">${t('Share all')} (${FEATS.length})</button>`;
-  if (!FEATS.length) h += `<p class="hint" style="text-align:center;margin-top:26px;font-size:14px">${t('Nothing yet. Go to Map and tap + Add.')}</p>`;
+  let h = `<div class="stats"><div class="stat hero"><b>${(dr.reduce((s,f) => s + (f.len||0), 0)/1000).toFixed(2)}</b><span>${t('km of drain')} · ${t('Today')}</span></div><div class="stat"><b>${td.length - dr.length}</b><span>${t('points')}</span></div><div class="stat"><b>${td.reduce((s,f) => s + (f.nPhotos||0), 0)}</b><span>${t('photos')}</span></div></div>`;
+  h += API ? (USER.token ? `<button class="btn dk" id="wSync" ${wait?'':'disabled'}>↑ ${t('Sync now')} (${wait})</button>` : `<button class="btn dk" id="wPin">${t('Enter PIN to upload')}</button>`) + `<button class="lnk" id="wAll">${t('Send as a file instead')} (${FEATS.length})</button>`
+    : `<button class="btn dk" id="wToday">↑ ${t("Send today's file")} (${td.length})</button><button class="lnk" id="wAll">${t('Send all')} (${FEATS.length})</button><div class="alert w" style="margin:0 0 6px">${t('Data stays on this phone until you send it. Send the file to your supervisor at the end of the day.')}</div>`;
+  if (!FEATS.length) h += `<p class="hint" style="text-align:center;margin-top:30px;font-size:15px">${t('Nothing yet. Tap the round button to capture.')}</p>`;
   let lastDay = '';
-  for (const f of FEATS){ const k = dayKey(f.time); if (k !== lastDay){ h += `<h4 style="margin:18px 2px 8px;font-size:13px;color:var(--mut)">${k === today ? t('Today') : k.split('-').reverse().join('-')}</h4>`; lastDay = k; }
-    const col = f.kind === 'drain' ? (CLS[f.props.cls] || {col:'#94a3b8'}).col : KINDS[f.kind].col;
-    h += `<button class="item" data-id="${f.id}"><span class="ic" style="background:${col}">${KINDS[f.kind].code}</span><span style="flex:1;min-width:0"><b>${esc(titleOf(f))}</b><small>${fmtTime(f.time).slice(11)} · ${f.nPhotos} ${t('Photos').toLowerCase()}${f.kind==='drain' && f.into ? ' · → ' + esc(nameOf(f.into)) : ''}</small></span><span class="tag ${f.status==='uploaded'?'u':'s'}">${t(f.status==='uploaded'?'Uploaded':'Saved on phone')}</span></button>`; }
-  h += `<button class="btn sec" id="wCity" style="margin-top:22px">${t('Change city')}</button><button class="btn sec" id="wOut" style="margin-top:8px;border-color:var(--line);color:var(--mut)">${t('Sign out')} · ${esc(USER.name)}</button>`;
+  for (const f of FEATS){ const k = dayKey(f.time); if (k !== lastDay){ h += `<h4 style="margin:18px 4px 8px;font-size:13px;font-weight:800;color:var(--mut)">${k === today ? t('Today') : k.split('-').reverse().join('-')}</h4>`; lastDay = k; }
+    const col = f.kind === 'drain' ? siltCol(f.props.silt) : KINDS[f.kind].col, sub = lineOf(f);
+    h += `<button class="item" data-id="${f.id}"><span class="ic" style="background-color:${col}">${KINDS[f.kind].svg}</span><span style="flex:1;min-width:0"><b>${esc(titleOf(f))}</b><small>${esc(f.code)} · ${fmtTime(f.time).slice(11)}${sub ? '<br>' + esc(sub) : ''}</small></span><span class="tag ${f.status==='uploaded'?'u':'s'}">${t(f.status==='uploaded'?'Uploaded':'On phone')}</span></button>`; }
+  h += `<button class="btn sec" id="wCity" style="margin-top:22px">${t('Change city')}</button><button class="lnk" id="wOut">${t('Sign out')} · ${esc(USER.name)}</button>`;
   w.innerHTML = h;
-  w.querySelectorAll('.item').forEach(b => b.onclick = () => openDet(b.dataset.id));
-  const s = $('#wSync'); if (s) s.onclick = () => sync(false); const a = $('#wToday'); if (a) a.onclick = () => shareZip(td, today); const al = $('#wAll'); if (al) al.onclick = () => shareZip(FEATS, 'all');
+  w.querySelectorAll('.item').forEach(b => { b.onclick = () => openDet(b.dataset.id); photosOf(b.dataset.id).then(ph => { if (ph[0]){ const ic = b.querySelector('.ic'); ic.style.backgroundImage = `url(${URL.createObjectURL(ph[0].blob)})`; ic.innerHTML = ''; } }); });
+  const s = $('#wSync'); if (s) s.onclick = () => sync(false); const a = $('#wToday'); if (a) a.onclick = () => shareZip(td, today); const al = $('#wAll'); if (al) al.onclick = () => shareZip(FEATS, 'all'); const wp = $('#wPin'); if (wp) wp.onclick = () => renderLogin();
   $('#wCity').onclick = () => renderLogin();
-  $('#wOut').onclick = () => { try { localStorage.removeItem('fs3_user'); } catch(e){} USER = null; renderLogin(); }; }
+  $('#wOut').onclick = () => { try { localStorage.removeItem('fs4_user'); } catch(e){} USER = null; renderLogin(); }; }
 let detId = null;
+const valTxt = (q, v) => q.size ? v + ' m' : Array.isArray(v) ? v.map(t).join(', ') : t(v);
 async function openDet(id){ const f = FEATS.find(x => x.id === id) || await dbGet('feats', id); if (!f) return; detId = id; const ph = await photosOf(id); show('vDet');
   const P = f.props, rows = [];
+  for (const q of FORMS[f.kind]){ const v = P[q.k]; if (v == null || (Array.isArray(v) && !v.length)) continue; rows.push([t(q.l), esc(valTxt(q, v))]); }
   if (f.kind === 'drain'){ rows.push([t('Length'), fmtLen(f.len || lenOf(f.pts))]); if (f.from) rows.push([t('Gets water from'), esc(nameOf(f.from))]); if (f.into) rows.push([t('Water goes into'), esc(nameOf(f.into))]); }
+  else rows.push([t('Location'), f.pt[0].toFixed(5) + ', ' + f.pt[1].toFixed(5)]);
   if (f.onDrain) rows.push([t('On drain'), esc(nameOf(f.onDrain))]);
-  for (const q of FORMS[f.kind]){ if (q.num){ q.num.forEach(([key,lab]) => { if (P[key] != null) rows.push([t(lab), P[key]]); }); continue; }
-    const v = P[q.k]; if (v == null || (Array.isArray(v) && !v.length)) continue; rows.push([t(q.l), Array.isArray(v) ? v.map(t).join(', ') : t(v)]); }
+  if (f.ward) rows.push([t('Ward'), esc(f.ward)]);
   if (P.note) rows.push([t('Note'), esc(P.note)]);
   rows.push([t('Time'), fmtTime(f.time)], [t('Surveyor'), esc(f.surveyor)]);
-  $('#det').innerHTML = `<div class="card"><b style="font-size:17px;color:var(--navy)">${t(KINDS[f.kind].name)} · ${esc(f.code)}</b><br><span class="tag ${f.status==='uploaded'?'u':'s'}">${t(f.status==='uploaded'?'Uploaded':'Saved on phone')}</span><table class="kv" style="margin-top:8px">${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table></div>
-   ${ph.length ? `<div class="card"><div class="photos">${ph.map(x => `<div class="ph" style="border-style:solid"><img src="${URL.createObjectURL(x.blob)}" alt=""></div>`).join('')}</div></div>` : ''}
-   ${f.status === 'saved' ? `<button class="btn" id="dEdit">${t('Edit details')}</button><button class="btn sec" id="dPh" style="margin-top:8px">+ ${t('Add photo')}</button><button class="btn sec" id="dDel" style="margin-top:8px;border-color:var(--red);color:var(--red)">${t('Delete')}</button>` : `<p class="hint" style="text-align:center">${t('Uploaded items can no longer be changed here.')}</p>`}
-   <button class="btn sec" id="dMap" style="margin-top:8px">${t('Map')}</button>`;
-  const e = $('#dEdit'); if (e) e.onclick = () => { openForm(f); previewEdit(); };
-  const p = $('#dPh'); if (p) p.onclick = () => { camFor = f; $('#cam').value = ''; $('#cam').click(); };
+  $('#dTtl').innerHTML = `${t(KINDS[f.kind].name)}<small style="display:block;font-size:13px;font-weight:600;color:var(--mut)">${esc(f.code)} · <span class="tag ${f.status==='uploaded'?'u':'s'}">${t(f.status==='uploaded'?'Uploaded':'On phone')}</span></small>`;
+  $('#det').innerHTML = `${ph.length ? `<div class="gal" style="margin-bottom:12px">${ph.map(x => `<img src="${URL.createObjectURL(x.blob)}" alt="">`).join('')}</div>` : ''}
+   <div class="card"><table class="kv">${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table></div>
+   <button class="btn dk" id="dMap">${t('Show on map')}</button>
+   ${f.status === 'saved' ? `<div class="row2" style="margin-top:8px"><button class="btn sec" id="dEdit">${t('Edit')}</button><button class="btn sec" id="dPh">+ ${t('Add photo')}</button></div>
+     ${f.kind === 'drain' ? `<button class="btn sec" id="dOther" style="margin-top:8px">${t('Draw other side of road')}</button>` : ''}
+     <button class="lnk" id="dDel" style="color:var(--bad)">${t('Delete')}</button>` : `<p class="hint" style="text-align:center">${t('Uploaded items can no longer be changed here.')}</p>`}`;
+  const e = $('#dEdit'); if (e) e.onclick = () => { formFeat = JSON.parse(JSON.stringify(f)); renderForm(); };
+  const p = $('#dPh'); if (p) p.onclick = () => openCam(f);
+  const o = $('#dOther'); if (o) o.onclick = () => { show('vMap'); startDraw('drain', {other:true, props:{width:P.width, depth:P.depth}}); map.fitBounds(L.latLngBounds(f.pts), {padding:[60,60], maxZoom:19}); };
   $('#dMap').onclick = () => { show('vMap'); follow = false; setTimeout(() => { if (f.kind === 'drain') map.fitBounds(L.latLngBounds(f.pts), {padding:[40,40], maxZoom:19}); else map.setView(f.pt, 19); }, 80); };
-  const d = $('#dDel'); if (d) d.onclick = () => { const s = sheet(`<b style="font-size:16px">${t('Delete this item and its photos from this phone?')}</b><button class="btn" style="background:var(--red);margin-top:14px" data-y="1">${t('Yes, delete')}</button><button class="btn sec" style="margin-top:8px">${t('Cancel')}</button>`);
+  const d = $('#dDel'); if (d) d.onclick = () => { const s = sheet(`<h3>${t('Delete this item and its photos from this phone?')}</h3><button class="btn" style="background:var(--bad);margin-top:16px" data-y="1">${t('Yes, delete')}</button><button class="btn sec" style="margin-top:8px">${t('Cancel')}</button>`);
     s.onclick = async ev => { const b = ev.target.closest('button'); if (!b && ev.target !== s) return; s.remove(); if (b && b.dataset.y){ for (const x of ph) await dbDel('photos', x.id); await dbDel('feats', id); await refresh(); show('vWork'); } }; }; }
 
-/* ===================== share as a file (test mode) ===================== */
+/* ===================== send as a file ===================== */
 const CRC = (() => { const tb = new Uint32Array(256); for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; tb[n] = c >>> 0; } return u => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = tb[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }; })();
 function makeZip(files){ const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
   for (const f of files){ const nm = enc.encode(f.name), crc = CRC(f.data), h = new DataView(new ArrayBuffer(30));
@@ -571,16 +681,17 @@ function makeZip(files){ const enc = new TextEncoder(), parts = [], cen = []; le
     cen.push(new Uint8Array(c.buffer), nm); off += 30 + nm.length + f.data.length; }
   const cs = cen.reduce((a,b) => a + b.length, 0), e = new DataView(new ArrayBuffer(22)); e.setUint32(0,0x06054b50,true); e.setUint16(8,files.length,true); e.setUint16(10,files.length,true); e.setUint32(12,cs,true); e.setUint32(16,off,true);
   return new Blob(parts.concat(cen, [new Uint8Array(e.buffer)]), {type:'application/zip'}); }
-function toFeature(f, names){ const P = f.props;
+function toFeature(f, names, heads){ const P = f.props;
   const geometry = f.kind === 'drain' ? {type:'LineString', coordinates:f.pts.map(p => [p[1],p[0]])} : {type:'Point', coordinates:[f.pt[1], f.pt[0]]};
-  return {type:'Feature', geometry, properties:{id:f.id, code:f.code, kind:f.kind, city:f.city, time:new Date(f.time).toISOString(),
-    drain_class:P.cls || null, side:P.side || null, water:P.water || null, drain_type:P.dtype || null, width_cm:P.width ?? null, depth_cm:P.depth ?? null, problems:P.problems || [],
-    culvert_size:P.csize || null, condition:P.cond || null, empties_into:P.into || null, flap_gate:P.flap || null, water_depth:P.wdepth || null, water_stays:P.stays || null, how_often:P.often || null,
+  return {type:'Feature', geometry, properties:{id:f.id, code:f.code, kind:f.kind, city:f.city, ward:f.ward || null, time:new Date(f.time).toISOString(),
+    width_m:P.width ?? null, depth_m:P.depth ?? null, water_now:P.water || null, silt:P.silt || null, blocked_by:P.blockedBy || [], damage:P.problems || [],
+    opening:P.ctype || null, openings:P.openings || null, discharging:P.discharge || null, flap_gate:P.flap || null,
+    water_depth:P.wdepth || null, water_stays:P.stays || null, how_often:P.often || null, cause:P.cause || null,
     length_m:f.kind === 'drain' ? Math.round(f.len || lenOf(f.pts)) : null, flows_into:f.into ? nameOf(f.into) : null, gets_from:f.from ? nameOf(f.from) : null, on_drain:f.onDrain ? nameOf(f.onDrain) : null,
-    note:P.note || null, surveyor:f.surveyor, phone:f.phone, gps_accuracy_m:f.gps ? f.gps.acc : null, photos:names}}; }
-async function shareZip(feats, tag){ if (!feats.length) return toast(t('Nothing to share')); const files = [], out = [];
+    note:P.note || null, surveyor:f.surveyor, phone:f.phone, gps_accuracy_m:f.gps ? f.gps.acc : null, altitude_m:f.gps ? f.gps.alt : null, photos:names, photo_headings:heads || [], n_photos:names.length}}; }
+async function shareZip(feats, tag){ if (!feats.length) return toast(t('Nothing to send')); const files = [], out = [];
   for (const f of feats){ const ph = await photosOf(f.id), names = [];
-    for (const x of ph){ const nm = `photos/${f.code}_${x.n+1}.jpg`; names.push(nm); files.push({name:nm, data:new Uint8Array(await x.blob.arrayBuffer())}); } out.push(toFeature(f, names)); }
+    for (const x of ph){ const nm = `photos/${f.code}_${x.n+1}.jpg`; names.push(nm); files.push({name:nm, data:new Uint8Array(await x.blob.arrayBuffer())}); } out.push(toFeature(f, names, ph.map(x => x.heading ?? null))); }
   files.unshift({name:'survey.geojson', data:new TextEncoder().encode(JSON.stringify({type:'FeatureCollection', features:out}, null, 1))});
   const name = `iuswdmp_${CITY().id}_${USER.phone.slice(-4)}_${tag}.zip`, blob = makeZip(files), file = new File([blob], name, {type:'application/zip'});
   try { if (navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:name}); return; } } catch(e){ if (e && e.name === 'AbortError') return; }
@@ -588,14 +699,16 @@ async function shareZip(feats, tag){ if (!feats.length) return toast(t('Nothing 
 
 /* ===================== upload (used once the upload service address is set) ===================== */
 let syncing = false;
-async function sync(quiet){ if (!API || syncing || !navigator.onLine || !USER) { if (API && !quiet && !navigator.onLine) toast(t('No signal')); return; } syncing = true;
-  try { for (const f of FEATS.filter(x => x.status === 'saved')){ const ph = await photosOf(f.id);
-      const r = await fetch(API+'/features',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+USER.token},body:JSON.stringify(toFeature(f, ph.map(x => x.id)))}); if (!r.ok) throw new Error('feature');
-      const up = (await r.json()).uploads || {};
-      for (const x of ph){ const u = up[x.id]; if (!u) continue; const pr = await fetch(u,{method:'PUT',headers:{'x-ms-blob-type':'BlockBlob','Content-Type':'image/jpeg'},body:x.blob}); if (!pr.ok) throw new Error('photo'); }
-      const done = await fetch(API+'/features/'+f.id+'/done',{method:'POST',headers:{'Authorization':'Bearer '+USER.token}}); if (!done.ok) throw new Error('done');
-      f.status = 'uploaded'; await dbPut('feats', f); }
-    if (!quiet) toast(t('All uploaded')); } catch(e){ if (!quiet) toast(t('Upload failed. Will try again.')); }
+async function sync(quiet){ if (!API || syncing || !USER) return; if (!navigator.onLine){ if (!quiet) toast(t('No signal')); return; } if (!USER.token){ if (!quiet) renderLogin(); return; }
+  const todo = FEATS.filter(x => x.status === 'saved'); if (!todo.length) return; syncing = true; syncUI(); let done = 0;
+  const H = {'Authorization':'Bearer '+USER.token};
+  try { for (const f of todo){ const ph = await photosOf(f.id);
+      for (const x of ph){ const pr = await fetch(`${API}/photo/${f.id}/${x.n}?city=${f.city}`,{method:'PUT',headers:Object.assign({'Content-Type':'image/jpeg'},H),body:x.blob}); if (pr.status === 401) throw new Error('auth'); if (!pr.ok) throw new Error('photo'); }
+      const r = await fetch(API+'/feature',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},H),body:JSON.stringify(toFeature(f, ph.map(x => x.n + '.jpg'), ph.map(x => x.heading ?? null)))});
+      if (r.status === 401) throw new Error('auth'); if (!r.ok) throw new Error('feature');
+      f.status = 'uploaded'; f.uploaded = Date.now(); await dbPut('feats', f); done++; }
+    if (!quiet || done) toast('✓ ' + t('All uploaded')); }
+  catch(e){ if (e.message === 'auth'){ USER.token = null; try { localStorage.setItem('fs4_user', JSON.stringify(USER)); } catch(_){} toast(t('Please sign in again to upload')); } else if (!quiet) toast(t('Upload failed. Will try again.')); }
   syncing = false; await refresh(); if (view === 'vWork') renderWork(); }
 
 /* ===================== start ===================== */
@@ -603,10 +716,10 @@ let started = false;
 async function startApp(cityChanged){ $('#login').hidden = true; $('#app').hidden = false;
   if (!started){ started = true; initMap(); startGPS();
     $('#back').onclick = () => show('vWork');
-    document.querySelectorAll('#nav button').forEach(b => b.onclick = () => show(b.dataset.v));
-    window.addEventListener('online', () => { netUI(); sync(true); }); window.addEventListener('offline', netUI); setInterval(() => sync(true), 120000);
+    document.querySelectorAll('#nav .tab').forEach(b => b.onclick = () => show(b.dataset.v));
+    window.addEventListener('online', () => sync(true)); document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(true); }); setInterval(() => sync(true), 120000);
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); cityChanged = true; }
-  if (cityChanged){ map.setView(CITY().c, 14); await loadCityLayers(); }
+  if (cityChanged){ map.setView(CITY().c, 14); meMk && map.removeLayer(meMk); meAcc && map.removeLayer(meAcc); meMk = meAcc = null; await loadCityLayers(); }
   await refresh(); applyLang(); show('vMap'); }
 document.addEventListener('click', e => { const b = e.target.closest('.lang button'); if (!b) return; LANG = b.dataset.l; try { localStorage.setItem('fs_lang', LANG); } catch(err){} applyLang(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

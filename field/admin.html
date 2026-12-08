@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>IUSWDMP Field Survey · Approvals</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--g:#008C3C;--g2:#006B2E;--gs:#DDF3E4;--paper:#F6F8F1;--card:#fff;--ink:#1B1A17;--mut:#5F675C;--line:#DDE5D6;--bad:#B91C1C;--sans:"Mukta",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--sans);background:var(--paper);color:var(--ink);font-size:16px}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+header{background:var(--g);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:20px;font-weight:800;flex:1}header h1 small{display:block;font-size:13px;font-weight:500;opacity:.9}
+header button{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:12px;padding:9px 14px;font-weight:700}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+.login{max-width:420px;margin:12vh auto 0;background:var(--card);border-radius:24px;padding:22px;box-shadow:0 10px 30px rgba(20,40,20,.12)}
+.login h2{margin:0 0 4px;font-size:22px}.login p{margin:0 0 14px;color:var(--mut);font-size:14px}
+.inp{width:100%;border:0;box-shadow:inset 0 0 0 2px var(--line);border-radius:14px;padding:12px 14px;font-size:16px;background:#fff}
+.inp:focus{outline:0;box-shadow:inset 0 0 0 2px var(--g)}
+.btn{border:0;border-radius:14px;padding:12px 18px;font-weight:800;font-size:15.5px;background:var(--g);color:#fff}
+.btn.sec{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}.btn.bad{background:#fff;color:var(--bad);box-shadow:inset 0 0 0 2px #F3C3C3}
+.btn:disabled{opacity:.5}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{border:0;border-radius:99px;padding:8px 14px;font-weight:700;background:var(--card);box-shadow:inset 0 0 0 2px var(--line);font-size:14px}
+.tabs button.on{background:var(--ink);color:#fff;box-shadow:none}
+.tabs button b{background:var(--g);color:#fff;border-radius:99px;padding:0 7px;margin-left:5px;font-size:12px}
+.card{background:var(--card);border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(20,40,20,.06);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px}
+@media(max-width:760px){.card{grid-template-columns:1fr}}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
+.pics a{display:block;border-radius:14px;overflow:hidden;background:#E4E8DD;aspect-ratio:4/3}
+.pics img{width:100%;height:100%;object-fit:cover;display:block}
+.card h3{margin:0;font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.kind{font-size:12px;font-weight:800;color:#fff;border-radius:99px;padding:2px 10px}
+.sub{color:var(--mut);font-size:13.5px;margin:2px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}td{padding:5px 2px;border-bottom:1px solid var(--line);vertical-align:top}td:first-child{color:var(--mut);width:44%}td:last-child{font-weight:700}
+.q{font-size:13px;font-weight:800;margin:12px 0 5px}.q small{font-weight:500;color:var(--mut)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border:0;background:#fff;border-radius:12px;padding:8px 13px;font-weight:700;font-size:14px;box-shadow:inset 0 0 0 2px var(--line)}
+.chips button.on{background:var(--g);color:#fff;box-shadow:none}
+.acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.empty{text-align:center;color:var(--mut);padding:50px 10px;font-size:17px}
+.msg{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:99px;padding:10px 18px;font-weight:700;z-index:9}
+.err{color:var(--bad);font-weight:700;margin-top:10px;font-size:14px}
+</style>
+</head>
+<body>
+<div id="login" class="login">
+  <h2>Field survey approvals</h2><p>Nothing from the field appears on the public portal until it is approved here.</p>
+  <input class="inp" id="key" type="password" placeholder="Admin key" autocomplete="current-password">
+  <div class="err" id="lerr" hidden></div>
+  <button class="btn" id="go" style="width:100%;margin-top:12px">Open</button>
+</div>
+<div id="app" hidden>
+  <header><h1>Field survey approvals<small id="hsub"></small></h1><button id="reload">Refresh</button><button id="out">Lock</button></header>
+  <div class="wrap"><div class="tabs" id="tabs"></div><div id="list"></div></div>
+</div>
+<script>
+"use strict";
+const API = 'https://iuswdmp-field.azurewebsites.net/api';
+const CITY = {varanasi:'Varanasi',prayagraj:'Prayagraj',lucknow:'Lucknow',kanpur:'Kanpur',ayodhya:'Ayodhya',jhansi:'Jhansi'};
+const KIND = {drain:['Drain','#008C3C'],culvert:['Culvert','#B45309'],outfall:['Outfall','#1B1A17'],flood:['Waterlogging','#0369A1']};
+const LABEL = {width_m:'Width (m)',depth_m:'Depth (m)',water_now:'Water now',silt:'Silt / blockage',blocked_by:'Blocked by',damage:'Damage',opening:'Opening',openings:'No. of openings',discharging:'Water coming out',flap_gate:'Flap gate',
+  water_depth:'Water depth',water_stays:'Water stays',how_often:'How often',cause:'Cause',length_m:'Length (m)',flows_into:'Flows into',gets_from:'Gets water from',on_drain:'On drain',ward:'Ward',note:'Note',gps_accuracy_m:'GPS accuracy (m)',
+  drain_type:'Drain type',cover:'Cover',drain_class:'Drain class',office_remark:'Office remark'};
+const OFFICE = [['drain_type','Drain type',['Kachha','Pucca']],['cover','Cover',['Open','Covered']],['drain_class','Drain class',['Lateral','Collector','Trunk']]];
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let KEY = ''; try { KEY = sessionStorage.getItem('fs_admin') || ''; } catch(e){}
+let DATA = null, tab = 'pending', office = {};
+let msgT; function msg(m){ let e = $('.msg'); if (!e){ e = document.createElement('div'); e.className = 'msg'; document.body.appendChild(e); } e.textContent = m; e.hidden = false; clearTimeout(msgT); msgT = setTimeout(() => e.hidden = true, 2600); }
+const api = (path, opt) => fetch(API + path, Object.assign({}, opt, {headers:Object.assign({'x-admin-key':KEY}, opt && opt.body ? {'Content-Type':'application/json'} : {})}));
+const when = s => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleString('en-IN', {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'}); };
+const centre = g => g.type === 'Point' ? g.coordinates : g.coordinates[Math.floor(g.coordinates.length/2)];
+function rows(P){ return Object.keys(LABEL).filter(k => P[k] != null && P[k] !== '' && !(Array.isArray(P[k]) && !P[k].length)).map(k => `<tr><td>${LABEL[k]}</td><td>${esc(Array.isArray(P[k]) ? P[k].join(', ') : P[k])}</td></tr>`).join(''); }
+
+async function load(){ $('#lerr').hidden = true;
+  let r; try { r = await api('/admin/list'); } catch(e){ return fail('Cannot reach the upload service. Check the internet, or the service address.'); }
+  if (r.status === 401) return fail('Wrong admin key.'); if (r.status === 429) return fail('Too many wrong tries. Wait 15 minutes.'); if (!r.ok) return fail('Service error ' + r.status);
+  DATA = await r.json(); try { sessionStorage.setItem('fs_admin', KEY); } catch(e){}
+  $('#login').hidden = true; $('#app').hidden = false; render(); }
+function fail(m){ $('#app').hidden = true; $('#login').hidden = false; const e = $('#lerr'); e.textContent = m; e.hidden = false; }
+
+function render(){ const pend = DATA.pending, tot = Object.values(DATA.approved).reduce((a,b) => a+b, 0);
+  $('#hsub').textContent = `${pend.length} waiting · ${tot} on the public portal`;
+  $('#tabs').innerHTML = `<button data-t="pending" class="${tab==='pending'?'on':''}">Waiting for approval<b>${pend.length}</b></button>` + Object.entries(CITY).map(([k,n]) => `<button data-t="${k}" class="${tab===k?'on':''}">${n} · public<b>${DATA.approved[k]||0}</b></button>`).join('');
+  $('#tabs').querySelectorAll('button').forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
+  tab === 'pending' ? renderPending() : renderPublic(tab); }
+
+function card(f, inner){ const P = f.properties, k = KIND[P.kind] || [P.kind,'#555'], c = centre(f.geometry);
+  return `<h3>${esc(P.code || '')}<span class="kind" style="background:${k[1]}">${k[0]}</span></h3>
+    <div class="sub">${CITY[P.city] || P.city} · ${when(P.time)}${P.surveyor ? ' · ' + esc(P.surveyor) + (P.phone ? ' (' + esc(P.phone) + ')' : '') : ''} · <a href="https://www.google.com/maps?q=${c[1]},${c[0]}" target="_blank" rel="noopener">open location</a></div>
+    <table>${rows(P)}</table>${inner}`; }
+
+function renderPending(){ const L = $('#list');
+  if (!DATA.pending.length){ L.innerHTML = '<div class="empty">Nothing is waiting. New uploads from the field will show here.</div>'; return; }
+  L.innerHTML = DATA.pending.map(f => { const P = f.properties, o = office[P.id] || (office[P.id] = {});
+    const off = P.kind === 'drain' ? OFFICE.map(([key,lab,opts]) => `<div class="q">${lab} <small>read from the photo</small></div><div class="chips" data-id="${P.id}" data-k="${key}">${opts.map(v => `<button class="${o[key]===v?'on':''}">${v}</button>`).join('')}</div>`).join('') : '';
+    return `<div class="card" id="c-${P.id}"><div class="pics">${f.photos.map(n => `<a target="_blank" data-ph="${P.city}|${P.id}|${n}"></a>`).join('')}</div><div>${card(f, off + `
+      <div class="q">Remark <small>optional, shown on the portal</small></div><input class="inp" data-rm="${P.id}" value="${esc(o.remark || '')}">
+      <div class="acts"><button class="btn" data-ok="${P.id}" data-c="${P.city}">Approve and publish</button><button class="btn bad" data-no="${P.id}" data-c="${P.city}">Reject</button></div>`)}</div></div>`; }).join('');
+  L.querySelectorAll('[data-ph]').forEach(async a => { const [city,id,n] = a.dataset.ph.split('|');
+    try { const r = await api(`/admin/photo?city=${city}&id=${id}&n=${n}`); if (!r.ok) return; const u = URL.createObjectURL(await r.blob()); a.href = u; a.innerHTML = `<img src="${u}" alt="Photo ${+n+1}">`; } catch(e){} });
+  L.querySelectorAll('.chips').forEach(ch => ch.onclick = e => { const b = e.target.closest('button'); if (!b) return; const o = office[ch.dataset.id]; o[ch.dataset.k] = o[ch.dataset.k] === b.textContent ? null : b.textContent; ch.querySelectorAll('button').forEach(x => x.classList.toggle('on', x.textContent === o[ch.dataset.k])); });
+  L.querySelectorAll('[data-rm]').forEach(i => i.oninput = () => office[i.dataset.rm].remark = i.value);
+  L.querySelectorAll('[data-ok]').forEach(b => b.onclick = () => decide(b, b.dataset.c, b.dataset.ok, 'approve'));
+  L.querySelectorAll('[data-no]').forEach(b => b.onclick = () => decide(b, b.dataset.c, b.dataset.no, 'reject')); }
+
+async function decide(btn, city, id, action){ const cardEl = $('#c-' + id); cardEl.querySelectorAll('.acts button').forEach(x => x.disabled = true);
+  try { const r = await api('/admin/decide', {method:'POST', body:JSON.stringify({city, id, action, office:office[id], reason:(office[id] || {}).remark || ''})}); if (!r.ok) throw new Error(r.status);
+    DATA.pending = DATA.pending.filter(f => f.properties.id !== id); if (action === 'approve') DATA.approved[city] = (DATA.approved[city] || 0) + 1;
+    msg(action === 'approve' ? 'Approved. It is now on the public portal.' : 'Rejected. It will not be published.'); render(); }
+  catch(e){ msg('Could not save. Try again.'); cardEl.querySelectorAll('.acts button').forEach(x => x.disabled = false); } }
+
+async function renderPublic(city){ const L = $('#list'); L.innerHTML = '<div class="empty">Loading…</div>';
+  let fc = null; try { const r = await fetch(DATA.publicBase + '/' + city + '/survey.geojson', {cache:'no-store'}); if (r.ok) fc = await r.json(); } catch(e){}
+  if (tab !== city) return;
+  if (!fc || !fc.features.length){ L.innerHTML = `<div class="empty">No approved items for ${CITY[city]} yet.</div>`; return; }
+  L.innerHTML = fc.features.slice().reverse().map(f => { const P = f.properties;
+    return `<div class="card" id="c-${P.id}"><div class="pics">${(P.photos || []).map(u => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" loading="lazy" alt=""></a>`).join('')}</div><div>${card(f, `<div class="acts"><button class="btn bad" data-un="${P.id}">Remove from public portal</button></div>`)}</div></div>`; }).join('');
+  L.querySelectorAll('[data-un]').forEach(b => b.onclick = async () => { b.disabled = true;
+    try { const r = await api('/admin/unpublish', {method:'POST', body:JSON.stringify({city, id:b.dataset.un})}); if (!r.ok) throw 0; DATA.approved[city] = Math.max(0, (DATA.approved[city] || 1) - 1); msg('Removed from the public portal.'); render(); } catch(e){ msg('Could not remove. Try again.'); b.disabled = false; } }); }
+
+$('#go').onclick = () => { KEY = $('#key').value.trim(); if (KEY) load(); };
+$('#key').onkeydown = e => { if (e.key === 'Enter') $('#go').click(); };
+$('#reload').onclick = load;
+$('#out').onclick = () => { KEY = ''; try { sessionStorage.removeItem('fs_admin'); } catch(e){} $('#key').value = ''; $('#app').hidden = true; $('#login').hidden = false; };
+if (KEY) load();
+</script>
+</body>
+</html>

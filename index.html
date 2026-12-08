@@ -442,7 +442,7 @@ const CONFIG = {
     {id:"catchment", group:"Rivers and terrain", name:"Upstream River Basin", icon:"≈", color:"#0369a1", file:"catchment.geojson", unit:"features", zoomOnShow:true},
     {id:"catchments", group:"Rivers and terrain", name:"Natural Drainage Catchments", icon:"▢", color:"#6250d6", file:"catchments.geojson", unit:"basins", basins:true},
     {id:"streams",  group:"Rivers and terrain", name:"Natural Drainage Lines", icon:"≈", color:"#0e7490", file:"streams.geojson", unit:"stream orders"},
-    {id:"contours", group:"Rivers and terrain", name:"Contours", tag:"1.5 M", icon:"≋", color:"#b45309", file:"contours.geojson", unit:"levels", ramp:"Elevation (m)", major:7.5},
+    {id:"contours", hold:true, group:"Rivers and terrain", name:"Contours", tag:"1.5 M", icon:"≋", color:"#b45309", file:"contours.geojson", unit:"levels", ramp:"Elevation (m)", major:7.5},
     {id:"heights", group:"Rivers and terrain", name:"Height Map", tag:"NRSC DEM", icon:"▦", color:"#15803d", type:"image", zoomOnShow:true},
     {id:"ortho",  group:"Survey layers", name:"Ortho Image", tag:"ORTHO", icon:"▦", color:"#7c3aed", type:"image", zoomOnShow:true},
     {id:"drains", group:"Survey layers", name:"Drains & Culverts", icon:"—", color:"#1565c0", files:["drains.geojson","culverts.geojson"], unit:"features",
@@ -929,7 +929,7 @@ function layerRow(d, c){
 }
 function cityView(c, tab){
   const pg = PAGES[tab](c), isMap = !!pg.ids;
-  const ls = isMap ? CONFIG.layers.filter(l=>pg.ids.includes(l.id)) : [];
+  const ls = isMap ? CONFIG.layers.filter(l=>pg.ids.includes(l.id) && !l.hold) : [];   // hold:true hides a layer on every page
   const groups = [...new Set(ls.map(l=>l.group))];
   const pr = c.progress || {};
   const pill = (label,key) => { const v = pr[key], pc = (v && v[1] && v[0]!=null) ? Math.min(100,v[0]/v[1]*100) : null;
@@ -1331,7 +1331,7 @@ function idfInit(c){
 
 const PAGES = {
   lidar(c){ return {ids:['outer','flyzones','ortho','gcp'], search:true}; },
-  analysis(c){ return {ids:['outer','rivers','catchment','catchments','streams',/* 'contours' on hold: put it back here to show the Contours option again */'heights','nrsc','soi','rain'],
+  analysis(c){ return {ids:['outer','rivers','catchment','catchments','streams','contours','heights','nrsc','soi','rain'],
     note:'Elevation model based on Copernicus DEM. River basin streams from HydroRIVERS.'}; },
   drainage(c){ return {ids:['ward','outer','landmarks','roads','rivers','drains','flow','inundation','photos','field'],
     note:'Click a drain to trace its route to the river. Flow direction is indicative: worked out from ground levels, river outfalls and drain junctions, to be confirmed with surveyed invert levels.'}; },

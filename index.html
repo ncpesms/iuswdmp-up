@@ -542,7 +542,7 @@ const FIELD_STORE = 'https://iuswdmpstorage.blob.core.windows.net/field-approved
 function fieldFeature(f){             // field app record -> the labels shown on the portal
   const p = f.properties || {}, K = {drain:'Drain', culvert:'Culvert', outfall:'Outfall', flood:'Waterlogging'}[p.kind] || 'Item', j = a => Array.isArray(a) && a.length ? a.join(', ') : null;
   const d = new Date(p.time), on = isNaN(d) ? null : d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
-  const q = {Point: K + ' ' + (p.code || ''), 'Ward':p.ward, 'Length (m)':p.length_m, 'Width (m)':p.width_m, 'Depth (m)':p.depth_m, 'Drain type':p.drain_type, 'Cover':p.cover, 'Class':p.drain_class,
+  const q = {Point: K + ' ' + (p.code || ''), 'Ward':p.ward, 'Length (m)':p.length_m, 'Width (m)':p.width_m, 'Depth (m)':p.depth_m, 'Drain type':p.drain_type, 'Cover':p.cover, 'Class':({Trunk:'Primary',Collector:'Secondary',Lateral:'Tertiary'})[p.drain_class] || p.drain_class,
     'Opening':p.opening, 'No. of openings':p.openings, 'Water now':p.water_now, 'Water coming out':p.discharging, 'Flap gate':p.flap_gate, 'Silt / blockage':p.silt, 'Blocked by':j(p.blocked_by), 'Damage':j(p.damage),
     'Water depth':p.water_depth, 'Water stays':p.water_stays, 'How often':p.how_often, 'Cause':p.cause, 'Remark':p.office_remark, 'Surveyed on':on, photos:p.photos || [],
     _c: p.kind === 'drain' ? (p.silt === 'Over 50%' ? 'Drain, heavy silt' : p.silt === '20 to 50%' ? 'Drain, some silt' : 'Drain') : K};

@@ -127,7 +127,7 @@ label.f{display:block;font-size:13.5px;font-weight:800;margin:14px 2px 6px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .shots{display:flex;gap:10px;margin-top:12px;overflow-x:auto;padding-bottom:2px}
 .shot{flex:none;width:calc(50% - 5px);aspect-ratio:4/3;border:0;border-radius:20px;background:var(--ink);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:700;text-align:center;padding:8px;position:relative;overflow:hidden}
-.shot.more{background:var(--card);color:var(--mut);box-shadow:inset 0 0 0 2px var(--line);width:30%}
+.shot.add{background:var(--clayS);color:var(--clay2);box-shadow:inset 0 0 0 2px var(--clay)}
 .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .shot svg{width:32px;height:32px}
 .shot .rq{position:absolute;top:8px;right:10px;font-size:11px;background:var(--clay);border-radius:99px;padding:1px 8px}
@@ -215,7 +215,7 @@ const HI = {
 "Enter your name":"अपना नाम लिखें","Enter a 10-digit mobile number":"10 अंकों का मोबाइल नंबर लिखें",
 "Finding GPS…":"जीपीएस खोज रहा है…","GPS off":"जीपीएस बंद","on phone":"फ़ोन में",
 "What are you capturing?":"क्या दर्ज करना है?","Drain":"नाला","Culvert":"पुलिया","Outfall":"आउटफॉल","Waterlogging":"जलभराव",
-"Walk or draw the line, then photo":"चलकर या बनाकर लाइन, फिर फोटो","Photo of the pipe or slab crossing":"पाइप या स्लैब की फोटो","Photo where the drain empties":"जहाँ नाला गिरता है उसकी फोटो","Photo where water stands":"जहाँ पानी रुकता है उसकी फोटो",
+"Walk or draw the line, then details":"चलकर या बनाकर लाइन, फिर विवरण","Photo of the pipe or slab crossing":"पाइप या स्लैब की फोटो","Photo where the drain empties":"जहाँ नाला गिरता है उसकी फोटो","Photo where water stands":"जहाँ पानी रुकता है उसकी फोटो",
 "Start where the water comes from. Add points in the direction it flows.":"जहाँ से पानी आता है वहाँ से शुरू करें। बहाव की दिशा में बिंदु जोड़ें।",
 "Move the map so the target is on the drain, then tap Add point.":"मानचित्र खिसकाएँ ताकि निशान नाले पर हो, फिर बिंदु जोड़ें दबाएँ।",
 "Walking: a point is added every few metres.":"चलते हुए: हर कुछ मीटर पर बिंदु अपने आप जुड़ता है।",
@@ -236,7 +236,7 @@ const HI = {
 "How often":"कितनी बार","Every rain":"हर बारिश","Heavy rain only":"सिर्फ़ तेज़ बारिश","Few times a year":"साल में कुछ बार",
 "Why?":"कारण?","Low spot":"नीची जगह","Blocked drain":"नाला जाम","No drain":"नाला नहीं","River water":"नदी का पानी",
 "Along the drain":"नाले के साथ","Across, with tape":"आर-पार, फीते के साथ","Upstream side":"ऊपर की तरफ़","Downstream side":"नीचे की तरफ़","Outfall mouth":"आउटफॉल का मुँह","Where it falls":"जहाँ गिरता है","The spot":"वह जगह","Around it":"आस-पास",
-"Photo":"फोटो","More":"और","needed":"ज़रूरी","Note":"टिप्पणी","Save":"सहेजें","Saved":"सहेजा गया",
+"Photo":"फोटो","More":"और","Take photo":"फोटो लें","Continue where you stopped":"जहाँ रुके थे वहाँ से जारी रखें","needed":"ज़रूरी","Note":"टिप्पणी","Save":"सहेजें","Saved":"सहेजा गया",
 "Take at least one photo":"कम से कम एक फोटो लें","Please answer":"कृपया भरें","Water goes into":"पानी जाता है","Gets water from":"पानी आता है","On drain":"नाले पर",
 "Today":"आज","km of drain":"किमी नाला","points":"बिंदु","photos":"फोटो","Sync now":"अभी सिंक करें","Send today's file":"आज की फ़ाइल भेजें","Send all":"सब भेजें",
 "Nothing yet. Tap the round button to capture.":"अभी कुछ नहीं। दर्ज करने के लिए गोल बटन दबाएँ।","Uploaded":"भेजा गया","On phone":"फ़ोन में",
@@ -307,7 +307,7 @@ function wardAt(pt){ if (!pt) return null; for (const w of WARDS){ if (pt[0] < w
 /* ===================== what can be captured ===================== */
 const I = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const KINDS = {
-  drain:  {name:'Drain', sub:'Walk or draw the line, then photo', col:'#008C3C', code:'D', line:true, shots:['Along the drain','Across, with tape'],
+  drain:  {name:'Drain', sub:'Walk or draw the line, then details', col:'#008C3C', code:'D', line:true, shots:['Along the drain','Across, with tape'],
            svg:I('<path d="M3 17c4 0 4-6 8-6s5 4 10 1"/><path d="m17 9 4 3-4 3"/>')},
   culvert:{name:'Culvert', sub:'Photo of the pipe or slab crossing', col:'#B45309', code:'C', shots:['Upstream side','Downstream side'],
            svg:I('<rect x="3" y="7" width="18" height="10" rx="2"/><circle cx="12" cy="12" r="2.8"/>')},
@@ -427,10 +427,10 @@ function addSheet(){ const s = sheet(`<h3>${t('What are you capturing?')}</h3><d
   s.onclick = e => { const b = e.target.closest('button'); if (e.target === s || (b && b.dataset.x)) return s.remove(); if (b && b.dataset.k){ s.remove(); capture(b.dataset.k); } }; }
 function capture(kind){ show('vMap'); if (KINDS[kind].line) return startDraw(kind);
   const g = avgPos(); if (!g || g.acc > ACC_PLACE){ toast(t('Weak GPS. Place it on the map.')); return startDraw(kind); }
-  newFeat(kind, [[r7(g.lat), r7(g.lon)]], []); openCam(formFeat); renderForm(); }
+  newFeat(kind, [[r7(g.lat), r7(g.lon)]], []); renderForm(); }
 function nextCode(kind){ const pre = (USER.phone || '0000').slice(-4) + '-' + KINDS[kind].code; let n = 0; for (const f of FEATS) if (f.kind === kind && f.code && f.code.startsWith(pre)){ const v = parseInt(f.code.slice(pre.length)); if (v > n) n = v; } return pre + pad2(n + 1); }
 function newFeat(kind, pts, snaps, preset){ const line = KINDS[kind].line, g = avgPos();
-  formFeat = {id:uid(), kind, code:nextCode(kind), city:CITY().id, time:Date.now(), surveyor:USER.name, phone:USER.phone, props:{}, nPhotos:0, status:'saved', isNew:true,
+  formFeat = {id:uid(), kind, code:nextCode(kind), city:CITY().id, time:Date.now(), surveyor:USER.name, phone:USER.phone, props:{}, nPhotos:0, status:'draft', isNew:true,
     gps:g ? {lat:r7(g.lat), lon:r7(g.lon), acc:Math.round(g.acc*10)/10, alt:g.alt == null ? null : Math.round(g.alt)} : null};
   if (line){ formFeat.pts = pts.slice(); formFeat.from = snaps[0] || null; formFeat.into = snaps[snaps.length-1] || null; formFeat.ward = wardAt(pts[0]); }
   else { formFeat.pt = pts[0]; formFeat.ward = wardAt(pts[0]); const nd = nearDrains(formFeat.pt, 15); if (kind !== 'flood' && nd[0]) formFeat.onDrain = nd[0].id; }
@@ -454,7 +454,7 @@ function renderDbar(){ const d = drawState, k = KINDS[d.kind], b = $('#dbar'), b
     $('#dUndo').onclick = () => { d.pts.pop(); d.snaps.pop(); afterEdit(); };
     $('#dWalk').onclick = () => { if (!pos) return toast(t('Wait for GPS')); d.walk = !d.walk; if (d.walk){ follow = true; walkStep(true); } renderDbar(); };
     $('#dAdd').onclick = () => { const c = map.getCenter(); const s = snapNow; d.pts.push(s ? s.ll : [r7(c.lat), r7(c.lng)]); d.snaps.push(s ? s.id : null); buzz(25); afterEdit(); };
-    $('#dDone').onclick = () => { if (d.pts.length < 2) return toast(t('Add at least 2 points')); d.walk = false; newFeat(d.kind, d.pts, d.snaps, d.preset); openCam(formFeat); renderForm(); };
+    $('#dDone').onclick = () => { if (d.pts.length < 2) return toast(t('Add at least 2 points')); d.walk = false; newFeat(d.kind, d.pts, d.snaps, d.preset); renderForm(); };
   } else {
     ban.innerHTML = `${t(k.name)}<small>${t('Move the map so the target is on the spot.')}</small>`;
     b.innerHTML = `<button id="dX">${I('<path d="M6 6l12 12M18 6 6 18"/>')}${t('Cancel')}</button>
@@ -463,13 +463,14 @@ function renderDbar(){ const d = drawState, k = KINDS[d.kind], b = $('#dbar'), b
     $('#dGps').onclick = () => { const p = avgPos(); if (!p) return toast(t('Wait for GPS')); map.setView([p.lat,p.lon], Math.max(map.getZoom(),19)); };
     $('#dHere').onclick = () => { const c = map.getCenter(), pt = [r7(c.lat), r7(c.lng)]; buzz(25);
       if (adjust){ formFeat.pt = pt; formFeat.ward = wardAt(pt); endDraw(); return renderForm(); }
-      newFeat(d.kind, [pt], []); endDraw(); openCam(formFeat); renderForm(); };
+      newFeat(d.kind, [pt], []); endDraw(); renderForm(); };
   }
   $('#dX').onclick = () => { if (adjust){ endDraw(); return renderForm(); } if (!d.pts.length || !k.line) return endDraw();
     const s = sheet(`<h3>${t('Discard this drawing?')}</h3><button class="btn" style="background:var(--bad);margin-top:16px" data-y="1">${t('Yes, discard')}</button><button class="btn sec" style="margin-top:8px">${t('Keep drawing')}</button>`);
     s.onclick = async e => { const b2 = e.target.closest('button'); if (!b2 && e.target !== s) return; s.remove(); if (b2 && b2.dataset.y){ await dropNew(); endDraw(); } }; };
 }
-async function dropNew(){ const f = formFeat; formFeat = null; if (f && f.isNew && !(await dbGet('feats', f.id))) for (const x of await photosOf(f.id)) await dbDel('photos', x.id); }
+async function dropNew(){ const f = formFeat; formFeat = null; if (f && f.isNew){ for (const x of await photosOf(f.id)) await dbDel('photos', x.id); await dbDel('feats', f.id); } }
+let draftT; const keepDraft = () => { clearTimeout(draftT); draftT = setTimeout(() => { const f = formFeat; if (f && f.isNew) dbPut('feats', f).catch(() => {}); }, 250); };
 function afterEdit(){ renderDbar(); drawDraft(); onMapMove(); }
 function walkStep(force){ const d = drawState; if (!d || !d.walk || !pos) return; if (pos.acc > ACC_WARN && !force) return;
   const p = [r7(pos.lat), r7(pos.lon)], last = d.pts[d.pts.length-1];
@@ -501,7 +502,7 @@ function nearDrains(ll, metres){ const out = []; for (const f of FEATS) if (f.ki
 function nameOf(id){ if (!id) return null; const f = FEATS.find(x => x.id === id); if (f) return f.code; const r = REF.find(x => x.id === id); return r ? r.name : id; }
 const CAMSVG = I('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>');
 let formScroll = 0;
-async function renderForm(){ const f = formFeat; if (!f) return; const k = KINDS[f.kind], P = f.props, ph = await photosOf(f.id); if (formFeat !== f) return;
+async function renderForm(){ const f = formFeat; if (!f) return; if (f.isNew) keepDraft(); const k = KINDS[f.kind], P = f.props, ph = await photosOf(f.id); if (formFeat !== f) return;
   const old = document.querySelector('.sheet .in'); if (old && document.querySelector('.sheet #fSave')) formScroll = old.scrollTop; else formScroll = 0;
   const field = q => { if (q.when && !q.when(P)) return '';
     const head = `<div class="q">${t(q.l)}${q.req?'<span class="req">*</span>':''}${q.size?`<small>${t('metres')}</small>`:''}${q.s?`<small>${t(q.s)}</small>`:''}</div>`;
@@ -510,10 +511,8 @@ async function renderForm(){ const f = formFeat; if (!f) return; const k = KINDS
         + (other ? `<input class="inp" style="margin-top:8px" type="number" inputmode="decimal" step="0.05" min="0" data-n="${q.k}" placeholder="${t(q.l)} (m)" value="${P[q.k] ?? ''}">` : ''); }
     return head + `<div class="chips ${q.cols?'c'+q.cols:''}" data-k="${q.k}" ${q.multi?'data-m="1"':''}>${q.o.map(o => { const [v,sub] = Array.isArray(o) ? o : [o];
       const on = q.multi ? (P[q.k]||[]).includes(v) : P[q.k] === v; return `<button data-o="${esc(v)}" class="${on?'on':''}">${t(v)}${sub?`<small>${t(sub)}</small>`:''}</button>`; }).join('')}</div>`; };
-  const shots = k.shots.map((lab,i) => ph[i] ? `<div class="shot"><img src="${URL.createObjectURL(ph[i].blob)}" alt=""><span class="del" data-del="${ph[i].id}">✕</span></div>`
-      : `<button class="shot" data-cam="1">${CAMSVG}${t(lab)}${i === 0 ? `<span class="rq">${t('needed')}</span>` : ''}</button>`).join('')
-    + ph.slice(k.shots.length).map(x => `<div class="shot"><img src="${URL.createObjectURL(x.blob)}" alt=""><span class="del" data-del="${x.id}">✕</span></div>`).join('')
-    + (ph.length >= k.shots.length ? `<button class="shot more" data-cam="1">${CAMSVG}${t('More')}</button>` : '');
+  const shots = ph.map(x => `<div class="shot"><img src="${URL.createObjectURL(x.blob)}" alt=""><span class="del" data-del="${x.id}">✕</span></div>`).join('')
+    + (ph.length < 8 ? `<button class="shot ${ph.length ? 'add' : ''}" data-cam="1">${CAMSVG}<span>${ph.length ? '+ ' + t(ph.length < k.shots.length ? k.shots[ph.length] : 'Add photo') : t('Take photo') + '<br><small style="font-weight:500;opacity:.8">' + t(k.shots[0]) + '</small>'}</span>${ph.length ? '' : `<span class="rq">${t('needed')}</span>`}</button>` : '');
   let loc;
   if (f.kind === 'drain') loc = `<div class="loc"><span>➤ ${t('Water flows this way')}<small>${fmtLen(lenOf(f.pts))}${f.ward ? ' · ' + esc(f.ward) : ''}${f.into ? ' · → ' + esc(nameOf(f.into)) : ''}</small></span><button id="fRev">⇄ ${t('Reverse')}</button></div>`;
   else loc = `<div class="loc"><span>${f.pt[0].toFixed(5)}° N, ${f.pt[1].toFixed(5)}° E<small>${esc(f.ward || '')}${f.onDrain ? (f.ward ? ' · ' : '') + t('On drain') + ' ' + esc(nameOf(f.onDrain)) : ''}</small></span><button id="fAdj">${t('Adjust')}</button></div>`;
@@ -528,8 +527,8 @@ async function renderForm(){ const f = formFeat; if (!f) return; const k = KINDS
     else if (ch.dataset.m){ const a = P[key] || []; P[key] = a.includes(v) ? a.filter(x => x !== v) : a.concat(v); } else P[key] = P[key] === v ? null : v;
     if (key === 'silt' && (!P.silt || P.silt === 'None')) P.blockedBy = [];
     renderForm(); });
-  s.querySelectorAll('[data-n]').forEach(i => i.oninput = () => { const v = parseFloat(i.value); P[i.dataset.n] = isFinite(v) && v > 0 ? v : null; });
-  $('#fNote').oninput = e => P.note = e.target.value;
+  s.querySelectorAll('[data-n]').forEach(i => i.oninput = () => { const v = parseFloat(i.value); P[i.dataset.n] = isFinite(v) && v > 0 ? v : null; keepDraft(); });
+  $('#fNote').oninput = e => { P.note = e.target.value; keepDraft(); };
   s.querySelectorAll('[data-cam]').forEach(b => b.onclick = () => openCam(f));
   s.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { await dbDel('photos', b.dataset.del); const left = await photosOf(f.id); for (let i = 0; i < left.length; i++){ if (left[i].n !== i){ left[i].n = i; await dbPut('photos', left[i]); } } f.nPhotos = left.length; renderForm(); });
   const rev = $('#fRev'); if (rev) rev.onclick = () => { f.pts.reverse(); const a = f.from; f.from = f.into; f.into = a; if (drawState){ drawState.pts = f.pts.slice(); drawState.snaps.reverse(); drawDraft(); } else previewEdit(); renderForm(); };
@@ -542,7 +541,7 @@ async function saveForm(){ const f = formFeat, P = f.props, er = $('#fErr'), fai
   const miss = FORMS[f.kind].filter(q => q.req && (!q.when || q.when(P)) && (P[q.k] == null || P[q.k] === ''));
   if (miss.length) return fail(t('Please answer') + ': ' + miss.map(q => t(q.l)).join(', '));
   for (const k of Object.keys(P)) if (k[0] === '_') delete P[k];
-  f.nPhotos = n; f.edited = Date.now(); if (f.kind === 'drain') f.len = Math.round(lenOf(f.pts)); delete f.isNew;
+  clearTimeout(draftT); f.nPhotos = n; f.edited = Date.now(); if (f.kind === 'drain') f.len = Math.round(lenOf(f.pts)); delete f.isNew; f.status = 'saved';
   await dbPut('feats', f); const saved = f; formFeat = null;
   document.querySelectorAll('.sheet').forEach(x => x.remove()); if (drawState) endDraw(); else drawLy.clearLayers();
   await refresh(); buzz(60); toast('✓ ' + t('Saved') + ' · ' + saved.code); sync(true);
@@ -629,7 +628,13 @@ function renderLogin(){ $('#login').hidden = false; $('#app').hidden = true;
     startApp(changed); }; }
 
 /* ===================== my work, details ===================== */
-async function refresh(){ FEATS = (await dbAll('feats')).filter(f => f.city === CITY().id).sort((a,b) => b.time-a.time); drawFeats(); syncUI(); }
+async function refresh(){ FEATS = (await dbAll('feats')).filter(f => f.city === CITY().id && f.status !== 'draft').sort((a,b) => b.time-a.time); drawFeats(); syncUI(); }
+// an unfinished item (for example the phone closed the page while the camera was open) is opened again
+async function restoreDraft(){ if (formFeat) return; const ds = (await dbAll('feats')).filter(f => f.status === 'draft').sort((a,b) => b.time-a.time);
+  for (const d of ds.slice(1).concat(ds[0] && ds[0].city !== CITY().id ? [ds[0]] : [])){ for (const x of await photosOf(d.id)) await dbDel('photos', x.id); await dbDel('feats', d.id); }
+  const d = ds[0]; if (!d || d.city !== CITY().id) return; d.isNew = true; formFeat = d; follow = false;
+  try { if (d.kind === 'drain'){ map.fitBounds(L.latLngBounds(d.pts), {padding:[60,60], maxZoom:19}); previewEdit(); } else map.setView(d.pt, 19); } catch(e){}
+  renderForm(); toast(t('Continue where you stopped')); }
 const titleOf = f => f.kind === 'drain' ? `${t('Drain')} · ${fmtLen(f.len || lenOf(f.pts))}` : t(KINDS[f.kind].name);
 const lineOf = f => { const P = f.props, a = []; if (P.dtype) a.push(t(P.dtype)); if (P.width) a.push(f.kind === 'drain' && P.depth ? `${P.width} × ${P.depth} m` : `${P.width} m`); if (P.silt && P.silt !== 'None') a.push(t(P.silt)); if (P.wdepth) a.push(t(P.wdepth)); return a.join(' · '); };
 async function renderWork(){ const w = $('#work'), today = dayKey(Date.now()), td = FEATS.filter(f => dayKey(f.time) === today), dr = td.filter(f => f.kind === 'drain'), wait = FEATS.filter(f => f.status === 'saved').length;
@@ -722,7 +727,7 @@ async function startApp(cityChanged){ $('#login').hidden = true; $('#app').hidde
     window.addEventListener('online', () => sync(true)); document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(true); }); setInterval(() => sync(true), 120000);
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); cityChanged = true; }
   if (cityChanged){ map.setView(CITY().c, 14); meMk && map.removeLayer(meMk); meAcc && map.removeLayer(meAcc); meMk = meAcc = null; await loadCityLayers(); }
-  await refresh(); applyLang(); show('vMap'); }
+  await refresh(); applyLang(); show('vMap'); restoreDraft(); }
 document.addEventListener('click', e => { const b = e.target.closest('.lang button'); if (!b) return; LANG = b.dataset.l; try { localStorage.setItem('fs_lang', LANG); } catch(err){} applyLang(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 if (USER) startApp(true); else { document.documentElement.lang = LANG; renderLogin(); }

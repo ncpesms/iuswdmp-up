@@ -1331,7 +1331,7 @@ function idfInit(c){
 
 const PAGES = {
   lidar(c){ return {ids:['outer','flyzones','ortho','gcp'], search:true}; },
-  analysis(c){ return {ids:['outer','rivers','catchment','catchments','streams','contours','heights','nrsc','soi','rain'],
+  analysis(c){ return {ids:['outer','rivers','catchment','catchments','streams',/* 'contours' on hold: put it back here to show the Contours option again */'heights','nrsc','soi','rain'],
     note:'Elevation model based on Copernicus DEM. River basin streams from HydroRIVERS.'}; },
   drainage(c){ return {ids:['ward','outer','landmarks','roads','rivers','drains','flow','inundation','photos','field'],
     note:'Click a drain to trace its route to the river. Flow direction is indicative: worked out from ground levels, river outfalls and drain junctions, to be confirmed with surveyed invert levels.'}; },

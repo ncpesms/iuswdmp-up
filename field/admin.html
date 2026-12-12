@@ -190,7 +190,8 @@ async function renderPublic(city){ const L = $('#list'); L.innerHTML = '<div cla
   if (!fc || !fc.features.length){ L.innerHTML = `<div class="empty">No approved items for ${CITY[city]} yet.</div>`; return; }
   L.innerHTML = fc.features.slice().reverse().map(f => { const P = f.properties; if (OLD_CLASS[P.drain_class]) P.drain_class = OLD_CLASS[P.drain_class];
     return `<div class="card" id="c-${P.id}"><div class="pics">${(P.photos || []).map(u => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" loading="lazy" alt=""></a>`).join('')}</div><div>${head(f)}<table>${plainRows(P)}</table>
-      <div class="acts"><button class="btn bad" data-un="${P.id}">Remove from portal (move to bin)</button></div></div></div>`; }).join('');
+      <div class="acts">${f.geometry.type === 'LineString' && (DATA.caps || []).includes('line_public') ? `<button class="btn sec" data-pl="${P.id}">Edit line on map</button>` : ''}<button class="btn bad" data-un="${P.id}">Remove from portal (move to bin)</button></div></div></div>`; }).join('');
+  L.querySelectorAll('[data-pl]').forEach(b => b.onclick = () => openLineEdit(fc.features.find(x => x.properties.id === b.dataset.pl), null, true));
   L.querySelectorAll('[data-un]').forEach(b => b.onclick = async () => { b.disabled = true;
     try { const r = await api('/admin/unpublish', {method:'POST', body:JSON.stringify({city, id:b.dataset.un})}); if (!r.ok) throw 0; msg('Removed from the portal and moved to the bin.'); await load(); } catch(e){ msg('Could not remove. Try again.'); b.disabled = false; } }); }
 
@@ -205,9 +206,9 @@ function dpKeep(pts, tol){ const n = pts.length, keep = new Array(n).fill(false)
     if (far > tol){ keep[at] = true; st.push([a, at], [at, b]); } }
   return keep; }
 let ED = null, edMap = null, edLy = null, edCtx = null, edTiles = null;
-function openLineEdit(f, cardEl){ const P = f.properties, e = edits[P.id] || (edits[P.id] = {});
-  ED = {f, cardEl, orig:f.geometry.coordinates.map(c => [c[1], c[0]]), pts:(e.line || f.geometry.coordinates).map(c => [c[1], c[0]]), flip:!!e.line_flip, hist:[], sel:-1};
-  $('#ed').hidden = false; $('#edTitle').textContent = `${P.code || 'Drain'} · ${CITY[P.city] || P.city}`;
+function openLineEdit(f, cardEl, pub){ const P = f.properties, e = pub ? {} : (edits[P.id] || (edits[P.id] = {}));     // pub: the drain is already on the portal, so the change is saved straight away
+  ED = {f, cardEl, orig:f.geometry.coordinates.map(c => [c[1], c[0]]), pts:(e.line || f.geometry.coordinates).map(c => [c[1], c[0]]), flip:!!e.line_flip, hist:[], sel:-1, pub:!!pub};
+  $('#ed').hidden = false; $('#edTitle').textContent = `${P.code || 'Drain'} · ${CITY[P.city] || P.city}${pub ? ' · on the portal' : ''}`; $('#edDone').textContent = pub ? 'Save to portal' : 'Use this line'; $('#edDone').disabled = false;
   if (!edMap){ edMap = L.map('edmap', {maxZoom:21});
     edTiles = {sat:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:21, maxNativeZoom:19, attribution:'Imagery © Esri'}),
                osm:L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:21, maxNativeZoom:19, attribution:'© OpenStreetMap contributors'})};
@@ -217,7 +218,7 @@ function openLineEdit(f, cardEl){ const P = f.properties, e = edits[P.id] || (ed
 async function edContext(city, id){ edCtx.clearLayers();      // other drains nearby, for reference only
   for (const g of DATA.pending) if (g.properties.city === city && g.properties.id !== id && g.geometry.type === 'LineString') L.polyline(g.geometry.coordinates.map(c => [c[1], c[0]]), {color:'#FDE047', weight:3, dashArray:'6 6', interactive:false}).addTo(edCtx);
   try { const r = await fetch(DATA.publicBase + '/' + city + '/survey.geojson', {cache:'no-store'}); if (!r.ok || !ED) return;
-    for (const g of (await r.json()).features) if (g.geometry.type === 'LineString') L.polyline(g.geometry.coordinates.map(c => [c[1], c[0]]), {color:'#22C55E', weight:3, interactive:false}).addTo(edCtx); } catch(e){} }
+    for (const g of (await r.json()).features) if (g.geometry.type === 'LineString' && g.properties.id !== id) L.polyline(g.geometry.coordinates.map(c => [c[1], c[0]]), {color:'#22C55E', weight:3, interactive:false}).addTo(edCtx); } catch(e){} }
 function edSave(){ ED.hist.push({pts:ED.pts.map(p => p.slice()), flip:ED.flip}); if (ED.hist.length > 60) ED.hist.shift(); }
 function edDraw(){ edLy.clearLayers(); const pts = ED.pts, n = pts.length; if (ED.sel >= n) ED.sel = -1;
   L.polyline(pts, {color:'#fff', weight:8, interactive:false}).addTo(edLy); L.polyline(pts, {color:'#DC2626', weight:4, interactive:false}).addTo(edLy);
@@ -243,8 +244,13 @@ $('#edSmooth').onclick = () => { const keep = dpKeep(ED.pts, 3), cut = keep.filt
 $('#edReset').onclick = () => { edSave(); ED.pts = ED.orig.map(p => p.slice()); ED.flip = false; ED.sel = -1; edDraw(); };
 $('#edBase').onclick = () => { const sat = edMap.hasLayer(edTiles.sat); edMap.removeLayer(sat ? edTiles.sat : edTiles.osm); (sat ? edTiles.osm : edTiles.sat).addTo(edMap); $('#edBase').textContent = sat ? 'Satellite' : 'Street map'; };
 $('#edCancel').onclick = edClose;
-$('#edDone').onclick = () => { const f = ED.f, id = f.properties.id, e = edits[id] || (edits[id] = {}), line = ED.pts.map(p => [r7(p[1]), r7(p[0])]);
+$('#edDone').onclick = () => { const f = ED.f, id = f.properties.id, line = ED.pts.map(p => [r7(p[1]), r7(p[0])]);
   const same = line.length === f.geometry.coordinates.length && line.every((c, i) => Math.abs(c[0]-f.geometry.coordinates[i][0]) < 1e-7 && Math.abs(c[1]-f.geometry.coordinates[i][1]) < 1e-7);
+  if (ED.pub){ if (same) return edClose();          // already public: save now, the portal shows it on the next refresh
+    const city = f.properties.city, btn = $('#edDone'); btn.disabled = true;
+    api('/admin/editline', {method:'POST', body:JSON.stringify({city, id, line, line_flip:ED.flip})}).then(r => { if (!r.ok) throw 0; edClose(); msg('Line updated on the public portal.'); if (tab === city) renderPublic(city); })
+      .catch(() => { btn.disabled = false; msg('Could not save. Try again.'); }); return; }
+  const e = edits[id] || (edits[id] = {});
   if (same){ delete e.line; delete e.line_flip; } else { e.line = line; e.line_flip = ED.flip; }
   const el = ED.cardEl; edClose(); el.innerHTML = pendingCard(f); wire(el, f); };
 

@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>IUSWDMP Field Survey · Approvals</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="leaflet.css">
 <style>
 :root{--g:#008C3C;--g2:#006B2E;--gs:#DDF3E4;--paper:#F6F8F1;--card:#fff;--ink:#1B1A17;--mut:#5F675C;--line:#DDE5D6;--bad:#B91C1C;--sans:"Mukta",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box}
@@ -42,7 +43,19 @@ table{width:100%;border-collapse:collapse;font-size:14.5px}td{padding:5px 2px;bo
 .chips button.on{background:var(--g);color:#fff;box-shadow:none}
 .acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
 .empty{text-align:center;color:var(--mut);padding:50px 10px;font-size:17px}
-.msg{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:99px;padding:10px 18px;font-weight:700;z-index:9}
+#ed{position:fixed;inset:0;z-index:20;background:#fff;display:flex;flex-direction:column}
+#ed[hidden]{display:none}
+#edmap{flex:1;min-height:0;background:#e8ece4}
+.edtop{padding:10px 14px;display:flex;gap:6px 14px;align-items:baseline;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.edtop b{font-size:17px}.edtop small{color:var(--mut);font-size:14px}
+.edbar{padding:10px 14px;display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line)}
+.edbar .btn{padding:10px 14px;font-size:14.5px}.edbar .btn:disabled{opacity:.4}.edbar .sp{flex:1}
+.evx{width:18px;height:18px;border-radius:50%;background:#fff;border:4px solid #DC2626;box-sizing:border-box;margin:7px}
+.evx.a{border-color:#008C3C}.evx.z{border-color:#1B1A17}.evx.sel{background:#FDE047;box-shadow:0 0 0 4px rgba(253,224,71,.6)}
+.ear i{display:block;width:0;height:0;margin:3px auto 0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:11px solid #DC2626;filter:drop-shadow(0 0 1.5px #fff)}
+#ed:not([hidden]) ~ .msg{bottom:84px}
+.lnchip{display:inline-block;background:#FEF3C7;border-radius:99px;padding:3px 12px;font-weight:700;font-size:13.5px}
+.msg{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:99px;padding:10px 18px;font-weight:700;z-index:30}
 .err{color:var(--bad);font-weight:700;margin-top:10px;font-size:14px}
 
 .ed{width:100%;border:0;box-shadow:inset 0 0 0 1.5px var(--line);border-radius:9px;padding:5px 8px;font-size:14px;font-weight:700;background:#fff}
@@ -63,6 +76,12 @@ table{width:100%;border-collapse:collapse;font-size:14.5px}td{padding:5px 2px;bo
   <header><h1>Field survey approvals<small id="hsub"></small></h1><button id="reload">Refresh</button><button id="out">Lock</button></header>
   <div class="wrap"><div class="tabs" id="tabs"></div><div id="list"></div></div>
 </div>
+<div id="ed" hidden>
+  <div class="edtop"><b id="edTitle"></b><small id="edStat"></small><small>Water flows from the green point to the black point. Drag a point to move it. Click the line to add a point. Click a point to select it.</small></div>
+  <div id="edmap"></div>
+  <div class="edbar"><button class="btn sec" id="edUndo">Undo</button><button class="btn sec" id="edDel">Delete point</button><button class="btn sec" id="edRev">Reverse flow</button><button class="btn sec" id="edSmooth">Straighten</button><button class="btn sec" id="edReset">Back to surveyor's line</button><button class="btn sec" id="edBase">Street map</button><span class="sp"></span><button class="btn sec" id="edCancel">Cancel</button><button class="btn" id="edDone">Use this line</button></div>
+</div>
+<script src="leaflet.js"></script>
 <script>
 "use strict";
 const API = 'https://iuswdmp-field.azurewebsites.net/api';
@@ -115,13 +134,16 @@ function editRows(f){ const P = f.properties, e = edits[P.id] || (edits[P.id] = 
     else if (spec[0] === 'multi') h += `<tr><td>${lab}</td><td><div class="mini" data-m="${k}">${spec[1].map(o => `<button class="${(v || []).includes(o) ? 'on' : ''}">${o}</button>`).join('')}</div></td></tr>`;
     else h += `<tr><td>${lab}</td><td><select class="ed ${chg}" data-e="${k}"><option value="">—</option>${spec.concat(v && !spec.includes(v) ? [v] : []).map(o => `<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select></td></tr>`; }
   h += `<tr><td>Note</td><td><input class="ed ${'note' in e ? 'chg' : ''}" data-e="note" value="${esc(val('note') || '')}"></td></tr>`;
-  h += Object.keys(INFO).filter(k => P[k] != null && P[k] !== '').map(k => `<tr><td>${INFO[k]}</td><td>${esc(P[k])}</td></tr>`).join('');
+  h += Object.keys(INFO).filter(k => P[k] != null && P[k] !== '').map(k => k === 'length_m' && e.line ? `<tr><td>${INFO[k]}</td><td><span class="lnchip">${Math.round(lineLen(e.line))} (was ${esc(P[k])})</span></td></tr>` : `<tr><td>${INFO[k]}</td><td>${esc(P[k])}</td></tr>`).join('');
   return h; }
 
+function lineRow(f){ const P = f.properties, e = edits[P.id] || {}; if (f.geometry.type !== 'LineString') return '';
+  if (!(DATA.caps || []).includes('line')) return '<div class="q">Line on map <small>line editing starts working after the upload service is updated</small></div>';
+  return `<div class="q">Line on map <small>fix zig-zag points or the flow direction</small></div><div><button class="btn sec" data-ln="1">Edit line on map</button> ${e.line ? `<span class="lnchip">Line corrected · ${e.line.length} points${e.line_flip ? ' · flow reversed' : ''}</span>` : `<small style="color:var(--mut)">${f.geometry.coordinates.length} points</small>`}</div>`; }
 function pendingCard(f){ const P = f.properties, o = office[P.id] || (office[P.id] = {drain_type:P.drain_type || null, cover:P.cover || null, drain_class:null}), e = edits[P.id] || {}, kind = e.kind || P.kind;
   const off = kind === 'drain' ? OFFICE.map(([key,lab,opts]) => `<div class="q">${lab} <small>${key === 'drain_class' ? 'set in the office' : 'from the surveyor, change if the photo shows otherwise'}</small></div><div class="chips" data-k="${key}">${opts.map(v => `<button class="${o[key]===v?'on':''}">${v}</button>`).join('')}</div>`).join('') : '';
   return `<div class="pics">${f.photos.map(n => `<a target="_blank" data-ph="${P.city}|${P.id}|${n}"></a>`).join('')}</div><div>${head(f, kind)}
-    <table>${editRows(f)}</table>${off}
+    <table>${editRows(f)}</table>${lineRow(f)}${off}
     <div class="q">Remark <small>optional, shown on the portal</small></div><input class="inp" data-rm="1" value="${esc(o.remark || '')}">
     <div class="acts"><button class="btn" data-ok="1">Approve and publish</button><button class="btn bad" data-no="1">Reject (move to bin)</button></div></div>`; }
 const blobs = {};
@@ -137,6 +159,7 @@ function wire(cardEl, f){ const P = f.properties, id = P.id, e = edits[id] || (e
   cardEl.querySelectorAll('[data-m]').forEach(g => g.onclick = ev => { const b = ev.target.closest('button'); if (!b) return; const k = g.dataset.m, cur = (k in e ? e[k] : P[k] || []).slice(), i = cur.indexOf(b.textContent);
     i >= 0 ? cur.splice(i, 1) : cur.push(b.textContent); e[k] = cur; b.classList.toggle('on', i < 0); });
   cardEl.querySelectorAll('.chips').forEach(ch => ch.onclick = ev => { const b = ev.target.closest('button'); if (!b) return; o[ch.dataset.k] = o[ch.dataset.k] === b.textContent ? null : b.textContent; ch.querySelectorAll('button').forEach(x => x.classList.toggle('on', x.textContent === o[ch.dataset.k])); });
+  const lb = cardEl.querySelector('[data-ln]'); if (lb) lb.onclick = () => openLineEdit(f, cardEl);
   cardEl.querySelector('[data-rm]').oninput = ev => o.remark = ev.target.value;
   cardEl.querySelector('[data-ok]').onclick = () => decide(cardEl, P.city, id, 'approve');
   cardEl.querySelector('[data-no]').onclick = () => decide(cardEl, P.city, id, 'reject'); }
@@ -170,6 +193,60 @@ async function renderPublic(city){ const L = $('#list'); L.innerHTML = '<div cla
       <div class="acts"><button class="btn bad" data-un="${P.id}">Remove from portal (move to bin)</button></div></div></div>`; }).join('');
   L.querySelectorAll('[data-un]').forEach(b => b.onclick = async () => { b.disabled = true;
     try { const r = await api('/admin/unpublish', {method:'POST', body:JSON.stringify({city, id:b.dataset.un})}); if (!r.ok) throw 0; msg('Removed from the portal and moved to the bin.'); await load(); } catch(e){ msg('Could not remove. Try again.'); b.disabled = false; } }); }
+
+/* ---------- correct a drain line on a map before approving ---------- */
+const r7 = x => +(+x).toFixed(7), RAD = Math.PI/180, ER = 6371008.8;
+const dM = (a, b) => Math.hypot(b[0]-a[0], (b[1]-a[1]) * Math.cos((a[0]+b[0])/2*RAD)) * RAD * ER;      // metres between two [lat, lon]
+const lineLen = cs => { let m = 0; for (let i = 1; i < cs.length; i++) m += dM([cs[i-1][1], cs[i-1][0]], [cs[i][1], cs[i][0]]); return m; };   // takes [lon, lat]
+function dpKeep(pts, tol){ const n = pts.length, keep = new Array(n).fill(false); keep[0] = keep[n-1] = true; if (n < 3) return keep;
+  const k = Math.cos(pts[0][0]*RAD), m = RAD*ER, X = pts.map(p => [(p[1]-pts[0][1])*k*m, (p[0]-pts[0][0])*m]), st = [[0, n-1]];
+  while (st.length){ const [a, b] = st.pop(); let far = 0, at = -1; const dx = X[b][0]-X[a][0], dy = X[b][1]-X[a][1], L2 = dx*dx + dy*dy;
+    for (let i = a+1; i < b; i++){ const u = L2 ? Math.max(0, Math.min(1, ((X[i][0]-X[a][0])*dx + (X[i][1]-X[a][1])*dy)/L2)) : 0, q = Math.hypot(X[i][0]-X[a][0]-u*dx, X[i][1]-X[a][1]-u*dy); if (q > far){ far = q; at = i; } }
+    if (far > tol){ keep[at] = true; st.push([a, at], [at, b]); } }
+  return keep; }
+let ED = null, edMap = null, edLy = null, edCtx = null, edTiles = null;
+function openLineEdit(f, cardEl){ const P = f.properties, e = edits[P.id] || (edits[P.id] = {});
+  ED = {f, cardEl, orig:f.geometry.coordinates.map(c => [c[1], c[0]]), pts:(e.line || f.geometry.coordinates).map(c => [c[1], c[0]]), flip:!!e.line_flip, hist:[], sel:-1};
+  $('#ed').hidden = false; $('#edTitle').textContent = `${P.code || 'Drain'} · ${CITY[P.city] || P.city}`;
+  if (!edMap){ edMap = L.map('edmap', {maxZoom:21});
+    edTiles = {sat:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:21, maxNativeZoom:19, attribution:'Imagery © Esri'}),
+               osm:L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:21, maxNativeZoom:19, attribution:'© OpenStreetMap contributors'})};
+    edTiles.sat.addTo(edMap); edCtx = L.layerGroup().addTo(edMap); edLy = L.layerGroup().addTo(edMap);
+    edMap.on('zoomend', () => { if (ED) edDraw(); }); }
+  setTimeout(() => { edMap.invalidateSize(); edMap.fitBounds(L.latLngBounds(ED.pts).pad(0.3), {maxZoom:20}); edDraw(); edContext(P.city, P.id); }, 40); }
+async function edContext(city, id){ edCtx.clearLayers();      // other drains nearby, for reference only
+  for (const g of DATA.pending) if (g.properties.city === city && g.properties.id !== id && g.geometry.type === 'LineString') L.polyline(g.geometry.coordinates.map(c => [c[1], c[0]]), {color:'#FDE047', weight:3, dashArray:'6 6', interactive:false}).addTo(edCtx);
+  try { const r = await fetch(DATA.publicBase + '/' + city + '/survey.geojson', {cache:'no-store'}); if (!r.ok || !ED) return;
+    for (const g of (await r.json()).features) if (g.geometry.type === 'LineString') L.polyline(g.geometry.coordinates.map(c => [c[1], c[0]]), {color:'#22C55E', weight:3, interactive:false}).addTo(edCtx); } catch(e){} }
+function edSave(){ ED.hist.push({pts:ED.pts.map(p => p.slice()), flip:ED.flip}); if (ED.hist.length > 60) ED.hist.shift(); }
+function edDraw(){ edLy.clearLayers(); const pts = ED.pts, n = pts.length; if (ED.sel >= n) ED.sel = -1;
+  L.polyline(pts, {color:'#fff', weight:8, interactive:false}).addTo(edLy); L.polyline(pts, {color:'#DC2626', weight:4, interactive:false}).addTo(edLy);
+  L.polyline(pts, {color:'#000', weight:22, opacity:0}).addTo(edLy).on('click', ev => {       // click the line: a new point goes into the nearest stretch
+    const P = edMap.latLngToContainerPoint(ev.latlng); let best = 1e9, at = 1;
+    for (let i = 1; i < n; i++){ const a = edMap.latLngToContainerPoint(pts[i-1]), b = edMap.latLngToContainerPoint(pts[i]), dx = b.x-a.x, dy = b.y-a.y, L2 = dx*dx+dy*dy, u = L2 ? Math.max(0, Math.min(1, ((P.x-a.x)*dx+(P.y-a.y)*dy)/L2)) : 0, q = Math.hypot(P.x-a.x-u*dx, P.y-a.y-u*dy); if (q < best){ best = q; at = i; } }
+    edSave(); pts.splice(at, 0, [r7(ev.latlng.lat), r7(ev.latlng.lng)]); ED.sel = at; edDraw(); });
+  const my = la => Math.log(Math.tan(Math.PI/4 + la*Math.PI/360)) * 180/Math.PI;
+  for (let i = 1; i < n; i++){ const a = pts[i-1], b = pts[i]; if (edMap.latLngToContainerPoint(a).distanceTo(edMap.latLngToContainerPoint(b)) < 46) continue;
+    const ang = Math.atan2(b[1]-a[1], my(b[0])-my(a[0])) * 180/Math.PI;
+    L.marker([(a[0]+b[0])/2, (a[1]+b[1])/2], {interactive:false, keyboard:false, icon:L.divIcon({className:'ear', html:`<i style="transform:rotate(${ang.toFixed(0)}deg)"></i>`, iconSize:[18,18], iconAnchor:[9,9]})}).addTo(edLy); }
+  pts.forEach((p, i) => { const mk = L.marker(p, {draggable:true, keyboard:false, icon:L.divIcon({className:'', html:`<div class="evx ${i === 0 ? 'a' : i === n-1 ? 'z' : ''} ${i === ED.sel ? 'sel' : ''}"></div>`, iconSize:[32,32], iconAnchor:[16,16]})}).addTo(edLy);
+    mk.on('dragstart', () => edSave());
+    mk.on('dragend', () => { const g = mk.getLatLng(); pts[i] = [r7(g.lat), r7(g.lng)]; ED.sel = i; edDraw(); });
+    mk.on('click', () => { ED.sel = ED.sel === i ? -1 : i; edDraw(); }); });
+  $('#edStat').textContent = `${n} points · ${Math.round(lineLen(pts.map(p => [p[1], p[0]])))} m${ED.flip ? ' · flow reversed' : ''}`;
+  $('#edUndo').disabled = !ED.hist.length; $('#edDel').disabled = ED.sel < 0 || n <= 2; }
+function edClose(){ $('#ed').hidden = true; ED = null; }
+$('#edUndo').onclick = () => { const h = ED.hist.pop(); if (!h) return; ED.pts = h.pts; ED.flip = h.flip; ED.sel = -1; edDraw(); };
+$('#edDel').onclick = () => { if (ED.sel < 0 || ED.pts.length <= 2) return; edSave(); ED.pts.splice(ED.sel, 1); ED.sel = -1; edDraw(); };
+$('#edRev').onclick = () => { edSave(); ED.pts.reverse(); ED.flip = !ED.flip; ED.sel = -1; edDraw(); };
+$('#edSmooth').onclick = () => { const keep = dpKeep(ED.pts, 3), cut = keep.filter(v => !v).length; if (!cut) return msg('The line is already straight enough.'); edSave(); ED.pts = ED.pts.filter((p, i) => keep[i]); ED.sel = -1; edDraw(); msg(`${cut} point${cut === 1 ? '' : 's'} removed. Undo brings them back.`); };
+$('#edReset').onclick = () => { edSave(); ED.pts = ED.orig.map(p => p.slice()); ED.flip = false; ED.sel = -1; edDraw(); };
+$('#edBase').onclick = () => { const sat = edMap.hasLayer(edTiles.sat); edMap.removeLayer(sat ? edTiles.sat : edTiles.osm); (sat ? edTiles.osm : edTiles.sat).addTo(edMap); $('#edBase').textContent = sat ? 'Satellite' : 'Street map'; };
+$('#edCancel').onclick = edClose;
+$('#edDone').onclick = () => { const f = ED.f, id = f.properties.id, e = edits[id] || (edits[id] = {}), line = ED.pts.map(p => [r7(p[1]), r7(p[0])]);
+  const same = line.length === f.geometry.coordinates.length && line.every((c, i) => Math.abs(c[0]-f.geometry.coordinates[i][0]) < 1e-7 && Math.abs(c[1]-f.geometry.coordinates[i][1]) < 1e-7);
+  if (same){ delete e.line; delete e.line_flip; } else { e.line = line; e.line_flip = ED.flip; }
+  const el = ED.cardEl; edClose(); el.innerHTML = pendingCard(f); wire(el, f); };
 
 $('#go').onclick = () => { KEY = $('#key').value.trim(); if (KEY) load(); };
 $('#key').onkeydown = e => { if (e.key === 'Enter') $('#go').click(); };

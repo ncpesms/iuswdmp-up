@@ -141,6 +141,7 @@ label.f{display:block;font-size:13.5px;font-weight:800;margin:14px 2px 6px}
 .me{width:18px;height:18px;border-radius:50%;background:var(--teal);border:3px solid #fff;box-shadow:0 0 0 2px #0F766E66}
 .vx{width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid #DC2626}
 .vx.s{border-color:var(--ok);width:16px;height:16px}
+.vxh{width:36px;height:36px;display:flex;align-items:center;justify-content:center;cursor:grab}
 .pmk{width:30px;height:30px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.45);display:grid;place-items:center;color:#fff}
 .pmk svg{width:15px;height:15px;transform:rotate(45deg)}
 .leaflet-popup-content{margin:10px 12px;font-family:var(--sans);font-size:13.5px}
@@ -204,7 +205,10 @@ const PORTAL = '../';           // the portal's own layer files (same site)
 const API = 'https://iuswdmp-field.azurewebsites.net/api';   // upload service. Empty = data stays on the phone and is shared as a file.
 const ACC_WARN = 15;            // metres: above this a GPS point is flagged as low accuracy
 const ACC_PLACE = 30;           // metres: above this a point is placed on the map by hand instead of by GPS
-const STEP = 4;                 // metres: while walking with GPS on, a new point is added every few metres
+const STEP = 6;                 // metres: while walking with GPS on, a new point is added every few metres
+const ACC_WALK = 10;            // metres: while walking, GPS readings worse than this are ignored
+const WALK_MAX = 4;             // metres per second: a faster jump than this is a GPS error, not walking
+const SMOOTH_M = 3;             // metres: walked lines are straightened to within this distance
 const SNAP_PX = 22;             // screen pixels: the target snaps to a drain this close
 const AVG_MS = 5000;
 
@@ -245,6 +249,7 @@ const HI = {
 "Surveyor":"सर्वेयर","Time":"समय","Length":"लंबाई","Sign out":"साइन आउट","Change city":"शहर बदलें","Photo could not be read":"फोटो नहीं पढ़ी जा सकी","Wait for GPS":"जीपीएस का इंतज़ार करें",
 "Street map":"सड़क मानचित्र","Satellite":"सैटेलाइट","Drone photo":"ड्रोन फोटो","Map type":"मानचित्र का प्रकार","Major drains (portal)":"मुख्य नाले (पोर्टल)",
 "Upload failed. Will try again.":"अपलोड नहीं हुआ। दोबारा कोशिश होगी।","Wrong PIN":"गलत पिन","Too many tries. Wait 15 minutes.":"बहुत बार कोशिश। 15 मिनट रुकें।","No signal. You can survey now and sign in later to upload.":"सिग्नल नहीं। अभी सर्वे करें, अपलोड के लिए बाद में साइन इन करें।","Enter PIN to upload":"अपलोड के लिए पिन डालें","Send as a file instead":"फ़ाइल के रूप में भेजें","Please sign in again to upload":"अपलोड के लिए दोबारा साइन इन करें","All uploaded":"सब अपलोड हो गया","No signal":"सिग्नल नहीं","Uploaded items can no longer be changed here.":"अपलोड हुई चीज़ें यहाँ नहीं बदली जा सकतीं।",
+"Line smoothed. Drag a point to correct it, then tap Finish.":"लाइन सीधी की गई। कोई बिंदु खींचकर ठीक करें, फिर पूरा दबाएँ।","Drag a point to move it. Tap a point to delete it.":"बिंदु को खींचकर हटाएँ। मिटाने के लिए बिंदु पर टैप करें।","Delete this point?":"यह बिंदु मिटाएँ?","Yes, delete":"हाँ, मिटाएँ","Keep":"रहने दें",
 "Done":"हो गया","Add photo":"फोटो जोड़ें","Show on map":"मानचित्र पर देखें","Draw other side of road":"सड़क की दूसरी तरफ़ बनाएँ","Clean":"साफ़","Some silt":"कुछ गाद","Heavy silt":"ज़्यादा गाद","Facing":"दिशा","Remove this photo?":"यह फोटो हटाएँ?","Yes, remove":"हाँ, हटाएँ"
 };
 let LANG = 'hi'; try { LANG = localStorage.getItem('fs_lang') || 'hi'; } catch(e){}
@@ -436,7 +441,7 @@ function newFeat(kind, pts, snaps, preset){ const line = KINDS[kind].line, g = a
   else { formFeat.pt = pts[0]; formFeat.ward = wardAt(pts[0]); const nd = nearDrains(formFeat.pt, 15); if (kind !== 'flood' && nd[0]) formFeat.onDrain = nd[0].id; }
   if (preset && preset.props) Object.assign(formFeat.props, preset.props); }
 function openCam(f){ camFor = f; const c = $('#cam'); c.value = ''; c.click(); }
-function startDraw(kind, preset){ drawState = {kind, pts:[], snaps:[], walk:false, preset:preset || null, editId:null};
+function startDraw(kind, preset){ drawState = {kind, pts:[], snaps:[], wk:[], lastW:null, walk:false, preset:preset || null, editId:null};
   follow = false; if (preset && preset.adjust) map.setView(preset.adjust, Math.max(map.getZoom(), 19)); else if (pos && !preset) map.setView([pos.lat,pos.lon], Math.max(map.getZoom(), 18));
   $('#nav').hidden = true; $('#cross').hidden = false; $('#topbar').hidden = true; $('#legend').hidden = true; $('#legBtn').classList.remove('on');
   setTimeout(() => map.invalidateSize(), 50); renderDbar(); onMapMove(); }
@@ -445,16 +450,18 @@ function endDraw(){ if (drawState && drawState.walk) drawState.walk = false; dra
   setTimeout(() => map.invalidateSize(), 50); drawFeats(); }
 function renderDbar(){ const d = drawState, k = KINDS[d.kind], b = $('#dbar'), ban = $('#banner'), adjust = d.preset && d.preset.adjust; b.hidden = false; ban.hidden = false;
   if (k.line){
-    ban.innerHTML = `${t(d.preset && d.preset.other ? 'Now draw the other side. Same direction as the water flows.' : 'Start where the water comes from. Add points in the direction it flows.')}<small>${t(d.walk ? 'Walking: a point is added every few metres.' : 'Move the map so the target is on the drain, then tap Add point.')}</small><span id="snapTag"></span>`;
+    ban.innerHTML = `${t(d.preset && d.preset.other ? 'Now draw the other side. Same direction as the water flows.' : 'Start where the water comes from. Add points in the direction it flows.')}<small>${t(d.walk ? 'Walking: a point is added every few metres.' : 'Move the map so the target is on the drain, then tap Add point.')}</small>${d.pts.length > 1 && !d.walk ? `<small>${t('Drag a point to move it. Tap a point to delete it.')}</small>` : ''}<span id="snapTag"></span>`;
     b.innerHTML = `<button id="dX">${I('<path d="M6 6l12 12M18 6 6 18"/>')}${t('Cancel')}</button>
       <button id="dUndo" ${d.pts.length?'':'disabled'}>${I('<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>')}${t('Undo')}</button>
       <button id="dWalk" class="${d.walk?'on':''}">${I('<circle cx="12" cy="5" r="2"/><path d="m10 22 2-7 3 3v4M8 12l3-3 3 2 3 1M11 9l-1 6"/>')}${t(d.walk?'Stop walk':'Walk (GPS)')}</button>
       <button id="dAdd" class="main">${I('<path d="M12 5v14M5 12h14"/>')}${t('Add point')}</button>
       <button id="dDone" class="ok" ${d.pts.length >= 2 ? '' : 'disabled'}>${I('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3"/>')}${t('Finish')}</button>`;
-    $('#dUndo').onclick = () => { d.pts.pop(); d.snaps.pop(); afterEdit(); };
-    $('#dWalk').onclick = () => { if (!pos) return toast(t('Wait for GPS')); d.walk = !d.walk; if (d.walk){ follow = true; walkStep(true); } renderDbar(); };
-    $('#dAdd').onclick = () => { const c = map.getCenter(); const s = snapNow; d.pts.push(s ? s.ll : [r7(c.lat), r7(c.lng)]); d.snaps.push(s ? s.id : null); buzz(25); afterEdit(); };
-    $('#dDone').onclick = () => { if (d.pts.length < 2) return toast(t('Add at least 2 points')); d.walk = false; newFeat(d.kind, d.pts, d.snaps, d.preset); renderForm(); };
+    $('#dUndo').onclick = () => { d.pts.pop(); d.snaps.pop(); d.wk.pop(); afterEdit(); };
+    $('#dWalk').onclick = () => { if (!pos) return toast(t('Wait for GPS')); d.walk = !d.walk; if (d.walk){ follow = true; d.lastW = null; walkStep(true); } else { smoothDraft(); drawDraft(); } renderDbar(); };
+    $('#dAdd').onclick = () => { const c = map.getCenter(); const s = snapNow; d.pts.push(s ? s.ll : [r7(c.lat), r7(c.lng)]); d.snaps.push(s ? s.id : null); d.wk.push(false); buzz(25); afterEdit(); };
+    $('#dDone').onclick = () => { if (d.pts.length < 2) return toast(t('Add at least 2 points'));
+      if (d.walk){ d.walk = false; const cut = smoothDraft(); afterEdit(); if (cut) return toast(t('Line smoothed. Drag a point to correct it, then tap Finish.')); }   // let the surveyor look at the straightened line first
+      newFeat(d.kind, d.pts, d.snaps, d.preset); renderForm(); };
   } else {
     ban.innerHTML = `${t(k.name)}<small>${t('Move the map so the target is on the spot.')}</small>`;
     b.innerHTML = `<button id="dX">${I('<path d="M6 6l12 12M18 6 6 18"/>')}${t('Cancel')}</button>
@@ -472,9 +479,28 @@ function renderDbar(){ const d = drawState, k = KINDS[d.kind], b = $('#dbar'), b
 async function dropNew(){ const f = formFeat; formFeat = null; if (f && f.isNew){ for (const x of await photosOf(f.id)) await dbDel('photos', x.id); await dbDel('feats', f.id); } }
 let draftT; const keepDraft = () => { clearTimeout(draftT); draftT = setTimeout(() => { const f = formFeat; if (f && f.isNew) dbPut('feats', f).catch(() => {}); }, 250); };
 function afterEdit(){ renderDbar(); drawDraft(); onMapMove(); }
-function walkStep(force){ const d = drawState; if (!d || !d.walk || !pos) return; if (pos.acc > ACC_WARN && !force) return;
-  const p = [r7(pos.lat), r7(pos.lon)], last = d.pts[d.pts.length-1];
-  if (!last || dist(last, p) >= STEP){ d.pts.push(p); d.snaps.push(null); afterEdit(); } }
+// position used while walking: the average of the last few good readings, so one bad reading does not bend the line
+function walkPos(){ const now = Date.now(), f = fixes.filter(x => now-x.t <= 2500 && x.acc <= ACC_WALK); if (!f.length) return null;
+  let w = 0, la = 0, lo = 0; for (const x of f){ const k = 1/Math.max(1, x.acc*x.acc); w += k; la += x.lat*k; lo += x.lon*k; } return [r7(la/w), r7(lo/w)]; }
+function walkStep(force){ const d = drawState; if (!d || !d.walk || !pos) return;
+  const p = walkPos() || (force ? [r7(pos.lat), r7(pos.lon)] : null); if (!p) return;            // poor GPS: wait for a better reading
+  const last = d.pts[d.pts.length-1], now = Date.now();
+  if (last && d.lastW && dist(last, p) / Math.max(0.5, (now - d.lastW)/1000) > WALK_MAX) return;   // a jump no one can walk: ignore it
+  if (!last || dist(last, p) >= STEP){ d.pts.push(p); d.snaps.push(null); d.wk.push(true); d.lastW = now; afterEdit(); } }
+// which points of a line to keep so that it stays within tol metres of the original (Douglas-Peucker)
+function dpKeep(pts, tol){ const n = pts.length, keep = new Array(n).fill(false); keep[0] = keep[n-1] = true; if (n < 3) return keep;
+  const k = Math.cos(rad(pts[0][0])), m = rad(1)*R, X = pts.map(p => [(p[1]-pts[0][1])*k*m, (p[0]-pts[0][0])*m]), st = [[0, n-1]];
+  while (st.length){ const [a, b] = st.pop(); let far = 0, at = -1; const dx = X[b][0]-X[a][0], dy = X[b][1]-X[a][1], L2 = dx*dx + dy*dy;
+    for (let i = a+1; i < b; i++){ const u = L2 ? Math.max(0, Math.min(1, ((X[i][0]-X[a][0])*dx + (X[i][1]-X[a][1])*dy)/L2)) : 0, q = Math.hypot(X[i][0]-X[a][0]-u*dx, X[i][1]-X[a][1]-u*dy); if (q > far){ far = q; at = i; } }
+    if (far > tol){ keep[at] = true; st.push([a, at], [at, b]); } }
+  return keep; }
+// straighten the walked parts of a line. Points placed by hand, and points joined to another drain, are never moved or removed.
+function smoothLine(pts, snaps, wk, tol){ const n = pts.length; if (n < 3) return null; const keep = new Array(n).fill(false), anc = [];
+  for (let i = 0; i < n; i++) if (i === 0 || i === n-1 || !wk[i] || snaps[i]) anc.push(i);
+  for (let j = 0; j < anc.length; j++){ keep[anc[j]] = true; if (j && anc[j]-anc[j-1] > 1){ const a = anc[j-1], k2 = dpKeep(pts.slice(a, anc[j]+1), tol); k2.forEach((v, i) => { if (v) keep[a+i] = true; }); } }
+  const idx = []; keep.forEach((v, i) => { if (v) idx.push(i); }); return idx.length < n ? idx : null; }
+function smoothDraft(){ const d = drawState; if (!d) return 0; const idx = smoothLine(d.pts, d.snaps, d.wk, SMOOTH_M); if (!idx){ d.wk = d.pts.map(() => false); return 0; }
+  const cut = d.pts.length - idx.length; d.pts = idx.map(i => d.pts[i]); d.snaps = idx.map(i => d.snaps[i]); d.wk = idx.map(() => false); return cut; }
 // nearest point on any drain within SNAP_PX of the screen point
 function snapTo(ll){ const P = map.latLngToContainerPoint(ll); let best = null;
   const test = (pts, id, name) => { for (let i = 0; i < pts.length - 1; i++){ const a = map.latLngToContainerPoint(pts[i]), b = map.latLngToContainerPoint(pts[i+1]);
@@ -486,12 +512,21 @@ function snapTo(ll){ const P = map.latLngToContainerPoint(ll); let best = null;
 function onMapMove(){ if (!drawState || !KINDS[drawState.kind].line) return; const c = map.getCenter(); snapNow = snapTo([c.lat, c.lng]);
   $('#cross').classList.toggle('snap', !!snapNow); const st = $('#snapTag'); if (st) st.innerHTML = snapNow ? `<span class="snp">${t('Joins drain')}: ${esc(snapNow.name)}</span>` : '';
   drawDraft(true); }
-function drawDraft(){ if (!drawState || !map) return; drawLy.clearLayers(); const d = drawState, pts = d.pts;
+let vxDrag = false;
+function drawDraft(){ if (!drawState || !map || vxDrag) return; drawLy.clearLayers(); const d = drawState, pts = d.pts;
   if (KINDS[d.kind].line){
     if (pts.length){ const c = map.getCenter(), cur = snapNow ? snapNow.ll : [c.lat, c.lng];
       L.polyline([pts[pts.length-1], cur], {color:'#DC2626', weight:3, dashArray:'4 7', interactive:false}).addTo(drawLy); }
     if (pts.length > 1){ L.polyline(pts, {color:'#fff', weight:8, interactive:false}).addTo(drawLy); L.polyline(pts, {color:'#DC2626', weight:4.5, interactive:false}).addTo(drawLy); arrows(pts, '#DC2626', drawLy); }
-    pts.forEach((p,i) => L.marker(p, {interactive:false, icon:L.divIcon({className:'', html:`<div class="vx ${d.snaps[i]?'s':''}"></div>`, iconSize:[16,16], iconAnchor:[8,8]})}).addTo(drawLy));
+    pts.forEach((p,i) => { const edit = !d.walk;      // points can be dragged or deleted whenever the walk is stopped
+      const mk = L.marker(p, {interactive:edit, draggable:edit, keyboard:false, icon:L.divIcon({className:'', html:`<div class="vxh"><div class="vx ${d.snaps[i]?'s':''}"></div></div>`, iconSize:[36,36], iconAnchor:[18,18]})}).addTo(drawLy);
+      if (!edit) return;
+      mk.on('dragstart', () => { vxDrag = true; });
+      mk.on('dragend', () => { const g = mk.getLatLng(), sn = snapTo([g.lat, g.lng]); vxDrag = false;
+        d.pts[i] = sn ? sn.ll : [r7(g.lat), r7(g.lng)]; d.snaps[i] = sn ? sn.id : null; d.wk[i] = false; buzz(15); afterEdit(); });
+      mk.on('click', () => { if (d.pts.length <= 2) return;
+        const s2 = sheet(`<h3>${t('Delete this point?')}</h3><button class="btn" style="background:var(--bad);margin-top:16px" data-y="1">${t('Yes, delete')}</button><button class="btn sec" style="margin-top:8px">${t('Keep')}</button>`);
+        s2.onclick = e => { const b2 = e.target.closest('button'); if (!b2 && e.target !== s2) return; s2.remove(); if (b2 && b2.dataset.y){ d.pts.splice(i,1); d.snaps.splice(i,1); d.wk.splice(i,1); afterEdit(); } }; }); });
     const ds = $('#dstat'); ds.hidden = !pts.length; ds.textContent = `${pts.length} · ${fmtLen(lenOf(pts))}`; } }
 
 /* ===================== the short form ===================== */
@@ -531,7 +566,7 @@ async function renderForm(){ const f = formFeat; if (!f) return; if (f.isNew) ke
   $('#fNote').oninput = e => { P.note = e.target.value; keepDraft(); };
   s.querySelectorAll('[data-cam]').forEach(b => b.onclick = () => openCam(f));
   s.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { await dbDel('photos', b.dataset.del); const left = await photosOf(f.id); for (let i = 0; i < left.length; i++){ if (left[i].n !== i){ left[i].n = i; await dbPut('photos', left[i]); } } f.nPhotos = left.length; renderForm(); });
-  const rev = $('#fRev'); if (rev) rev.onclick = () => { f.pts.reverse(); const a = f.from; f.from = f.into; f.into = a; if (drawState){ drawState.pts = f.pts.slice(); drawState.snaps.reverse(); drawDraft(); } else previewEdit(); renderForm(); };
+  const rev = $('#fRev'); if (rev) rev.onclick = () => { f.pts.reverse(); const a = f.from; f.from = f.into; f.into = a; if (drawState){ drawState.pts = f.pts.slice(); drawState.snaps.reverse(); if (drawState.wk) drawState.wk.reverse(); drawDraft(); } else previewEdit(); renderForm(); };
   const adj = $('#fAdj'); if (adj) adj.onclick = () => { s.remove(); startDraw(f.kind, {adjust:f.pt}); };
   $('#fBack').onclick = async () => { s.remove(); if (f.isNew) await dropNew(); else formFeat = null; if (!drawState) previewEdit(true); };
   $('#fSave').onclick = () => saveForm(); }

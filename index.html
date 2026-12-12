@@ -251,6 +251,7 @@ html[lang="hi"] .land .enter small,html[lang="hi"] .land h1 .en{display:none}
 .flowpop .rn b{font:700 13px var(--mono,monospace);color:var(--navy)}
 .flowpop small{color:#64748b;font-size:10.5px;line-height:1.35;display:block}
 .flowar i{display:block;width:0;height:0;margin:1px auto 0;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:14px solid #06b6d4;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1px #0b3a66)}
+.flowar.fld i{margin:3px auto 0;border-left-width:5px;border-right-width:5px;border-bottom:11px solid #0b3a66;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1px #fff)}
 @media(prefers-reduced-motion:reduce){.flowln{animation:none}}
 .tools button svg{width:18px;height:18px;vertical-align:middle}
 .mapbox.measuring .leaflet-container{cursor:crosshair}
@@ -684,6 +685,23 @@ function buildLayer(d,gj){
       if (d.id==='ward'){ l.on('mouseover',()=>l.setStyle({weight:3,fillOpacity:.18})); l.on('mouseout',()=>lines.resetStyle(l)); l.on('popupopen',()=>l.setStyle({weight:3,fillOpacity:.25})); l.on('popupclose',()=>lines.resetStyle(l)); }
       if (d.basins) l.bindTooltip(`${f.properties.Basin}<br>${f.properties['Area (sq km)']} sq km`,{permanent:(f.properties['Area (sq km)']||0) >= 4,direction:'center',className:'blab'}); }   // small basins: name on hover
   });
+  if (d.field){   // surveyed drains: arrows along each line, pointing the way the water flows (first point -> last point)
+    const g = L.featureGroup([lines]), arrows = L.layerGroup();
+    const my = la => Math.log(Math.tan(Math.PI/4 + la*Math.PI/360)) * 180/Math.PI;
+    gj.features.forEach(f => { if (!f.geometry || f.geometry.type !== 'LineString' || !/^Drain/.test(f.properties._c || '')) return;
+      const ll = f.geometry.coordinates.map(q => [q[1],q[0]]); if (ll.length < 2) return;
+      const cum = [0]; for (let i = 1; i < ll.length; i++) cum.push(cum[i-1] + L.latLng(ll[i-1]).distanceTo(ll[i]));
+      const tot = cum[cum.length-1]; if (!(tot > 0)) return;
+      const n = Math.max(1, Math.min(8, Math.round(tot/70)));
+      for (let k = 0; k < n; k++){ const at = tot*(k+.5)/n; let i = 1; while (i < cum.length-1 && cum[i] < at) i++;
+        const a = ll[i-1], b = ll[i], seg = (cum[i]-cum[i-1]) || 1, t = Math.max(0, Math.min(1, (at-cum[i-1])/seg));
+        const ang = Math.atan2(b[1]-a[1], my(b[0])-my(a[0])) * 180/Math.PI;
+        L.marker([a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t],{interactive:false,keyboard:false,icon:L.divIcon({className:'flowar fld',html:`<i style="transform:rotate(${ang.toFixed(0)}deg)"></i>`,iconSize:[18,18],iconAnchor:[9,9]})}).addTo(arrows); } });
+    const upd = () => { const m = g._map; if (!m) return; m.getZoom() >= 14 ? g.addLayer(arrows) : g.removeLayer(arrows); };
+    g.on('add', () => { g._map.on('zoomend', upd); upd(); });
+    g.on('remove', e => { const m = e.target._mapToRemove; if (m) m.off('zoomend', upd); });
+    return g;
+  }
   if (!d.ramp) return lines;
   // contour layers: elevation labels along the lines (major levels from zoom 13, every level from zoom 15)
   const labels = L.layerGroup();

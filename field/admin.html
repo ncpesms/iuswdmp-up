@@ -116,12 +116,13 @@ function fail(m){ $('#app').hidden = true; $('#login').hidden = false; const e =
 
 function render(){ const pend = DATA.pending, tot = Object.values(DATA.approved).reduce((a,b) => a+b, 0);
   $('#hsub').textContent = `${pend.length} waiting · ${tot} on the public portal · ${DATA.bin.length} in the bin`;
-  $('#tabs').innerHTML = `<button data-t="pending" class="${tab==='pending'?'on':''}">Waiting for approval<b>${pend.length}</b></button><button data-t="bin" class="${tab==='bin'?'on':''}">Bin<b style="background:#78716C">${DATA.bin.length}</b></button>` + Object.entries(CITY).map(([k,n]) => `<button data-t="${k}" class="${tab===k?'on':''}">${n} · public<b>${DATA.approved[k]||0}</b></button>`).join('');
+  $('#tabs').innerHTML = `<button data-t="pending" class="${tab==='pending'?'on':''}">Waiting for approval<b>${pend.length}</b></button><button data-t="bin" class="${tab==='bin'?'on':''}">Bin<b style="background:#78716C">${DATA.bin.length}</b></button>` + Object.entries(CITY).map(([k,n]) => `<button data-t="${k}" class="${tab===k?'on':''}">${n} · public<b>${DATA.approved[k]||0}</b></button>`).join('')
+    + ((DATA.caps || []).includes('grids') ? `<button data-t="grids" class="${tab==='grids'?'on':''}" style="box-shadow:inset 0 0 0 2px #F59E0B">Grid pilot</button>` : '');
   $('#tabs').querySelectorAll('button').forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
-  tab === 'pending' ? renderPending() : tab === 'bin' ? renderBin() : renderPublic(tab); }
+  tab === 'pending' ? renderPending() : tab === 'bin' ? renderBin() : tab === 'grids' ? renderGrids() : renderPublic(tab); }
 
 function head(f, kind){ const P = f.properties, k = KIND[kind || P.kind] || [P.kind,'#555'], c = centre(f.geometry);
-  return `<h3>${esc(P.code || '')}<span class="kind" style="background:${k[1]}">${k[0]}</span></h3>
+  return `<h3>${esc(P.code || '')}<span class="kind" style="background:${k[1]}">${k[0]}</span>${P.grid_test ? `<span class="kind" style="background:#F59E0B;color:#1F2937">Grid test · ${esc(P.grid || '')}</span>` : ''}</h3>
     <div class="sub">${CITY[P.city] || P.city}${P.ward ? ' · ' + esc(P.ward) : ''} · ${when(P.time)}${P.surveyor ? ' · ' + esc(P.surveyor) + (P.phone ? ' (' + esc(P.phone) + ')' : '') : ''} · <a href="https://www.google.com/maps?q=${c[1]},${c[0]}" target="_blank" rel="noopener">open location</a></div>`; }
 function plainRows(P){ const all = Object.assign({}, ...Object.values(FIELDS).map(a => Object.fromEntries(a.map(x => [x[0], x[1]]))), {drain_type:'Drain type', cover:'Cover', drain_class:'Drain class'}, INFO, {note:'Note', office_remark:'Office remark'});
   return Object.keys(all).filter(k => P[k] != null && P[k] !== '' && !(Array.isArray(P[k]) && !P[k].length)).map(k => `<tr><td>${all[k]}</td><td>${esc(show(P[k]))}</td></tr>`).join(''); }
@@ -145,7 +146,7 @@ function pendingCard(f){ const P = f.properties, o = office[P.id] || (office[P.i
   return `<div class="pics">${f.photos.map(n => `<a target="_blank" data-ph="${P.city}|${P.id}|${n}"></a>`).join('')}</div><div>${head(f, kind)}
     <table>${editRows(f)}</table>${lineRow(f)}${off}
     <div class="q">Remark <small>optional, shown on the portal</small></div><input class="inp" data-rm="1" value="${esc(o.remark || '')}">
-    <div class="acts"><button class="btn" data-ok="1">Approve and publish</button><button class="btn bad" data-no="1">Reject (move to bin)</button></div></div>`; }
+    <div class="acts"><button class="btn" data-ok="1">${P.grid_test ? 'Mark checked (stays private)' : 'Approve and publish'}</button><button class="btn bad" data-no="1">Reject (move to bin)</button></div></div>`; }
 const blobs = {};
 async function fillPhotos(root, bin){ root.querySelectorAll('[data-ph]').forEach(async a => { const key = a.dataset.ph + (bin ? '|b' : ''), [city,id,n] = a.dataset.ph.split('|');
     try { if (!blobs[key]){ const r = await api(`/admin/photo?city=${city}&id=${id}&n=${n}${bin ? '&bin=1' : ''}`); if (!r.ok) return; blobs[key] = URL.createObjectURL(await r.blob()); }
@@ -171,8 +172,28 @@ function renderPending(){ const L = $('#list');
 
 async function decide(cardEl, city, id, action){ cardEl.querySelectorAll('.acts button').forEach(x => x.disabled = true);
   try { const r = await api('/admin/decide', {method:'POST', body:JSON.stringify({city, id, action, office:office[id], edits:edits[id] || {}, reason:(office[id] || {}).remark || ''})}); if (!r.ok) throw new Error(r.status);
-    msg(action === 'approve' ? 'Approved. It is now on the public portal.' : 'Moved to the bin. It can be restored for 30 days.'); delete edits[id]; await load(); }
+    const j = await r.json().catch(() => ({}));
+    msg(action === 'approve' ? (j.grid_test ? 'Checked. Grid test entries are kept private, not on the portal.' : 'Approved. It is now on the public portal.') : 'Moved to the bin. It can be restored for 30 days.'); delete edits[id]; await load(); }
   catch(e){ msg('Could not save. Try again.'); cardEl.querySelectorAll('.acts button').forEach(x => x.disabled = false); } }
+
+// grid pilot: one login per 1 km grid square
+async function renderGrids(){ const L = $('#list'); L.innerHTML = '<div class="empty">Loading…</div>'; let d;
+  try { const r = await api('/admin/grids'); if (!r.ok) throw 0; d = await r.json(); } catch(e){ L.innerHTML = '<div class="empty">Could not load the grid list.</div>'; return; }
+  if (tab !== 'grids') return;
+  const link = location.href.replace(/admin\.html.*$/, 'grid.html');
+  L.innerHTML = `<p class="hint">Pilot in ${CITY[d.city] || d.city}. Give each surveyor the link, the grid name and that grid's PIN. He can mark drains and photos only in his grid (a drain may run 30 m past the edge). Grid entries come to "Waiting for approval" and stay private after checking.</p>
+    <div class="card" style="display:block"><div class="q" style="margin-top:0">Link for the surveyors</div><input class="inp" readonly value="${esc(link)}" onclick="this.select()">
+    <table style="margin-top:14px"><tr><th style="text-align:left">Grid</th><th style="text-align:left">Surveyor</th><th style="text-align:left">PIN</th><th>Waiting</th><th>Checked</th><th></th></tr>
+    ${d.grids.map(g => `<tr data-g="${g.grid}"><td><b>${g.grid}</b></td><td><input class="inp" data-who="1" value="${esc(g.who)}" placeholder="name" style="min-width:130px"></td><td style="font:700 18px ui-monospace,monospace;letter-spacing:2px">${esc(g.pin)}</td><td style="text-align:center">${g.waiting}</td><td style="text-align:center">${g.checked}</td>
+      <td style="white-space:nowrap"><button class="btn" data-save="1" style="padding:6px 10px">Save name</button> <button class="btn bad" data-new="1" style="padding:6px 10px">New PIN</button> <a href="https://www.google.com/maps?q=${(g.ring[0][1]+g.ring[2][1])/2},${(g.ring[0][0]+g.ring[2][0])/2}" target="_blank" rel="noopener">map</a></td></tr>`).join('')}</table>
+    <div class="acts"><button class="btn" id="gExp">Download grid entries (GeoJSON for QGIS)</button></div></div>`;
+  const set = async (g, body, done) => { try { const r = await api('/admin/gridset', {method:'POST', body:JSON.stringify(Object.assign({grid:g}, body))}); if (!r.ok) throw 0; msg(done); renderGrids(); } catch(e){ msg('Could not save. Try again.'); } };
+  L.querySelectorAll('tr[data-g]').forEach(tr => { const g = tr.dataset.g;
+    tr.querySelector('[data-save]').onclick = () => set(g, {who:tr.querySelector('[data-who]').value.trim()}, 'Saved.');
+    tr.querySelector('[data-new]').onclick = () => { if (confirm('Make a new PIN for grid ' + g + '? The phone using the old PIN will have to sign in again.')) set(g, {new_pin:true}, 'New PIN made for ' + g + '.'); }; });
+  $('#gExp').onclick = async () => { try { const r = await api('/admin/gridexport'); if (!r.ok) throw 0; const j = await r.json(); if (!j.features.length) return msg('No grid entries yet.');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(j)], {type:'application/geo+json'})); a.download = 'grid_pilot_' + d.city + '.geojson'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+    catch(e){ msg('Could not download. Try again.'); } }; }
 
 function renderBin(){ const L = $('#list');
   if (!DATA.bin.length){ L.innerHTML = '<div class="empty">The bin is empty.</div>'; return; }

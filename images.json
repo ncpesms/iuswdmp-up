@@ -1,6 +1,6 @@
 {
  "ortho": {
-  "note": "14 blocks \u00b7 up to 3.2 cm",
+  "note": "15 blocks · up to 2.5 cm",
   "blocks": [
    {
     "name": "Ramnagar",
@@ -240,6 +240,23 @@
     "tileSize": 1024,
     "minZoom": 14,
     "maxZoom": 22
+   },
+   {
+    "name": "Lanka",
+    "bounds": [
+     [
+      25.262643,
+      82.978883
+     ],
+     [
+      25.300259,
+      83.021958
+     ]
+    ],
+    "tiles": "https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/lanka/{z}/{x}/{y}.jpg",
+    "tileSize": 1024,
+    "minZoom": 14,
+    "maxZoom": 22
    }
   ]
  },
@@ -253,7 +270,7 @@
     "url": "https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/varanasi_dem/blw",
     "dsm": {
      "min": 60.6,
-     "max": 159.0,
+     "max": 159,
      "tiles": 193
     },
     "bounds": [
@@ -534,7 +551,7 @@
   ]
  },
  "heights": {
-  "note": "NRSC Cartosat-1 DEM \u00b7 2.5 m",
+  "note": "NRSC Cartosat-1 DEM · 2.5 m",
   "min": 60,
   "max": 80,
   "blocks": [
@@ -561,7 +578,7 @@
   ]
  },
  "nrsc": {
-  "note": "NRSC Cartosat-1 image \u00b7 2.5 m",
+  "note": "NRSC Cartosat-1 image · 2.5 m",
   "blocks": [
    {
     "name": "NRSC image",

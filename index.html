@@ -903,12 +903,13 @@ const CogLayer = L.GridLayer.extend({
     });
   },
   createTile(coords, done){
-    const t = document.createElement('canvas'), S = this.getTileSize(); t.width = S.x; t.height = S.y;
+    // draw at the screen's real pixel density (phones and HD laptops: 2x), so the image stays sharp; Leaflet shows the tile at S css pixels
+    const t = document.createElement('canvas'), S = this.getTileSize(), R = Math.min(2, Math.max(1, window.devicePixelRatio || 1)); t.width = Math.round(S.x * R); t.height = Math.round(S.y * R);
     this._open().then(async c => {
       const m = this._map, nw = coords.scaleBy(S), p = (dx, dy) => { const ll = m.unproject(nw.add([dx, dy]), coords.z); return c.fwd.forward([ll.lng, ll.lat]); };
       const U0 = p(0, 0), U1 = p(S.x, 0), U2 = p(0, S.y), U3 = p(S.x, S.y);
       const xs = [U0[0], U1[0], U2[0], U3[0]], ys = [U0[1], U1[1], U2[1], U3[1]];
-      const need = Math.hypot(U1[0] - U0[0], U1[1] - U0[1]) / S.x;
+      const need = Math.hypot(U1[0] - U0[0], U1[1] - U0[1]) / S.x / R;   // metres per screen pixel
       let L0 = c.lv[0]; for (const l of c.lv) if (l.res <= need * 1.01) L0 = l;
       const x0 = Math.max(0, Math.floor((Math.min(...xs) - c.ox) / L0.res) - 1), x1 = Math.min(L0.w, Math.ceil((Math.max(...xs) - c.ox) / L0.res) + 1);
       const y0 = Math.max(0, Math.floor((c.oy - Math.max(...ys)) / L0.res) - 1), y1 = Math.min(L0.h, Math.ceil((c.oy - Math.min(...ys)) / L0.res) + 1);
@@ -943,7 +944,7 @@ const CogLayer = L.GridLayer.extend({
       const det = bx[0] * by[1] - by[0] * bx[1], inv = v => [(by[1] * v[0] - by[0] * v[1]) / det, (-bx[1] * v[0] + bx[0] * v[1]) / det];
       const a = inv([L0.res, 0]), cc = inv([0, -L0.res]), e = inv([c.ox + x0 * L0.res - U0[0], c.oy - y0 * L0.res - U0[1]]);
       const ctx = t.getContext('2d'); ctx.imageSmoothingQuality = 'high';
-      ctx.setTransform(a[0], a[1], cc[0], cc[1], e[0], e[1]); ctx.drawImage(off, 0, 0);
+      ctx.setTransform(a[0] * R, a[1] * R, cc[0] * R, cc[1] * R, e[0] * R, e[1] * R); ctx.drawImage(off, 0, 0);
       done(null, t);
     }).catch(err => { console.warn('COG tile', err); done(null, t); });
     return t;

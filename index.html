@@ -513,8 +513,8 @@ const CONFIG = {
     // approved items from the field survey app (drains, culverts, outfalls, waterlogging), read live from the approved store
     {id:"field", group:"Survey layers", name:"Field Survey", tag:"LIVE", icon:"●", color:"#008C3C", field:true, unit:"items", radius:6,
       style:{color:"#008C3C",weight:4,opacity:.95}, colorBy:"_c",
-      colors:{"Drain":"#008C3C","Drain, some silt":"#D97706","Drain, heavy silt":"#B91C1C","Culvert":"#B45309","Outfall":"#1B1A17","Waterlogging":"#0369A1"},
-      widths:{"Drain":4,"Drain, some silt":4,"Drain, heavy silt":4}},
+      colors:{"Drain":"#008C3C","Drain, some silt":"#D97706","Drain, heavy silt":"#B91C1C","No drain":"#6B7280","Culvert":"#B45309","Outfall":"#1B1A17","Waterlogging":"#0369A1"},
+      widths:{"Drain":4,"Drain, some silt":4,"Drain, heavy silt":4,"No drain":4}, dashes:{"No drain":"10 8"}},
     // Analysis-only options. NRSC and SOI are image layers (add "nrsc" / "soi" entries to images.json); they hide the street map while on.
     {id:"nrsc", group:"Reference imagery", name:"NRSC Image Procured", tag:"NRSC", icon:"▦", color:"#9333ea", type:"image", noBase:true, only:true},
     {id:"soi",  group:"Reference imagery", name:"Survey of India (SOI)", tag:"SOI", icon:"▦", color:"#b45309", type:"image", noBase:true, only:true},
@@ -591,7 +591,7 @@ async function loadData(c,d){
 }
 const FIELD_STORE = 'https://iuswdmpstorage.blob.core.windows.net/field-approved/';
 function fieldFeature(f){             // field app record -> the labels shown on the portal
-  const p = f.properties || {}, K = {drain:'Drain', culvert:'Culvert', outfall:'Outfall', flood:'Waterlogging'}[p.kind] || 'Item', j = a => Array.isArray(a) && a.length ? a.join(', ') : null;
+  const p = f.properties || {}, K = {drain:'Drain', nodrain:'No drain', culvert:'Culvert', outfall:'Outfall', flood:'Waterlogging'}[p.kind] || 'Item', j = a => Array.isArray(a) && a.length ? a.join(', ') : null;
   const d = new Date(p.time), on = isNaN(d) ? null : d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
   const q = {Point: K + ' ' + (p.code || ''), 'Ward':p.ward, 'Length (m)':p.length_m, 'Width (m)':p.width_m, 'Depth (m)':p.depth_m, 'Drain type':p.drain_type, 'Cover':p.cover, 'Class':({Trunk:'Primary',Collector:'Secondary',Lateral:'Tertiary'})[p.drain_class] || p.drain_class,
     'Opening':p.opening, 'No. of openings':p.openings, 'Water now':p.water_now, 'Water coming out':p.discharging, 'Flap gate':p.flap_gate, 'Silt / blockage':p.silt, 'Blocked by':j(p.blocked_by), 'Damage':j(p.damage),
@@ -673,7 +673,7 @@ function buildLayer(d,gj){
   if (d.ramp){ const v = gj.features.map(f=>f.properties[d.ramp]).filter(x=>x!=null); lo = Math.min(...v); hi = Math.max(...v); d._range = [lo,hi]; }
   const lines = L.geoJSON(gj,{
     renderer: d.canvas ? L.canvas({padding:0.3}) : undefined,
-    style: f => d.colorBy ? {color:(d.colors||{})[f.properties[d.colorBy]] || (d.style&&d.style.color) || d.color, weight:(d.widths||{})[f.properties[d.colorBy]] || (d.style&&d.style.weight) || 1.4, opacity:.92}
+    style: f => d.colorBy ? {color:(d.colors||{})[f.properties[d.colorBy]] || (d.style&&d.style.color) || d.color, weight:(d.widths||{})[f.properties[d.colorBy]] || (d.style&&d.style.weight) || 1.4, opacity:.92, dashArray:(d.dashes||{})[f.properties[d.colorBy]] || null}
                        : d.ramp ? {color:rampColor((f.properties[d.ramp]-lo)/((hi-lo)||1)), weight:(f.properties[d.ramp]%(d.major||5)===0)?2.4:1.1, opacity:.9}
                        : d.basins ? {color:BASIN_COL[gj.features.indexOf(f)%BASIN_COL.length], weight:2, fillOpacity:.22}
                        : d.id==='streams' ? {color:'#0e7490', weight:0.6+(f.properties['Stream order']-3)*0.75, opacity:.9}

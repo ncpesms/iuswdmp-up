@@ -91,10 +91,11 @@ table{width:100%;border-collapse:collapse;font-size:14.5px}td{padding:5px 2px;bo
 "use strict";
 const API = 'https://iuswdmp-field.azurewebsites.net/api';
 const CITY = {varanasi:'Varanasi',prayagraj:'Prayagraj',lucknow:'Lucknow',kanpur:'Kanpur',ayodhya:'Ayodhya',jhansi:'Jhansi'};
-const KIND = {drain:['Drain','#008C3C'],culvert:['Culvert','#B45309'],outfall:['Outfall','#1B1A17'],flood:['Waterlogging','#0369A1']};
+const KIND = {drain:['Drain','#008C3C'],nodrain:['No drain','#6B7280'],culvert:['Culvert','#B45309'],outfall:['Outfall','#1B1A17'],flood:['Waterlogging','#0369A1']};
 const SILT = ['None','Under 20%','20 to 50%','Over 50%'];
 // what can be corrected in the office before publishing: [field, label, options | 'num' | 'text' | ['multi', options]]
 const FIELDS = {
+  nodrain:[],
   drain:[['width_m','Width (m)','num'],['depth_m','Depth (m)','num'],['water_now','Water now',['Flowing','Standing','Dry']],['silt','Silt / blockage',SILT],['blocked_by','Blocked by',['multi',['Garbage','Silt','Debris','Plants']]],['damage','Damage',['multi',['Broken','Encroached','Overflowing','Cover missing']]]],
   culvert:[['opening','Opening',['Pipe','Box / slab']],['width_m','Opening size (m)','num'],['openings','No. of openings',['1','2','3','4+']],['silt','Silt / blockage',SILT]],
   outfall:[['width_m','Size (m)','num'],['discharging','Water coming out',['Yes','No','Flowing back']],['flap_gate','Flap gate',['Working','Not working','None']],['silt','Silt / blockage',SILT]],
@@ -143,7 +144,7 @@ function plainRows(P){ const all = Object.assign({}, ...Object.values(FIELDS).ma
 
 function editRows(f){ const P = f.properties, e = edits[P.id] || (edits[P.id] = {}), kind = e.kind || P.kind, val = k => k in e ? e[k] : P[k];
   let h = '';
-  if (P.kind !== 'drain') h += `<tr><td>Type</td><td><select class="ed ${e.kind && e.kind !== P.kind ? 'chg' : ''}" data-e="kind">${['culvert','outfall','flood'].map(k => `<option value="${k}" ${k===kind?'selected':''}>${KIND[k][0]}</option>`).join('')}</select></td></tr>`;
+  if (f.geometry.type !== 'LineString') h += `<tr><td>Type</td><td><select class="ed ${e.kind && e.kind !== P.kind ? 'chg' : ''}" data-e="kind">${['culvert','outfall','flood'].map(k => `<option value="${k}" ${k===kind?'selected':''}>${KIND[k][0]}</option>`).join('')}</select></td></tr>`;
   for (const [k, lab, spec] of FIELDS[kind]){ const v = val(k), chg = k in e ? 'chg' : '';
     if (spec === 'num') h += `<tr><td>${lab}</td><td><input class="ed ${chg}" type="number" step="0.05" min="0" data-e="${k}" data-num="1" value="${v ?? ''}"></td></tr>`;
     else if (spec[0] === 'multi') h += `<tr><td>${lab}</td><td><div class="mini" data-m="${k}">${spec[1].map(o => `<button class="${(v || []).includes(o) ? 'on' : ''}">${o}</button>`).join('')}</div></td></tr>`;

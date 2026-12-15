@@ -1,6 +1,6 @@
 {
  "ortho": {
-  "note": "15 blocks · up to 2.5 cm",
+  "note": "23 blocks · up to 2.5 cm",
   "blocks": [
    {
     "name": "Ramnagar",
@@ -257,6 +257,126 @@
     "tileSize": 1024,
     "minZoom": 14,
     "maxZoom": 22
+   },
+   {
+    "name": "Mandwadi",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/mandwadi_ortho.tif",
+    "epsg": 32644,
+    "bounds": [
+     [
+      25.280566,
+      82.966938
+     ],
+     [
+      25.295245,
+      82.986311
+     ]
+    ]
+   },
+   {
+    "name": "Namoghat",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/namoghat_ortho.tif",
+    "epsg": 32644,
+    "bounds": [
+     [
+      25.321094,
+      83.022211
+     ],
+     [
+      25.34435,
+      83.055289
+     ]
+    ]
+   },
+   {
+    "name": "Beniya Park",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/beniya_park_ortho.tif",
+    "epsg": 32644,
+    "bounds": [
+     [
+      25.300337,
+      82.989064
+     ],
+     [
+      25.329632,
+      83.0228
+     ]
+    ]
+   },
+   {
+    "name": "Adampur",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/adampur_ortho.tif",
+    "epsg": 32644,
+    "bounds": [
+     [
+      25.314831,
+      83.002735
+     ],
+     [
+      25.345058,
+      83.037008
+     ]
+    ]
+   },
+   {
+    "name": "Bhelupur",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/bhelupur_ortho.tif",
+    "epsg": 32644,
+    "bounds": [
+     [
+      25.284495,
+      82.978826
+     ],
+     [
+      25.31808,
+      83.010919
+     ]
+    ]
+   },
+   {
+    "name": "Suzabad",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/suzabad_ortho.tif",
+    "epsg": 32644,
+    "bounds": [
+     [
+      25.29742,
+      83.015605
+     ],
+     [
+      25.325637,
+      83.054071
+     ]
+    ]
+   },
+   {
+    "name": "Memurganj",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/memurganj_ortho.tif",
+    "epsg": 32644,
+    "bounds": [
+     [
+      25.281561,
+      82.955551
+     ],
+     [
+      25.315478,
+      82.995049
+     ]
+    ]
+   },
+   {
+    "name": "Chouka Ghat",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/varanasi_ortho/chouka_ghat_ortho.tif",
+    "epsg": 32644,
+    "bounds": [
+     [
+      25.307473,
+      82.971495
+     ],
+     [
+      25.340038,
+      83.017439
+     ]
+    ]
    }
   ]
  },

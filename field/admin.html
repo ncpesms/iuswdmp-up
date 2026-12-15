@@ -35,6 +35,11 @@ header button{border:0;background:rgba(255,255,255,.18);color:#fff;border-radius
 .pics img{width:100%;height:100%;object-fit:cover;display:block}
 .card h3{margin:0;font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .kind{font-size:12px;font-weight:800;color:#fff;border-radius:99px;padding:2px 10px}
+.tlc{font-size:12px;font-weight:800;color:#7A3A06;background:#FDE9C3;border-radius:99px;padding:2px 10px}
+.grp{margin:18px 0 8px;font-size:18px;font-weight:800}.grp small{font-weight:600;color:var(--mut);font-size:14px;margin-left:6px}
+.tm{width:100%;border-collapse:collapse}.tm td,.tm th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}.tm .inp{padding:8px 10px;margin:0}
+.onoff{border:0;border-radius:99px;padding:4px 12px;font-weight:800;font-size:13px}.onoff.y{background:var(--gs);color:var(--g2)}.onoff.n{background:#E7E5E4;color:#57534E}
+.pinbox{font:800 22px ui-monospace,monospace;letter-spacing:4px;background:#FDE9C3;border-radius:12px;padding:10px 14px;display:inline-block;margin:6px 0}
 .sub{color:var(--mut);font-size:13.5px;margin:2px 0 8px}
 table{width:100%;border-collapse:collapse;font-size:14.5px}td{padding:5px 2px;border-bottom:1px solid var(--line);vertical-align:top}td:first-child{color:var(--mut);width:44%}td:last-child{font-weight:700}
 .q{font-size:13px;font-weight:800;margin:12px 0 5px}.q small{font-weight:500;color:var(--mut)}
@@ -100,29 +105,38 @@ const OLD_CLASS = {Trunk:'Primary',Collector:'Secondary',Lateral:'Tertiary'};
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let KEY = ''; try { KEY = sessionStorage.getItem('fs_admin') || ''; } catch(e){}
+let TLU = null; try { TLU = JSON.parse(localStorage.getItem('fs_tl') || 'null'); } catch(e){}   // a City Team Leader signed in on the field app login
+const isTL = () => !!(DATA && DATA.tl);
 let DATA = null, tab = 'pending', office = {}, edits = {};
 let msgT; function msg(m){ let e = $('.msg'); if (!e){ e = document.createElement('div'); e.className = 'msg'; document.body.appendChild(e); } e.textContent = m; e.hidden = false; clearTimeout(msgT); msgT = setTimeout(() => e.hidden = true, 2600); }
-const api = (path, opt) => fetch(API + path, Object.assign({}, opt, {headers:Object.assign({'x-admin-key':KEY}, opt && opt.body ? {'Content-Type':'application/json'} : {})}));
+const api = (path, opt) => fetch(API + path, Object.assign({}, opt, {headers:Object.assign(TLU && !KEY ? {'Authorization':'Bearer ' + TLU.token} : {'x-admin-key':KEY}, opt && opt.body ? {'Content-Type':'application/json'} : {})}));
 const when = s => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleString('en-IN', {day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'}); };
 const centre = g => g.type === 'Point' ? g.coordinates : g.coordinates[Math.floor(g.coordinates.length/2)];
 const show = v => Array.isArray(v) ? v.join(', ') : v;
 
 async function load(){ $('#lerr').hidden = true;
   let r; try { r = await api('/admin/list'); } catch(e){ return fail('Cannot reach the upload service. Check the internet, or the service address.'); }
+  if (r.status === 401 && TLU && !KEY){ tlOut('Please sign in again.'); return; }
   if (r.status === 401) return fail('Wrong admin key.'); if (r.status === 429) return fail('Too many wrong tries. Wait 15 minutes.'); if (!r.ok) return fail('Service error ' + r.status);
-  DATA = await r.json(); DATA.bin = DATA.bin || []; try { sessionStorage.setItem('fs_admin', KEY); } catch(e){}
+  DATA = await r.json(); DATA.bin = DATA.bin || []; if (KEY) try { sessionStorage.setItem('fs_admin', KEY); } catch(e){}
+  if (DATA.tl){ document.title = DATA.tl.name; $('#out').textContent = 'Log out'; if (tab === 'pending' || tab === DATA.tl.city || tab === 'bin' || tab === 'myteam') {} else tab = 'pending'; }
   $('#login').hidden = true; $('#app').hidden = false; render(); }
+function tlOut(m){ try { localStorage.removeItem('fs_tl'); } catch(e){} location.href = 'index.html' + (m ? '#signin' : ''); }
 function fail(m){ $('#app').hidden = true; $('#login').hidden = false; const e = $('#lerr'); e.textContent = m; e.hidden = false; }
 
-function render(){ const pend = DATA.pending, tot = Object.values(DATA.approved).reduce((a,b) => a+b, 0);
-  $('#hsub').textContent = `${pend.length} waiting · ${tot} on the public portal · ${DATA.bin.length} in the bin`;
-  $('#tabs').innerHTML = `<button data-t="pending" class="${tab==='pending'?'on':''}">Waiting for approval<b>${pend.length}</b></button><button data-t="bin" class="${tab==='bin'?'on':''}">Bin<b style="background:#78716C">${DATA.bin.length}</b></button>` + Object.entries(CITY).map(([k,n]) => `<button data-t="${k}" class="${tab===k?'on':''}">${n} · public<b>${DATA.approved[k]||0}</b></button>`).join('')
+function render(){ const pend = DATA.pending, tot = Object.values(DATA.approved).reduce((a,b) => a+b, 0), chk = pend.filter(f => f.tl_check).length;
+  if (isTL()) $('#app header h1').firstChild.textContent = DATA.tl.name;
+  $('#hsub').textContent = isTL() ? `${pend.length - chk} to check · ${chk} waiting for office · ${tot} on the public portal` : `${pend.length} waiting (${chk} checked by Team Leaders) · ${tot} on the public portal · ${DATA.bin.length} in the bin`;
+  const cities = isTL() ? [[DATA.tl.city, CITY[DATA.tl.city]]] : Object.entries(CITY);
+  $('#tabs').innerHTML = `<button data-t="pending" class="${tab==='pending'?'on':''}">${isTL() ? 'To check' : 'Waiting for approval'}<b>${isTL() ? pend.length - chk : pend.length}</b></button><button data-t="bin" class="${tab==='bin'?'on':''}">Bin<b style="background:#78716C">${DATA.bin.length}</b></button>` + cities.map(([k,n]) => `<button data-t="${k}" class="${tab===k?'on':''}">${n} · public<b>${DATA.approved[k]||0}</b></button>`).join('')
+    + (isTL() ? `<button data-t="myteam" class="${tab==='myteam'?'on':''}" style="box-shadow:inset 0 0 0 2px var(--g)">My team</button>` : '')
+    + ((DATA.caps || []).includes('team') ? `<button data-t="team" class="${tab==='team'?'on':''}" style="box-shadow:inset 0 0 0 2px var(--g)">Team leaders</button>` : '')
     + ((DATA.caps || []).includes('grids') ? `<button data-t="grids" class="${tab==='grids'?'on':''}" style="box-shadow:inset 0 0 0 2px #F59E0B">Grid pilot</button>` : '');
   $('#tabs').querySelectorAll('button').forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
-  tab === 'pending' ? renderPending() : tab === 'bin' ? renderBin() : tab === 'grids' ? renderGrids() : renderPublic(tab); }
+  tab === 'pending' ? renderPending() : tab === 'bin' ? renderBin() : tab === 'grids' ? renderGrids() : tab === 'team' ? renderTeam() : tab === 'myteam' ? renderMyTeam() : renderPublic(tab); }
 
 function head(f, kind){ const P = f.properties, k = KIND[kind || P.kind] || [P.kind,'#555'], c = centre(f.geometry);
-  return `<h3>${esc(P.code || '')}<span class="kind" style="background:${k[1]}">${k[0]}</span>${P.grid_test ? `<span class="kind" style="background:#F59E0B;color:#1F2937">Grid test · ${esc(P.grid || '')}</span>` : ''}</h3>
+  return `<h3>${esc(P.code || '')}<span class="kind" style="background:${k[1]}">${k[0]}</span>${P.grid_test ? `<span class="kind" style="background:#F59E0B;color:#1F2937">Grid test · ${esc(P.grid || '')}</span>` : ''}${f.tl_check ? `<span class="tlc">Checked by ${esc(f.tl_check.by)} · waiting for office</span>` : ''}</h3>
     <div class="sub">${CITY[P.city] || P.city}${P.ward ? ' · ' + esc(P.ward) : ''} · ${when(P.time)}${P.surveyor ? ' · ' + esc(P.surveyor) + (P.phone ? ' (' + esc(P.phone) + ')' : '') : ''} · <a href="https://www.google.com/maps?q=${c[1]},${c[0]}" target="_blank" rel="noopener">open location</a></div>`; }
 function plainRows(P){ const all = Object.assign({}, ...Object.values(FIELDS).map(a => Object.fromEntries(a.map(x => [x[0], x[1]]))), {drain_type:'Drain type', cover:'Cover', drain_class:'Drain class'}, INFO, {note:'Note', office_remark:'Office remark'});
   return Object.keys(all).filter(k => P[k] != null && P[k] !== '' && !(Array.isArray(P[k]) && !P[k].length)).map(k => `<tr><td>${all[k]}</td><td>${esc(show(P[k]))}</td></tr>`).join(''); }
@@ -141,12 +155,12 @@ function editRows(f){ const P = f.properties, e = edits[P.id] || (edits[P.id] = 
 function lineRow(f){ const P = f.properties, e = edits[P.id] || {}; if (f.geometry.type !== 'LineString') return '';
   if (!(DATA.caps || []).includes('line')) return '<div class="q">Line on map <small>line editing starts working after the upload service is updated</small></div>';
   return `<div class="q">Line on map <small>fix zig-zag points or the flow direction</small></div><div><button class="btn sec" data-ln="1">Edit line on map</button> ${e.line ? `<span class="lnchip">Line corrected · ${e.line.length} points${e.line_flip ? ' · flow reversed' : ''}</span>` : `<small style="color:var(--mut)">${f.geometry.coordinates.length} points</small>`}</div>`; }
-function pendingCard(f){ const P = f.properties, o = office[P.id] || (office[P.id] = {drain_type:P.drain_type || null, cover:P.cover || null, drain_class:null}), e = edits[P.id] || {}, kind = e.kind || P.kind;
+function pendingCard(f){ const P = f.properties, o = office[P.id] || (office[P.id] = Object.assign({drain_type:P.drain_type || null, cover:P.cover || null, drain_class:null}, f.tl_office || {})), e = edits[P.id] || {}, kind = e.kind || P.kind;
   const off = kind === 'drain' ? OFFICE.map(([key,lab,opts]) => `<div class="q">${lab} <small>${key === 'drain_class' ? 'set in the office' : 'from the surveyor, change if the photo shows otherwise'}</small></div><div class="chips" data-k="${key}">${opts.map(v => `<button class="${o[key]===v?'on':''}">${v}</button>`).join('')}</div>`).join('') : '';
   return `<div class="pics">${f.photos.map(n => `<a target="_blank" data-ph="${P.city}|${P.id}|${n}"></a>`).join('')}</div><div>${head(f, kind)}
     <table>${editRows(f)}</table>${lineRow(f)}${off}
-    <div class="q">Remark <small>optional, shown on the portal</small></div><input class="inp" data-rm="1" value="${esc(o.remark || '')}">
-    <div class="acts"><button class="btn" data-ok="1">${P.grid_test ? 'Mark checked (stays private)' : 'Approve and publish'}</button><button class="btn bad" data-no="1">Reject (move to bin)</button></div></div>`; }
+    <div class="q">Remark <small>optional, shown on the portal${isTL() ? ', the office sees it first' : ''}</small></div><input class="inp" data-rm="1" value="${esc(o.remark || '')}">
+    <div class="acts"><button class="btn" data-ok="1">${P.grid_test ? 'Mark checked (stays private)' : isTL() ? (f.tl_check ? 'Save check again (send to office)' : 'Approve (send to office)') : f.tl_check ? 'Final OK and publish' : 'Approve and publish'}</button><button class="btn bad" data-no="1">Reject (move to bin)</button></div></div>`; }
 const blobs = {};
 async function fillPhotos(root, bin){ root.querySelectorAll('[data-ph]').forEach(async a => { const key = a.dataset.ph + (bin ? '|b' : ''), [city,id,n] = a.dataset.ph.split('|');
     try { if (!blobs[key]){ const r = await api(`/admin/photo?city=${city}&id=${id}&n=${n}${bin ? '&bin=1' : ''}`); if (!r.ok) return; blobs[key] = URL.createObjectURL(await r.blob()); }
@@ -167,13 +181,17 @@ function wire(cardEl, f){ const P = f.properties, id = P.id, e = edits[id] || (e
 
 function renderPending(){ const L = $('#list');
   if (!DATA.pending.length){ L.innerHTML = '<div class="empty">Nothing is waiting. New uploads from the field will show here.</div>'; return; }
-  L.innerHTML = '<p class="hint">You can correct any value before approving. Changed boxes turn yellow. The surveyor\'s original entry is kept in the private record.</p>' + DATA.pending.map(f => `<div class="card" id="c-${f.properties.id}">${pendingCard(f)}</div>`).join('');
+  const card = f => `<div class="card" id="c-${f.properties.id}">${pendingCard(f)}</div>`, A = DATA.pending.filter(f => !f.tl_check), B = DATA.pending.filter(f => f.tl_check);
+  const hint = isTL() ? '<p class="hint">Check each entry from your city. Correct values, fix the line, then approve: it goes to the office for the final OK before the public portal. Reject moves it to the bin.</p>'
+    : '<p class="hint">You can correct any value before approving. Changed boxes turn yellow. The surveyor\'s original entry is kept in the private record.</p>';
+  L.innerHTML = hint + (isTL() ? `<div class="grp">To check<small>${A.length}</small></div>${A.map(card).join('') || '<div class="empty">Nothing new to check.</div>'}<div class="grp">Sent to office<small>${B.length} · you can still change them</small></div>${B.map(card).join('')}`
+    : (B.length ? `<div class="grp">Checked by Team Leader<small>${B.length} · ready for your final OK</small></div>${B.map(card).join('')}` : '') + `<div class="grp">Not yet checked<small>${A.length}</small></div>${A.map(card).join('') || '<div class="empty">Nothing here.</div>'}`);
   DATA.pending.forEach(f => wire($('#c-' + f.properties.id), f)); }
 
 async function decide(cardEl, city, id, action){ cardEl.querySelectorAll('.acts button').forEach(x => x.disabled = true);
   try { const r = await api('/admin/decide', {method:'POST', body:JSON.stringify({city, id, action, office:office[id], edits:edits[id] || {}, reason:(office[id] || {}).remark || ''})}); if (!r.ok) throw new Error(r.status);
     const j = await r.json().catch(() => ({}));
-    msg(action === 'approve' ? (j.grid_test ? 'Checked. Grid test entries are kept private, not on the portal.' : 'Approved. It is now on the public portal.') : 'Moved to the bin. It can be restored for 30 days.'); delete edits[id]; await load(); }
+    msg(action === 'approve' ? (j.grid_test ? 'Checked. Grid test entries are kept private, not on the portal.' : j.checked ? 'Checked. Sent to the office for the final OK.' : 'Approved. It is now on the public portal.') : 'Moved to the bin. It can be restored for 30 days.'); delete edits[id]; await load(); }
   catch(e){ msg('Could not save. Try again.'); cardEl.querySelectorAll('.acts button').forEach(x => x.disabled = false); } }
 
 // grid pilot: one login per 1 km grid square
@@ -199,7 +217,7 @@ function renderBin(){ const L = $('#list');
   if (!DATA.bin.length){ L.innerHTML = '<div class="empty">The bin is empty.</div>'; return; }
   L.innerHTML = '<p class="hint">Rejected and removed items stay here for 30 days, then they are deleted for good. Restore sends an item back to "Waiting for approval".</p>' + DATA.bin.map(f => { const P = f.properties, d = f.decision || {};
     return `<div class="card" id="c-${P.id}"><div class="pics">${f.photos.map(n => `<a target="_blank" data-ph="${P.city}|${P.id}|${n}"></a>`).join('')}</div><div>${head(f)}
-      <p style="margin:0 0 8px"><span class="left">${f.daysLeft} day${f.daysLeft === 1 ? '' : 's'} left</span> <small style="color:var(--mut)">${d.action === 'removed' ? 'Removed from the portal' : 'Rejected'} on ${when(d.at)}${d.reason ? ' · ' + esc(d.reason) : ''}</small></p>
+      <p style="margin:0 0 8px"><span class="left">${f.daysLeft} day${f.daysLeft === 1 ? '' : 's'} left</span> <small style="color:var(--mut)">${d.action === 'removed' ? 'Removed from the portal' : 'Rejected'} on ${when(d.at)}${d.by ? ' by ' + esc(d.by) : ''}${d.reason ? ' · ' + esc(d.reason) : ''}</small></p>
       <table>${plainRows(P)}</table><div class="acts"><button class="btn" data-rs="${P.id}" data-c="${P.city}">Restore</button></div></div></div>`; }).join('');
   fillPhotos(L, true);
   L.querySelectorAll('[data-rs]').forEach(b => b.onclick = async () => { b.disabled = true;
@@ -215,6 +233,54 @@ async function renderPublic(city){ const L = $('#list'); L.innerHTML = '<div cla
   L.querySelectorAll('[data-pl]').forEach(b => b.onclick = () => openLineEdit(fc.features.find(x => x.properties.id === b.dataset.pl), null, true));
   L.querySelectorAll('[data-un]').forEach(b => b.onclick = async () => { b.disabled = true;
     try { const r = await api('/admin/unpublish', {method:'POST', body:JSON.stringify({city, id:b.dataset.un})}); if (!r.ok) throw 0; msg('Removed from the portal and moved to the bin.'); await load(); } catch(e){ msg('Could not remove. Try again.'); b.disabled = false; } }); }
+
+/* ---------- team: Team Leaders (office) and surveyors ---------- */
+const mkPin = () => String(Math.floor(Math.random() * 10000)).padStart(4, '0');
+function pinShown(who, pin){ return `<div class="card" style="display:block;border:2px solid #F59E0B"><b>${esc(who)}</b><br>PIN: <span class="pinbox">${esc(pin)}</span><br><small style="color:var(--mut)">Shown only now. Pass it on personally. It is stored scrambled and cannot be read back.</small></div>`; }
+async function teamPost(path, body){ const r = await api(path, {method:'POST', body:JSON.stringify(body)}); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'Could not save. Try again.'); return j; }
+async function renderTeam(note){ const L = $('#list'); L.innerHTML = '<div class="empty">Loading…</div>'; let d;
+  try { const r = await api('/admin/team'); if (!r.ok) throw 0; d = await r.json(); } catch(e){ L.innerHTML = '<div class="empty">Could not load the team list.</div>'; return; }
+  if (tab !== 'team') return;
+  L.innerHTML = (note || '') + `<p class="hint">One Team Leader login per city. Team Leaders sign in on the field app with their mobile number and PIN, check their city's entries and add their own surveyors. Only you set or reset a Team Leader's PIN.</p>
+    <div class="card" style="display:block"><table class="tm"><tr><th>City</th><th>Mobile number</th><th>New PIN</th><th>Status</th><th></th></tr>
+    ${d.tl.map(t => `<tr data-c="${t.city}"><td><b>${esc(t.name)}</b>${t.set ? `<br><small style="color:var(--mut)">set ${when(t.set)}</small>` : ''}</td>
+      <td><input class="inp" data-ph="1" inputmode="numeric" maxlength="10" value="${esc(t.phone || '')}" placeholder="10 digits" style="width:150px"></td>
+      <td><input class="inp" data-pin="1" inputmode="numeric" maxlength="4" placeholder="${t.phone ? 'unchanged' : '4 digits'}" style="width:110px"> <button class="btn sec" data-mk="1" style="padding:6px 10px">Make a PIN</button></td>
+      <td>${t.phone ? `<button class="onoff ${t.on ? 'y' : 'n'}" data-on="${t.on ? 0 : 1}">${t.on ? 'On' : 'Off'}</button>` : '<small style="color:var(--mut)">not set up</small>'}</td>
+      <td><button class="btn" data-sv="1" style="padding:6px 12px">Save</button></td></tr>`).join('')}</table></div>
+    <div class="grp">All surveyors<small>${d.sv.length} · added by their Team Leaders</small></div>
+    <div class="card" style="display:block">${d.sv.length ? `<table class="tm"><tr><th>Name</th><th>City</th><th>Mobile</th><th>Added</th><th>Status</th></tr>${d.sv.map(s => `<tr data-p="${s.phone}"><td>${esc(s.name)}</td><td>${CITY[s.city] || s.city}</td><td>${esc(s.phone)}</td><td><small>${when(s.added)} · ${esc(s.by || '')}</small></td><td><button class="onoff ${s.on ? 'y' : 'n'}" data-son="${s.on ? 0 : 1}">${s.on ? 'On' : 'Off'}</button></td></tr>`).join('')}</table>` : '<div class="empty" style="padding:10px">No surveyors yet. Team Leaders add them from their app.</div>'}</div>
+    ${d.legacy ? `<div class="grp">Old PINs<small>from the Azure setting</small></div><div class="card" style="display:block"><p style="margin:0 0 10px">${d.legacy_off ? 'Old PINs are stopped. Only Team Leaders and their surveyors can sign in.' : 'Old PINs still work. Stop them once every surveyor has a new login from his Team Leader. Make sure their phones show all entries "Uploaded" first.'}</p><button class="btn ${d.legacy_off ? 'sec' : 'bad'}" id="lgy">${d.legacy_off ? 'Allow old PINs again' : 'Stop old PINs'}</button></div>` : ''}`;
+  L.querySelectorAll('tr[data-c]').forEach(tr => { const c = tr.dataset.c, ph = tr.querySelector('[data-ph]'), pin = tr.querySelector('[data-pin]');
+    tr.querySelector('[data-mk]').onclick = () => { pin.value = mkPin(); };
+    tr.querySelector('[data-sv]').onclick = async () => { const p = ph.value.replace(/\D/g, ''), n = pin.value.trim();
+      try { await teamPost('/admin/tlset', {city:c, phone:p, pin:n}); renderTeam(n ? pinShown(CITY[c] + ' Team Leader · ' + p, n) : ''); msg('Saved.'); } catch(e){ msg(e.message); } };
+    const o = tr.querySelector('[data-on]'); if (o) o.onclick = async () => { try { await teamPost('/admin/tlset', {city:c, on:o.dataset.on === '1'}); renderTeam(); } catch(e){ msg(e.message); } }; });
+  L.querySelectorAll('tr[data-p] [data-son]').forEach(b => b.onclick = async () => { try { await teamPost('/admin/teamset', {phone:b.closest('tr').dataset.p, on:b.dataset.son === '1'}); renderTeam(); } catch(e){ msg(e.message); } });
+  const lg = $('#lgy'); if (lg) lg.onclick = async () => { if (!d.legacy_off && !confirm('Stop all old PINs now? Phones still using an old PIN will have to sign in with a Team Leader\'s login.')) return;
+    try { await teamPost('/admin/legacy', {off:!d.legacy_off}); renderTeam(); } catch(e){ msg(e.message); } }; }
+async function renderMyTeam(note){ const L = $('#list'); L.innerHTML = '<div class="empty">Loading…</div>'; let d;
+  try { const r = await api('/admin/team'); if (!r.ok) throw 0; d = await r.json(); } catch(e){ L.innerHTML = '<div class="empty">Could not load your team.</div>'; return; }
+  if (tab !== 'myteam') return;
+  const on = d.sv.filter(s => s.on).length;
+  L.innerHTML = (note || '') + `<div class="card" style="display:block"><div class="grp" style="margin-top:0">Add surveyor<small>${CITY[d.city]} only</small></div>
+      <div class="q">Name</div><input class="inp" id="nName" autocomplete="off">
+      <div class="q">Mobile number <small>he logs in with this number</small></div><input class="inp" id="nPhone" inputmode="numeric" maxlength="10">
+      <div class="q">PIN (4 digits) <small>give it only to him</small></div><div style="display:flex;gap:8px"><input class="inp" id="nPin" inputmode="numeric" maxlength="4" style="max-width:140px"><button class="btn sec" id="nMk">Make a PIN</button></div>
+      <div class="acts"><button class="btn" id="nGo">Save and switch on</button></div></div>
+    <div class="grp">My team<small>${on} on · ${d.sv.length - on} off</small></div>
+    ${d.sv.length ? d.sv.map(s => `<div class="card" style="display:block" data-p="${s.phone}"><b>${esc(s.name)}</b> <button class="onoff ${s.on ? 'y' : 'n'}" data-son="${s.on ? 0 : 1}">${s.on ? 'On' : 'Off'}</button><br><small style="color:var(--mut)">${esc(s.phone)} · added ${when(s.added)}</small>
+      <div class="acts" style="margin-top:8px"><button class="btn sec" data-rn="1" style="padding:6px 12px">Change name</button><button class="btn sec" data-rp="1" style="padding:6px 12px">New PIN</button></div></div>`).join('') : '<div class="empty">No surveyors yet. Add the first one above.</div>'}
+    <p class="hint">Switching someone off signs him out at once. Everything he uploaded stays on record.</p>`;
+  $('#nMk').onclick = () => { $('#nPin').value = mkPin(); };
+  $('#nGo').onclick = async () => { const name = $('#nName').value.trim(), phone = $('#nPhone').value.replace(/\D/g, ''), pin = $('#nPin').value.trim();
+    if (name.length < 2) return msg('Enter the name.'); if (phone.length !== 10) return msg('Enter a 10-digit mobile number.'); if (!/^\d{4}$/.test(pin)) return msg('Set a 4-digit PIN.');
+    try { await teamPost('/admin/teamset', {name, phone, pin}); renderMyTeam(pinShown(name + ' · ' + phone, pin)); msg('Added and switched on.'); } catch(e){ msg(e.message === 'This number is already in another city\'s team' ? 'This number is already in a team.' : e.message); } };
+  L.querySelectorAll('[data-p]').forEach(c => { const p = c.dataset.p, s = d.sv.find(x => x.phone === p);
+    c.querySelector('[data-son]').onclick = async ev => { const v = ev.target.dataset.son === '1'; if (!v && !confirm('Switch off ' + s.name + '? He will be signed out.')) return; try { await teamPost('/admin/teamset', {phone:p, on:v}); renderMyTeam(); } catch(e){ msg(e.message); } };
+    c.querySelector('[data-rn]').onclick = async () => { const n = prompt('Name', s.name); if (!n || n.trim().length < 2) return; try { await teamPost('/admin/teamset', {phone:p, name:n.trim()}); renderMyTeam(); msg('Name changed.'); } catch(e){ msg(e.message); } };
+    c.querySelector('[data-rp]').onclick = async () => { if (!confirm('Make a new PIN for ' + s.name + '? His old PIN stops working.')) return; const pin = mkPin();
+      try { await teamPost('/admin/teamset', {phone:p, pin}); renderMyTeam(pinShown(s.name + ' · ' + p, pin)); } catch(e){ msg(e.message); } }; }); }
 
 /* ---------- correct a drain line on a map before approving ---------- */
 const r7 = x => +(+x).toFixed(7), RAD = Math.PI/180, ER = 6371008.8;
@@ -406,8 +472,8 @@ $('#edDone').onclick = () => { const f = ED.f, id = f.properties.id, line = ED.p
 $('#go').onclick = () => { KEY = $('#key').value.trim(); if (KEY) load(); };
 $('#key').onkeydown = e => { if (e.key === 'Enter') $('#go').click(); };
 $('#reload').onclick = load;
-$('#out').onclick = () => { KEY = ''; try { sessionStorage.removeItem('fs_admin'); } catch(e){} $('#key').value = ''; $('#app').hidden = true; $('#login').hidden = false; };
-if (KEY) load();
+$('#out').onclick = () => { if (isTL() && !KEY) return tlOut(); KEY = ''; try { sessionStorage.removeItem('fs_admin'); } catch(e){} $('#key').value = ''; $('#app').hidden = true; $('#login').hidden = false; };
+if (KEY || TLU) load();
 </script>
 </body>
 </html>

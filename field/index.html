@@ -243,7 +243,7 @@ const HI = {
 "Water depth":"पानी की गहराई","Ankle":"टखने तक","Knee":"घुटने तक","Waist":"कमर तक","Water stays":"पानी रुकता है","Under 2 hours":"2 घंटे से कम","2 to 6 hours":"2 से 6 घंटे","6 to 24 hours":"6 से 24 घंटे","Over a day":"एक दिन से ज़्यादा",
 "How often":"कितनी बार","Every rain":"हर बारिश","Heavy rain only":"सिर्फ़ तेज़ बारिश","Few times a year":"साल में कुछ बार",
 "Why?":"कारण?","Low spot":"नीची जगह","Blocked drain":"नाला जाम","No drain":"नाला नहीं","River water":"नदी का पानी",
-"Along the drain":"नाले के साथ","Across, with tape":"आर-पार, फीते के साथ","Upstream side":"ऊपर की तरफ़","Downstream side":"नीचे की तरफ़","Outfall mouth":"आउटफॉल का मुँह","Where it falls":"जहाँ गिरता है","The spot":"वह जगह","Around it":"आस-पास",
+"Along the drain":"नाले के साथ","No drain":"नाला नहीं","Road stretch with no drain: walk or draw it":"बिना नाले वाली सड़क: चलकर या खींचकर बनाएं","Along the road":"सड़क के साथ","Road edge":"सड़क का किनारा","Mark the road stretch that has no drain, from one end to the other.":"जिस सड़क पर नाला नहीं है, उसे एक छोर से दूसरे छोर तक चिह्नित करें।","Move the map so the target is on the road edge, then tap Add point.":"नक्शा खिसकाएं ताकि निशाना सड़क के किनारे पर हो, फिर बिंदु जोड़ें दबाएं।","Road with no drain":"बिना नाले की सड़क","Take 2 photos: along the road and the road edge":"2 फोटो लें: सड़क के साथ और सड़क का किनारा","Across, with tape":"आर-पार, फीते के साथ","Upstream side":"ऊपर की तरफ़","Downstream side":"नीचे की तरफ़","Outfall mouth":"आउटफॉल का मुँह","Where it falls":"जहाँ गिरता है","The spot":"वह जगह","Around it":"आस-पास",
 "Photo":"फोटो","More":"और","Take photo":"फोटो लें","Google Earth file (KMZ) with photos":"गूगल अर्थ फ़ाइल (KMZ), फोटो के साथ","Lines, points and photos in one file":"लाइन, बिंदु और फोटो एक ही फ़ाइल में","All":"सब","Saved in Downloads":"डाउनलोड में सेव हुआ","Preparing file…":"फ़ाइल बन रही है…","Continue where you stopped":"जहाँ रुके थे वहाँ से जारी रखें","needed":"ज़रूरी","Note":"टिप्पणी","Save":"सहेजें","Saved":"सहेजा गया",
 "Take at least one photo":"कम से कम एक फोटो लें","Please answer":"कृपया भरें","Water goes into":"पानी जाता है","Gets water from":"पानी आता है","On drain":"नाले पर",
 "Today":"आज","km of drain":"किमी नाला","points":"बिंदु","photos":"फोटो","Sync now":"अभी सिंक करें","Send today's file":"आज की फ़ाइल भेजें","Send all":"सब भेजें",
@@ -318,16 +318,20 @@ const I = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 const KINDS = {
   drain:  {name:'Drain', sub:'Walk or draw the line, then details', col:'#008C3C', code:'D', line:true, shots:['Along the drain','Across, with tape'],
            svg:I('<path d="M3 17c4 0 4-6 8-6s5 4 10 1"/><path d="m17 9 4 3-4 3"/>')},
+  nodrain:{name:'No drain', sub:'Road stretch with no drain: walk or draw it', col:'#6B7280', code:'N', line:true, shots:['Along the road','Road edge'],
+           svg:I('<path d="M5 21 9 3M19 21 15 3"/><path d="m10 10 4 4M14 10l-4 4"/>')},
   culvert:{name:'Culvert', sub:'Photo of the pipe or slab crossing', col:'#B45309', code:'C', shots:['Upstream side','Downstream side'],
            svg:I('<rect x="3" y="7" width="18" height="10" rx="2"/><circle cx="12" cy="12" r="2.8"/>')},
   outfall:{name:'Outfall', sub:'Photo where the drain empties', col:'#1B1A17', code:'O', shots:['Outfall mouth','Where it falls'],
            svg:I('<path d="M4 5v6h6"/><path d="M10 11c0 4 3 6 7 6"/><path d="M4 20h16"/>')},
   flood:  {name:'Waterlogging', sub:'Photo where water stands', col:'#0369A1', code:'W', shots:['The spot','Around it'],
            svg:I('<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>')}};
+const isLn = f => !!(f && KINDS[f.kind] && KINDS[f.kind].line);   // drawn as a line: drain, or a road with no drain
 const SILT = ['None','Under 20%','20 to 50%','Over 50%'];
 const siltCol = v => v === 'Over 50%' ? '#B91C1C' : v === '20 to 50%' ? '#D97706' : '#0F766E';
 // kept short: drain class and road side are worked out in the office from the photo and the line.
 const FORMS = {
+  nodrain: [],   // only the 2 photos and an optional note
   drain: [
     {k:'dtype', l:'Drain type', o:['Kachha','Pucca open','Pucca covered'], req:true},
     {k:'width', l:'Top width', size:[0.3,0.45,0.6,0.9,1.2,1.5], req:true},
@@ -414,7 +418,8 @@ function drawRef(){ if (!map) return; refLy.clearLayers();
   for (const r of REF){ L.polyline(r.pts, {color:'#8C8273', weight:3.5, dashArray:'8 6', opacity:.85}).addTo(refLy).bindPopup(`<b>${esc(r.name)}</b><br><small>${t('Major drains (portal)')}</small>`); } }
 function drawFeats(){ if (!map) return; featLy.clearLayers();
   for (const f of FEATS){ if (drawState && drawState.editId === f.id) continue;
-    if (f.kind === 'drain'){ const col = siltCol(f.props.silt);
+    if (f.kind === 'nodrain'){ L.polyline(f.pts, {color:'#fff', weight:8, opacity:.9, interactive:false}).addTo(featLy); L.polyline(f.pts, {color:KINDS.nodrain.col, weight:5, dashArray:'10 8', opacity:1}).addTo(featLy).on('click', () => openDet(f.id)); }
+    else if (f.kind === 'drain'){ const col = siltCol(f.props.silt);
       L.polyline(f.pts, {color:'#fff', weight:8, opacity:.9, interactive:false}).addTo(featLy);
       L.polyline(f.pts, {color:col, weight:5, opacity:1}).addTo(featLy).on('click', () => openDet(f.id));
       arrows(f.pts, col, featLy); }
@@ -441,7 +446,7 @@ function nextCode(kind){ const pre = (USER.phone || '0000').slice(-4) + '-' + KI
 function newFeat(kind, pts, snaps, preset){ const line = KINDS[kind].line, g = avgPos();
   formFeat = {id:uid(), kind, code:nextCode(kind), city:CITY().id, time:Date.now(), surveyor:USER.name, phone:USER.phone, props:{}, nPhotos:0, status:'draft', isNew:true,
     gps:g ? {lat:r7(g.lat), lon:r7(g.lon), acc:Math.round(g.acc*10)/10, alt:g.alt == null ? null : Math.round(g.alt)} : null};
-  if (line){ formFeat.pts = pts.slice(); formFeat.from = snaps[0] || null; formFeat.into = snaps[snaps.length-1] || null; formFeat.ward = wardAt(pts[0]); }
+  if (line){ const dr = kind === 'drain'; formFeat.pts = pts.slice(); formFeat.from = dr && snaps[0] || null; formFeat.into = dr && snaps[snaps.length-1] || null; formFeat.ward = wardAt(pts[0]); }
   else { formFeat.pt = pts[0]; formFeat.ward = wardAt(pts[0]); const nd = nearDrains(formFeat.pt, 15); if (kind !== 'flood' && nd[0]) formFeat.onDrain = nd[0].id; }
   if (preset && preset.props) Object.assign(formFeat.props, preset.props); }
 function openCam(f){ camFor = f; const c = $('#cam'); c.value = ''; c.click(); }
@@ -454,7 +459,7 @@ function endDraw(){ if (drawState && drawState.walk) drawState.walk = false; dra
   setTimeout(() => map.invalidateSize(), 50); drawFeats(); }
 function renderDbar(){ const d = drawState, k = KINDS[d.kind], b = $('#dbar'), ban = $('#banner'), adjust = d.preset && d.preset.adjust; b.hidden = false; ban.hidden = false;
   if (k.line){
-    ban.innerHTML = `${t(d.preset && d.preset.other ? 'Now draw the other side. Same direction as the water flows.' : 'Start where the water comes from. Add points in the direction it flows.')}<small>${t(d.walk ? 'Walking: a point is added every few metres.' : 'Move the map so the target is on the drain, then tap Add point.')}</small>${d.pts.length > 1 && !d.walk ? `<small>${t('Drag a point to move it. Tap a point to delete it.')}</small>` : ''}<span id="snapTag"></span>`;
+    ban.innerHTML = `${t(d.kind === 'nodrain' ? 'Mark the road stretch that has no drain, from one end to the other.' : d.preset && d.preset.other ? 'Now draw the other side. Same direction as the water flows.' : 'Start where the water comes from. Add points in the direction it flows.')}<small>${t(d.walk ? 'Walking: a point is added every few metres.' : (d.kind === 'nodrain' ? 'Move the map so the target is on the road edge, then tap Add point.' : 'Move the map so the target is on the drain, then tap Add point.'))}</small>${d.pts.length > 1 && !d.walk ? `<small>${t('Drag a point to move it. Tap a point to delete it.')}</small>` : ''}<span id="snapTag"></span>`;
     b.innerHTML = `<button id="dX">${I('<path d="M6 6l12 12M18 6 6 18"/>')}${t('Cancel')}</button>
       <button id="dUndo" ${d.pts.length?'':'disabled'}>${I('<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>')}${t('Undo')}</button>
       <button id="dWalk" class="${d.walk?'on':''}">${I('<circle cx="12" cy="5" r="2"/><path d="m10 22 2-7 3 3v4M8 12l3-3 3 2 3 1M11 9l-1 6"/>')}${t(d.walk?'Stop walk':'Walk (GPS)')}</button>
@@ -521,7 +526,7 @@ function drawDraft(){ if (!drawState || !map || vxDrag) return; drawLy.clearLaye
   if (KINDS[d.kind].line){
     if (pts.length){ const c = map.getCenter(), cur = snapNow ? snapNow.ll : [c.lat, c.lng];
       L.polyline([pts[pts.length-1], cur], {color:'#DC2626', weight:3, dashArray:'4 7', interactive:false}).addTo(drawLy); }
-    if (pts.length > 1){ L.polyline(pts, {color:'#fff', weight:8, interactive:false}).addTo(drawLy); L.polyline(pts, {color:'#DC2626', weight:4.5, interactive:false}).addTo(drawLy); arrows(pts, '#DC2626', drawLy); }
+    if (pts.length > 1){ L.polyline(pts, {color:'#fff', weight:8, interactive:false}).addTo(drawLy); L.polyline(pts, {color:d.kind === 'nodrain' ? KINDS.nodrain.col : '#DC2626', weight:4.5, dashArray:d.kind === 'nodrain' ? '10 8' : null, interactive:false}).addTo(drawLy); if (d.kind === 'drain') arrows(pts, '#DC2626', drawLy); }
     pts.forEach((p,i) => { const edit = !d.walk;      // points can be dragged or deleted whenever the walk is stopped
       const mk = L.marker(p, {interactive:edit, draggable:edit, keyboard:false, icon:L.divIcon({className:'', html:`<div class="vxh"><div class="vx ${d.snaps[i]?'s':''}"></div></div>`, iconSize:[36,36], iconAnchor:[18,18]})}).addTo(drawLy);
       if (!edit) return;
@@ -553,7 +558,8 @@ async function renderForm(){ const f = formFeat; if (!f) return; if (f.isNew) ke
   const shots = ph.map(x => `<div class="shot"><img src="${URL.createObjectURL(x.blob)}" alt=""><span class="del" data-del="${x.id}">✕</span></div>`).join('')
     + (ph.length < 8 ? `<button class="shot ${ph.length ? 'add' : ''}" data-cam="1">${CAMSVG}<span>${ph.length ? '+ ' + t(ph.length < k.shots.length ? k.shots[ph.length] : 'Add photo') : t('Take photo') + '<br><small style="font-weight:500;opacity:.8">' + t(k.shots[0]) + '</small>'}</span>${ph.length ? '' : `<span class="rq">${t('needed')}</span>`}</button>` : '');
   let loc;
-  if (f.kind === 'drain') loc = `<div class="loc"><span>➤ ${t('Water flows this way')}<small>${fmtLen(lenOf(f.pts))}${f.ward ? ' · ' + esc(f.ward) : ''}${f.into ? ' · → ' + esc(nameOf(f.into)) : ''}</small></span><button id="fRev">⇄ ${t('Reverse')}</button></div>`;
+  if (f.kind === 'nodrain') loc = `<div class="loc"><span>${t('Road with no drain')}<small>${fmtLen(lenOf(f.pts))}${f.ward ? ' · ' + esc(f.ward) : ''}</small></span></div>`;
+  else if (f.kind === 'drain') loc = `<div class="loc"><span>➤ ${t('Water flows this way')}<small>${fmtLen(lenOf(f.pts))}${f.ward ? ' · ' + esc(f.ward) : ''}${f.into ? ' · → ' + esc(nameOf(f.into)) : ''}</small></span><button id="fRev">⇄ ${t('Reverse')}</button></div>`;
   else loc = `<div class="loc"><span>${f.pt[0].toFixed(5)}° N, ${f.pt[1].toFixed(5)}° E<small>${esc(f.ward || '')}${f.onDrain ? (f.ward ? ' · ' : '') + t('On drain') + ' ' + esc(nameOf(f.onDrain)) : ''}</small></span><button id="fAdj">${t('Adjust')}</button></div>`;
   const s = sheet(`<h3 style="display:flex;align-items:center;gap:10px"><span style="width:38px;height:38px;border-radius:12px;background:${k.col};color:#fff;display:grid;place-items:center;flex:none">${k.svg.replace('<svg','<svg width="22" height="22"')}</span><span>${t(k.name)}<div class="sub">${esc(f.code)}</div></span></h3>
     <div class="shots">${shots}</div>${loc}${FORMS[f.kind].map(field).join('')}
@@ -574,13 +580,13 @@ async function renderForm(){ const f = formFeat; if (!f) return; if (f.isNew) ke
   const adj = $('#fAdj'); if (adj) adj.onclick = () => { s.remove(); startDraw(f.kind, {adjust:f.pt}); };
   $('#fBack').onclick = async () => { s.remove(); if (f.isNew) await dropNew(); else formFeat = null; if (!drawState) previewEdit(true); };
   $('#fSave').onclick = () => saveForm(); }
-function previewEdit(clear){ drawLy.clearLayers(); if (clear || !formFeat || formFeat.kind !== 'drain') return; L.polyline(formFeat.pts, {color:'#DC2626', weight:4.5, interactive:false}).addTo(drawLy); arrows(formFeat.pts, '#DC2626', drawLy); }
+function previewEdit(clear){ drawLy.clearLayers(); if (clear || !isLn(formFeat)) return; L.polyline(formFeat.pts, {color:'#DC2626', weight:4.5, interactive:false}).addTo(drawLy); if (formFeat.kind === 'drain') arrows(formFeat.pts, '#DC2626', drawLy); }
 async function saveForm(){ const f = formFeat, P = f.props, er = $('#fErr'), fail = m => { er.textContent = m; er.hidden = false; er.scrollIntoView({block:'center'}); buzz([40,60,40]); };
-  const n = (await photosOf(f.id)).length; if (!n) return fail(t('Take at least one photo'));
+  const n = (await photosOf(f.id)).length; if (!n) return fail(t('Take at least one photo')); if (f.kind === 'nodrain' && n < 2) return fail(t('Take 2 photos: along the road and the road edge'));
   const miss = FORMS[f.kind].filter(q => q.req && (!q.when || q.when(P)) && (P[q.k] == null || P[q.k] === ''));
   if (miss.length) return fail(t('Please answer') + ': ' + miss.map(q => t(q.l)).join(', '));
   for (const k of Object.keys(P)) if (k[0] === '_') delete P[k];
-  clearTimeout(draftT); f.nPhotos = n; f.edited = Date.now(); if (f.kind === 'drain') f.len = Math.round(lenOf(f.pts)); delete f.isNew; f.status = 'saved';
+  clearTimeout(draftT); f.nPhotos = n; f.edited = Date.now(); if (isLn(f)) f.len = Math.round(lenOf(f.pts)); delete f.isNew; f.status = 'saved';
   await dbPut('feats', f); const saved = f; formFeat = null;
   document.querySelectorAll('.sheet').forEach(x => x.remove()); if (drawState) endDraw(); else drawLy.clearLayers();
   await refresh(); buzz(60); toast('✓ ' + t('Saved') + ' · ' + saved.code); sync(true);
@@ -595,7 +601,7 @@ async function stampPhoto(file, f){
   let img; try { img = await createImageBitmap(file, {imageOrientation:'from-image'}); } catch(e){ const url = URL.createObjectURL(file); img = await new Promise((res,rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; }); }
   const iw = img.width || img.naturalWidth, ih = img.height || img.naturalHeight, s = Math.min(1, 1600/Math.max(iw,ih)), w = Math.round(iw*s), h = Math.round(ih*s);
   const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(img,0,0,w,h);
-  const now = new Date(), live = avgPos(), base = f.kind === 'drain' ? null : {lat:f.pt[0], lon:f.pt[1]};
+  const now = new Date(), live = avgPos(), base = isLn(f) ? null : {lat:f.pt[0], lon:f.pt[1]};
   const g = live || (f.gps ? {lat:f.gps.lat, lon:f.gps.lon, acc:f.gps.acc, alt:f.gps.alt} : base);
   const ward = (g && wardAt([g.lat,g.lon])) || f.ward || '', hd = heading;
   const lines = [`IUSWDMP · ${CITY().name.toUpperCase()}${ward ? ' · ' + ward : ''}`,
@@ -684,9 +690,9 @@ async function refresh(){ FEATS = (await dbAll('feats')).filter(f => f.city === 
 async function restoreDraft(){ if (formFeat) return; const ds = (await dbAll('feats')).filter(f => f.status === 'draft').sort((a,b) => b.time-a.time);
   for (const d of ds.slice(1).concat(ds[0] && ds[0].city !== CITY().id ? [ds[0]] : [])){ for (const x of await photosOf(d.id)) await dbDel('photos', x.id); await dbDel('feats', d.id); }
   const d = ds[0]; if (!d || d.city !== CITY().id) return; d.isNew = true; formFeat = d; follow = false;
-  try { if (d.kind === 'drain'){ map.fitBounds(L.latLngBounds(d.pts), {padding:[60,60], maxZoom:19}); previewEdit(); } else map.setView(d.pt, 19); } catch(e){}
+  try { if (isLn(d)){ map.fitBounds(L.latLngBounds(d.pts), {padding:[60,60], maxZoom:19}); previewEdit(); } else map.setView(d.pt, 19); } catch(e){}
   renderForm(); toast(t('Continue where you stopped')); }
-const titleOf = f => f.kind === 'drain' ? `${t('Drain')} · ${fmtLen(f.len || lenOf(f.pts))}` : t(KINDS[f.kind].name);
+const titleOf = f => isLn(f) ? `${t(KINDS[f.kind].name)} · ${fmtLen(f.len || lenOf(f.pts))}` : t(KINDS[f.kind].name);
 const lineOf = f => { const P = f.props, a = []; if (P.dtype) a.push(t(P.dtype)); if (P.width) a.push(f.kind === 'drain' && P.depth ? `${P.width} × ${P.depth} m` : `${P.width} m`); if (P.silt && P.silt !== 'None') a.push(t(P.silt)); if (P.wdepth) a.push(t(P.wdepth)); return a.join(' · '); };
 // where each uploaded entry stands on the server: waiting, checked by the Team Leader, on the portal, sent back
 const SRV = {}; let statAt = 0;
@@ -721,7 +727,7 @@ const valTxt = (q, v) => q.size ? v + ' m' : Array.isArray(v) ? v.map(t).join(',
 async function openDet(id){ const f = FEATS.find(x => x.id === id) || await dbGet('feats', id); if (!f) return; detId = id; const ph = await photosOf(id); show('vDet');
   const P = f.props, rows = [];
   for (const q of FORMS[f.kind]){ const v = P[q.k]; if (v == null || (Array.isArray(v) && !v.length)) continue; rows.push([t(q.l), esc(valTxt(q, v))]); }
-  if (f.kind === 'drain'){ rows.push([t('Length'), fmtLen(f.len || lenOf(f.pts))]); if (f.from) rows.push([t('Gets water from'), esc(nameOf(f.from))]); if (f.into) rows.push([t('Water goes into'), esc(nameOf(f.into))]); }
+  if (isLn(f)){ rows.push([t('Length'), fmtLen(f.len || lenOf(f.pts))]); if (f.from) rows.push([t('Gets water from'), esc(nameOf(f.from))]); if (f.into) rows.push([t('Water goes into'), esc(nameOf(f.into))]); }
   else rows.push([t('Location'), f.pt[0].toFixed(5) + ', ' + f.pt[1].toFixed(5)]);
   if (f.onDrain) rows.push([t('On drain'), esc(nameOf(f.onDrain))]);
   if (f.ward) rows.push([t('Ward'), esc(f.ward)]);
@@ -738,7 +744,7 @@ async function openDet(id){ const f = FEATS.find(x => x.id === id) || await dbGe
   const p = $('#dPh'); if (p) p.onclick = () => openCam(f);
   const o = $('#dOther'); if (o) o.onclick = () => { show('vMap'); startDraw('drain', {other:true, props:{width:P.width, depth:P.depth}}); map.fitBounds(L.latLngBounds(f.pts), {padding:[60,60], maxZoom:19}); };
   $('#dKmz').onclick = () => shareKmz([f], f.code);
-  $('#dMap').onclick = () => { show('vMap'); follow = false; setTimeout(() => { if (f.kind === 'drain') map.fitBounds(L.latLngBounds(f.pts), {padding:[40,40], maxZoom:19}); else map.setView(f.pt, 19); }, 80); };
+  $('#dMap').onclick = () => { show('vMap'); follow = false; setTimeout(() => { if (isLn(f)) map.fitBounds(L.latLngBounds(f.pts), {padding:[40,40], maxZoom:19}); else map.setView(f.pt, 19); }, 80); };
   const d = $('#dDel'); if (d) d.onclick = () => { const s = sheet(`<h3>${t('Delete this item and its photos from this phone?')}</h3><button class="btn" style="background:var(--bad);margin-top:16px" data-y="1">${t('Yes, delete')}</button><button class="btn sec" style="margin-top:8px">${t('Cancel')}</button>`);
     s.onclick = async ev => { const b = ev.target.closest('button'); if (!b && ev.target !== s) return; s.remove(); if (b && b.dataset.y){ for (const x of ph) await dbDel('photos', x.id); await dbDel('feats', id); await refresh(); show('vWork'); } }; }; }
 
@@ -753,13 +759,13 @@ function makeZip(files){ const enc = new TextEncoder(), parts = [], cen = []; le
   const cs = cen.reduce((a,b) => a + b.length, 0), e = new DataView(new ArrayBuffer(22)); e.setUint32(0,0x06054b50,true); e.setUint16(8,files.length,true); e.setUint16(10,files.length,true); e.setUint32(12,cs,true); e.setUint32(16,off,true);
   return new Blob(parts.concat(cen, [new Uint8Array(e.buffer)]), {type:'application/zip'}); }
 function toFeature(f, names, heads){ const P = f.props;
-  const geometry = f.kind === 'drain' ? {type:'LineString', coordinates:f.pts.map(p => [p[1],p[0]])} : {type:'Point', coordinates:[f.pt[1], f.pt[0]]};
+  const geometry = isLn(f) ? {type:'LineString', coordinates:f.pts.map(p => [p[1],p[0]])} : {type:'Point', coordinates:[f.pt[1], f.pt[0]]};
   return {type:'Feature', geometry, properties:{id:f.id, code:f.code, kind:f.kind, city:f.city, ward:f.ward || null, time:new Date(f.time).toISOString(),
     drain_type:P.dtype ? (P.dtype === 'Kachha' ? 'Kachha' : 'Pucca') : null, cover:P.dtype ? (P.dtype === 'Pucca covered' ? 'Covered' : 'Open') : null,
     width_m:P.width ?? null, depth_m:P.depth ?? null, water_now:P.water || null, silt:P.silt || null, blocked_by:P.blockedBy || [], damage:P.problems || [],
     opening:P.ctype || null, openings:P.openings || null, discharging:P.discharge || null, flap_gate:P.flap || null,
     water_depth:P.wdepth || null, water_stays:P.stays || null, how_often:P.often || null, cause:P.cause || null,
-    length_m:f.kind === 'drain' ? Math.round(f.len || lenOf(f.pts)) : null, flows_into:f.into ? nameOf(f.into) : null, gets_from:f.from ? nameOf(f.from) : null, on_drain:f.onDrain ? nameOf(f.onDrain) : null,
+    length_m:isLn(f) ? Math.round(f.len || lenOf(f.pts)) : null, flows_into:f.into ? nameOf(f.into) : null, gets_from:f.from ? nameOf(f.from) : null, on_drain:f.onDrain ? nameOf(f.onDrain) : null,
     note:P.note || null, surveyor:f.surveyor, phone:f.phone, gps_accuracy_m:f.gps ? f.gps.acc : null, altitude_m:f.gps ? f.gps.alt : null, photos:names, photo_headings:heads || [], n_photos:names.length}}; }
 async function shareFile(blob, name, type){ const file = new File([blob], name, {type});
   try { if (navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:name}); return; } } catch(e){ if (e && e.name === 'AbortError') return; }
@@ -771,12 +777,13 @@ const kc = (hex, a) => { const h = hex.replace('#',''); return (a || 'ff') + h.s
 async function shareKmz(feats, tag){ if (!feats.length) return toast(t('Nothing to send')); toast(t('Preparing file…'));
   const files = [], C = CITY(), byKind = {};
   const styles = [['drain0','#0F766E'],['drain1','#D97706'],['drain2','#B91C1C']].map(([id,c]) => `<Style id="${id}"><LineStyle><color>${kc(c)}</color><width>4</width></LineStyle></Style>`).join('')
+    + `<Style id="nodrain"><LineStyle><color>${kc(KINDS.nodrain.col)}</color><width>4</width></LineStyle></Style>`
     + ['culvert','outfall','flood'].map(k => `<Style id="${k}"><IconStyle><color>${kc(KINDS[k].col)}</color><scale>1.1</scale><Icon><href>http://maps.google.com/mapfiles/kml/shapes/placemark_circle.png</href></Icon></IconStyle><LabelStyle><scale>0.8</scale></LabelStyle></Style>`).join('');
   for (const f of feats){ const ph = await photosOf(f.id), names = [];
     for (const x of ph){ const nm = `photos/${f.code}_${x.n+1}.jpg`; names.push(nm); files.push({name:nm, data:new Uint8Array(await x.blob.arrayBuffer())}); }
     const P = f.props, rows = [];
     for (const q of FORMS[f.kind]){ const v = P[q.k]; if (v == null || (Array.isArray(v) && !v.length)) continue; rows.push([t(q.l), valTxt(q, v)]); }
-    if (f.kind === 'drain'){ rows.push([t('Length'), fmtLen(f.len || lenOf(f.pts))]); if (f.from) rows.push([t('Gets water from'), nameOf(f.from)]); if (f.into) rows.push([t('Water goes into'), nameOf(f.into)]); }
+    if (isLn(f)){ rows.push([t('Length'), fmtLen(f.len || lenOf(f.pts))]); if (f.from) rows.push([t('Gets water from'), nameOf(f.from)]); if (f.into) rows.push([t('Water goes into'), nameOf(f.into)]); }
     else rows.push([t('Location'), f.pt[0].toFixed(6) + ', ' + f.pt[1].toFixed(6)]);
     if (f.onDrain) rows.push([t('On drain'), nameOf(f.onDrain)]); if (f.ward) rows.push([t('Ward'), f.ward]); if (P.note) rows.push([t('Note'), P.note]);
     rows.push([t('Time'), fmtTime(f.time)], [t('Surveyor'), f.surveyor]);
@@ -785,7 +792,7 @@ async function shareKmz(feats, tag){ if (!feats.length) return toast(t('Nothing 
     const props = toFeature(f, names, ph.map(x => x.heading ?? null)).properties;
     const ext = Object.entries(props).filter(([k,v]) => v != null && !(Array.isArray(v) && !v.length) && k !== 'photo_headings').map(([k,v]) => `<Data name="${xe(k)}"><value>${xe(Array.isArray(v) ? v.join('; ') : v)}</value></Data>`).join('');
     const sid = f.kind === 'drain' ? (P.silt === 'Over 50%' ? 'drain2' : P.silt === '20 to 50%' ? 'drain1' : 'drain0') : f.kind;
-    const geom = f.kind === 'drain' ? `<LineString><tessellate>1</tessellate><coordinates>${f.pts.map(p => p[1] + ',' + p[0] + ',0').join(' ')}</coordinates></LineString>` : `<Point><coordinates>${f.pt[1]},${f.pt[0]},0</coordinates></Point>`;
+    const geom = isLn(f) ? `<LineString><tessellate>1</tessellate><coordinates>${f.pts.map(p => p[1] + ',' + p[0] + ',0').join(' ')}</coordinates></LineString>` : `<Point><coordinates>${f.pt[1]},${f.pt[0]},0</coordinates></Point>`;
     (byKind[f.kind] = byKind[f.kind] || []).push(`<Placemark><name>${xe(f.code)}</name><styleUrl>#${sid}</styleUrl><TimeStamp><when>${new Date(f.time).toISOString()}</when></TimeStamp><description><![CDATA[${html}]]></description><ExtendedData>${ext}</ExtendedData>${geom}</Placemark>`); }
   const title = `IUSWDMP ${C.name} · ${USER.name} · ${tag === 'all' ? t('All') : tag}`;
   const kml = `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${xe(title)}</name>${styles}`

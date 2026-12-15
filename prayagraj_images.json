@@ -1,6 +1,6 @@
 {
  "ortho": {
-  "note": "George Town, South, North and North-west \u00b7 3 cm",
+  "note": "George Town, South, North, North-west and 18-11-2026 · 3 cm",
   "blocks": [
    {
     "name": "George Town",
@@ -138,11 +138,50 @@
     ],
     "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/prayagraj_ortho/north/prayagraj_northwest_ortho.tif",
     "epsg": 32644
+   },
+   {
+    "name": "18-11-2026",
+    "bounds": [
+     [
+      25.393525,
+      81.863475
+     ],
+     [
+      25.462207,
+      81.899636
+     ]
+    ],
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/prayagraj_ortho/prayagraj_18_11_2026_ortho.tif",
+    "epsg": 32644
    }
   ]
  },
  "elevation": {
   "blocks": [
+   {
+    "name": "George Town",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/prayagraj_ortho/george_town_dsm.tif",
+    "epsg": 32644,
+    "dsm": {
+     "pixel": 0.5,
+     "min": 80.3,
+     "max": 125.4
+    },
+    "range": [
+     80,
+     126
+    ],
+    "bounds": [
+     [
+      25.44333,
+      81.850678
+     ],
+     [
+      25.457648,
+      81.864921
+     ]
+    ]
+   },
    {
     "name": "South",
     "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/prayagraj_ortho/south/prayagraj_south_dem_cog.tif",
@@ -208,11 +247,35 @@
       81.836187
      ]
     ]
+   },
+   {
+    "name": "18-11-2026",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/prayagraj_ortho/prayagraj_18_11_2026_dem.tif",
+    "epsg": 32644,
+    "dsm": {
+     "pixel": 0.5,
+     "min": 50.5,
+     "max": 116.8
+    },
+    "range": [
+     50,
+     117
+    ],
+    "bounds": [
+     [
+      25.393523,
+      81.863476
+     ],
+     [
+      25.462208,
+      81.899636
+     ]
+    ]
    }
   ]
  },
  "heights": {
-  "note": "NRSC Cartosat-1 DEM \u00b7 2.5 m",
+  "note": "NRSC Cartosat-1 DEM · 2.5 m",
   "min": 77,
   "max": 103,
   "blocks": [
@@ -239,7 +302,7 @@
   ]
  },
  "nrsc": {
-  "note": "NRSC Cartosat-1 image \u00b7 2.5 m",
+  "note": "NRSC Cartosat-1 image · 2.5 m",
   "blocks": [
    {
     "name": "NRSC image",

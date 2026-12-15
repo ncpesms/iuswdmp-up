@@ -146,14 +146,18 @@ label.f{display:block;font-size:13.5px;font-weight:800;margin:14px 2px 6px}
 .pmk svg{width:15px;height:15px;transform:rotate(45deg)}
 .leaflet-popup-content{margin:10px 12px;font-family:var(--sans);font-size:13.5px}
 /* login */
-.login{min-height:100dvh;background:radial-gradient(120% 70% at 0% 0%,#17AD55 0,var(--clay) 45%,var(--clay2) 100%);display:flex;flex-direction:column;padding:calc(30px + env(safe-area-inset-top)) 18px 22px;color:#fff;position:relative;overflow:hidden}
-.login::before{content:"";position:absolute;right:-90px;top:-70px;width:280px;height:280px;border-radius:50%;background:rgba(255,255,255,.09)}
-.login::after{content:"";position:absolute;left:-60px;top:150px;width:150px;height:150px;border-radius:50%;background:rgba(0,120,192,.32)}
-.login .hd{position:relative;z-index:1;margin-bottom:20px}
+.login{min-height:100dvh;background:#fff;display:flex;flex-direction:column;padding:calc(22px + env(safe-area-inset-top)) 0 22px;color:var(--ink);position:relative;overflow:hidden}
+.login .art{display:block;width:100%;max-width:560px;margin:0 auto;aspect-ratio:4/3;object-fit:cover}
+.login .ey{font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--clay)}
+.login .forgot{text-align:center;font-size:13.5px;color:var(--mut);margin:12px 0 0}
+.tag.w{background:#E7E5E4;color:#44403C}.tag.c{background:#FDE9C3;color:#7A3A06}.tag.p{background:#DDF3E4;color:#006B2E}.tag.b{background:#FDE2E2;color:#9B1C1C}
+
+
+.login .hd{position:relative;z-index:1;margin:0 auto 6px;padding:0 20px;width:100%;max-width:560px}
 .login .hd img{height:44px;border-radius:10px;background:#fff;padding:4px;display:block;margin-bottom:14px}
-.login .hd h2{margin:0;font-size:34px;font-weight:800;line-height:1.05}
+.login .hd h2{margin:2px 0 0;font-size:32px;font-weight:800;line-height:1.05}
 .login .hd p{margin:6px 0 0;font-size:15px;opacity:.9;font-weight:500}
-.login .box{background:var(--paper);color:var(--ink);border-radius:28px;padding:8px 18px 20px;width:100%;max-width:440px;margin:auto auto 0;position:relative;z-index:1;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.login .box{background:#fff;color:var(--ink);padding:4px 20px 10px;width:100%;max-width:480px;margin:0 auto;position:relative;z-index:1}
 .login .lang{box-shadow:inset 0 0 0 2px var(--line)}
 </style>
 </head>
@@ -248,7 +252,7 @@ const HI = {
 "File ready":"फ़ाइल तैयार","Nothing to send":"भेजने के लिए कुछ नहीं","Edit":"बदलें","Delete":"हटाएँ","Delete this item and its photos from this phone?":"क्या यह और इसकी फोटो इस फ़ोन से हटाएँ?","Yes, delete":"हाँ, हटाएँ",
 "Surveyor":"सर्वेयर","Time":"समय","Length":"लंबाई","Sign out":"साइन आउट","Change city":"शहर बदलें","Photo could not be read":"फोटो नहीं पढ़ी जा सकी","Wait for GPS":"जीपीएस का इंतज़ार करें",
 "Street map":"सड़क मानचित्र","Satellite":"सैटेलाइट","Drone photo":"ड्रोन फोटो","Map type":"मानचित्र का प्रकार","Major drains (portal)":"मुख्य नाले (पोर्टल)",
-"Upload failed. Will try again.":"अपलोड नहीं हुआ। दोबारा कोशिश होगी।","Wrong PIN":"गलत पिन","Too many tries. Wait 15 minutes.":"बहुत बार कोशिश। 15 मिनट रुकें।","No signal. You can survey now and sign in later to upload.":"सिग्नल नहीं। अभी सर्वे करें, अपलोड के लिए बाद में साइन इन करें।","Enter PIN to upload":"अपलोड के लिए पिन डालें","Send as a file instead":"फ़ाइल के रूप में भेजें","Please sign in again to upload":"अपलोड के लिए दोबारा साइन इन करें","All uploaded":"सब अपलोड हो गया","No signal":"सिग्नल नहीं","Uploaded items can no longer be changed here.":"अपलोड हुई चीज़ें यहाँ नहीं बदली जा सकतीं।",
+"Upload failed. Will try again.":"अपलोड नहीं हुआ। दोबारा कोशिश होगी।","Wrong PIN":"गलत पिन","Log in":"लॉग इन","Forgot your PIN? Ask your Team Leader.":"पिन भूल गए? अपने टीम लीडर से पूछें।","Waiting":"प्रतीक्षा में","Checked by TL":"टीम लीडर ने जाँचा","On portal":"पोर्टल पर","Sent back":"वापस भेजा","Your login is switched off. Ask your Team Leader.":"आपका लॉगिन बंद है। अपने टीम लीडर से पूछें।","The first sign-in needs signal.":"पहली बार साइन इन के लिए सिग्नल चाहिए।","Continue":"आगे बढ़ें","Choose your city":"अपना शहर चुनें","Too many tries. Wait 15 minutes.":"बहुत बार कोशिश। 15 मिनट रुकें।","No signal. You can survey now and sign in later to upload.":"सिग्नल नहीं। अभी सर्वे करें, अपलोड के लिए बाद में साइन इन करें।","Enter PIN to upload":"अपलोड के लिए पिन डालें","Send as a file instead":"फ़ाइल के रूप में भेजें","Please sign in again to upload":"अपलोड के लिए दोबारा साइन इन करें","All uploaded":"सब अपलोड हो गया","No signal":"सिग्नल नहीं","Uploaded items can no longer be changed here.":"अपलोड हुई चीज़ें यहाँ नहीं बदली जा सकतीं।",
 "Line smoothed. Drag a point to correct it, then tap Finish.":"लाइन सीधी की गई। कोई बिंदु खींचकर ठीक करें, फिर पूरा दबाएँ।","Drag a point to move it. Tap a point to delete it.":"बिंदु को खींचकर हटाएँ। मिटाने के लिए बिंदु पर टैप करें।","Delete this point?":"यह बिंदु मिटाएँ?","Yes, delete":"हाँ, मिटाएँ","Keep":"रहने दें",
 "Done":"हो गया","Add photo":"फोटो जोड़ें","Show on map":"मानचित्र पर देखें","Draw other side of road":"सड़क की दूसरी तरफ़ बनाएँ","Clean":"साफ़","Some silt":"कुछ गाद","Heavy silt":"ज़्यादा गाद","Facing":"दिशा","Remove this photo?":"यह फोटो हटाएँ?","Yes, remove":"हाँ, हटाएँ"
 };
@@ -643,23 +647,35 @@ function syncUI(){ const w = FEATS.filter(f => f.status === 'saved').length, c =
 
 /* ===================== login ===================== */
 let loginCity = (USER && USER.city) || 'varanasi';
-function renderLogin(){ $('#login').hidden = false; $('#app').hidden = true;
-  $('#login').innerHTML = `<div class="hd"><img src="ncpe.jpg" alt="NCPE"><h2>${t('Field Survey')}</h2><p>IUSWDMP · ${t('Storm water drain survey')}</p></div>
-   <div class="box"><label class="f">${t('City')}</label><div class="chips" id="lCity">${CITIES.map(c => `<button data-c="${c.id}" class="${loginCity===c.id?'on':''}">${LANG==='hi'?c.hi:c.name}</button>`).join('')}</div>
-   <label class="f">${t('Your name')}</label><input class="inp" id="lName" autocomplete="name" value="${esc(USER ? USER.name : '')}">
+function renderLogin(step2){ $('#login').hidden = false; $('#app').hidden = true;
+  const head = `<div class="hd"><div class="ey">IUSWDMP · Uttar Pradesh</div><h2>${t('Field Survey')}</h2></div><img class="art" src="crew.webp" alt="Survey crew at a town drain">`;
+  const lang = `<div style="display:flex;justify-content:center;margin-top:14px"><span class="lang"><button data-l="hi" class="${LANG==='hi'?'on':''}">हिंदी</button><button data-l="en" class="${LANG==='en'?'on':''}">English</button></span></div>`;
+  if (step2){   // old PIN from the Azure setting: no team record yet, so name and city are asked once
+    $('#login').innerHTML = head + `<div class="box"><label class="f">${t('Your name')}</label><input class="inp" id="lName" autocomplete="name" value="${esc(USER && USER.name ? USER.name : '')}">
+     <label class="f">${t('Choose your city')}</label><div class="chips" id="lCity">${CITIES.map(c => `<button data-c="${c.id}" class="${loginCity===c.id?'on':''}">${LANG==='hi'?c.hi:c.name}</button>`).join('')}</div>
+     <div class="alert e" id="lErr" hidden></div><button class="btn" id="lGo" style="margin-top:18px">${t('Continue')} →</button>${lang}</div>`;
+    $('#lCity').onclick = e => { const b = e.target.closest('button'); if (!b) return; loginCity = b.dataset.c; $('#lCity').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); };
+    $('#lGo').onclick = () => { const name = $('#lName').value.trim(); if (name.length < 2){ const er = $('#lErr'); er.textContent = t('Enter your name'); er.hidden = false; return; }
+      const changed = !USER || USER.city !== loginCity; USER = Object.assign({}, step2, {name, city:loginCity}); try { localStorage.setItem('fs4_user', JSON.stringify(USER)); } catch(e){} startApp(changed); };
+    return; }
+  $('#login').innerHTML = head + `<div class="box">
    <label class="f">${t('Mobile number')}</label><input class="inp" id="lPhone" inputmode="numeric" maxlength="10" autocomplete="tel-national" value="${esc(USER ? USER.phone : '')}">
-   ${API ? `<label class="f">${t('PIN')}</label><input class="inp" id="lPin" type="password" inputmode="numeric" maxlength="6">` : ''}
-   <div class="alert e" id="lErr" hidden></div><button class="btn" id="lGo" style="margin-top:18px">${t('Start survey')} →</button>
-   <div style="display:flex;justify-content:center;margin-top:14px"><span class="lang"><button data-l="hi" class="${LANG==='hi'?'on':''}">हिंदी</button><button data-l="en" class="${LANG==='en'?'on':''}">English</button></span></div></div>`;
-  $('#lCity').onclick = e => { const b = e.target.closest('button'); if (!b) return; loginCity = b.dataset.c; $('#lCity').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); };
-  $('#lGo').onclick = async () => { const name = $('#lName').value.trim(), phone = $('#lPhone').value.replace(/\D/g,''), er = $('#lErr');
-    const fail = m => { er.textContent = t(m); er.hidden = false; };
-    if (name.length < 2) return fail('Enter your name'); if (phone.length !== 10) return fail('Enter a 10-digit mobile number');
-    let token = null;
-    if (API){ let r = null; try { r = await fetch(API+'/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone, pin:$('#lPin').value})}); } catch(e){}
-      if (r && r.ok) token = (await r.json()).token; else if (r && r.status === 429) return fail('Too many tries. Wait 15 minutes.'); else if (r && r.status < 500) return fail('Wrong PIN');
-      else toast(t('No signal. You can survey now and sign in later to upload.')); }
-    const changed = !USER || USER.city !== loginCity; USER = {name, phone, token, city:loginCity}; try { localStorage.setItem('fs4_user', JSON.stringify(USER)); } catch(e){}
+   <label class="f">${t('PIN')}</label><input class="inp" id="lPin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password">
+   <div class="alert e" id="lErr" hidden></div><button class="btn" id="lGo" style="margin-top:18px">${t('Log in')} →</button>
+   <p class="forgot">${t('Forgot your PIN? Ask your Team Leader.')}</p>${lang}</div>`;
+  $('#lPin').onkeydown = e => { if (e.key === 'Enter') $('#lGo').click(); };
+  $('#lGo').onclick = async () => { const phone = $('#lPhone').value.replace(/\D/g,''), er = $('#lErr'), go = $('#lGo');
+    const fail = m => { er.textContent = t(m); er.hidden = false; go.disabled = false; };
+    if (phone.length !== 10) return fail('Enter a 10-digit mobile number');
+    go.disabled = true; let r = null; try { r = await fetch(API+'/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone, pin:$('#lPin').value})}); } catch(e){}
+    if (!r || r.status >= 500){   // no signal: someone already set up on this phone can keep surveying and sign in later to upload
+      if (USER && USER.phone === phone && USER.city){ toast(t('No signal. You can survey now and sign in later to upload.')); startApp(false); return; }
+      return fail('The first sign-in needs signal.'); }
+    if (r.status === 429) return fail('Too many tries. Wait 15 minutes.'); if (r.status === 403) return fail('Your login is switched off. Ask your Team Leader.'); if (!r.ok) return fail('Wrong PIN');
+    const j = await r.json();
+    if (j.role === 'tl'){ try { localStorage.setItem('fs_tl', JSON.stringify({token:j.token, city:j.city, name:j.name})); } catch(e){} location.href = 'admin.html'; return; }
+    if (!j.city){ renderLogin({phone, token:j.token, name:(USER && USER.phone === phone && USER.name) || '', team:false}); return; }
+    const changed = !USER || USER.city !== j.city; USER = {name:j.name, phone, token:j.token, city:j.city, team:true}; try { localStorage.setItem('fs4_user', JSON.stringify(USER)); } catch(e){}
     startApp(changed); }; }
 
 /* ===================== my work, details ===================== */
@@ -672,6 +688,15 @@ async function restoreDraft(){ if (formFeat) return; const ds = (await dbAll('fe
   renderForm(); toast(t('Continue where you stopped')); }
 const titleOf = f => f.kind === 'drain' ? `${t('Drain')} · ${fmtLen(f.len || lenOf(f.pts))}` : t(KINDS[f.kind].name);
 const lineOf = f => { const P = f.props, a = []; if (P.dtype) a.push(t(P.dtype)); if (P.width) a.push(f.kind === 'drain' && P.depth ? `${P.width} × ${P.depth} m` : `${P.width} m`); if (P.silt && P.silt !== 'None') a.push(t(P.silt)); if (P.wdepth) a.push(t(P.wdepth)); return a.join(' · '); };
+// where each uploaded entry stands on the server: waiting, checked by the Team Leader, on the portal, sent back
+const SRV = {}; let statAt = 0;
+const CHIP = {waiting:['w','Waiting'], checked:['c','Checked by TL'], public:['p','On portal'], back:['b','Sent back']};
+function chipOf(f){ if (f.status !== 'uploaded') return `<span class="tag s">${t('On phone')}</span>`; const c = CHIP[SRV[f.id]]; return c ? `<span class="tag ${c[0]}">${t(c[1])}</span>` : `<span class="tag u">${t('Uploaded')}</span>`; }
+async function loadStatus(force){ if (!API || !USER || !USER.token || !navigator.onLine || (!force && Date.now() - statAt < 30000)) return; statAt = Date.now();
+  const items = FEATS.filter(f => f.status === 'uploaded').slice(0, 200).map(f => ({city:f.city, id:f.id})); if (!items.length) return;
+  try { const r = await fetch(API + '/status', {method:'POST', headers:{'Content-Type':'application/json', 'Authorization':'Bearer ' + USER.token}, body:JSON.stringify({items})}); if (!r.ok) return;
+    const j = await r.json(); let ch = false; for (const k of Object.keys(j.status || {})) if (SRV[k] !== j.status[k]){ SRV[k] = j.status[k]; ch = true; }
+    if (ch && view === 'vWork') renderWork(); } catch(e){} }
 async function renderWork(){ const w = $('#work'), today = dayKey(Date.now()), td = FEATS.filter(f => dayKey(f.time) === today), dr = td.filter(f => f.kind === 'drain'), wait = FEATS.filter(f => f.status === 'saved').length;
   let h = `<div class="stats"><div class="stat hero"><b>${(dr.reduce((s,f) => s + (f.len||0), 0)/1000).toFixed(2)}</b><span>${t('km of drain')} · ${t('Today')}</span></div><div class="stat"><b>${td.length - dr.length}</b><span>${t('points')}</span></div><div class="stat"><b>${td.reduce((s,f) => s + (f.nPhotos||0), 0)}</b><span>${t('photos')}</span></div></div>`;
   h += API ? (USER.token ? `<button class="btn dk" id="wSync" ${wait?'':'disabled'}>↑ ${t('Sync now')} (${wait})</button>` : `<button class="btn dk" id="wPin">${t('Enter PIN to upload')}</button>`) + `<button class="lnk" id="wAll">${t('Send as a file instead')} (${FEATS.length})</button>`
@@ -682,13 +707,14 @@ async function renderWork(){ const w = $('#work'), today = dayKey(Date.now()), t
   let lastDay = '';
   for (const f of FEATS){ const k = dayKey(f.time); if (k !== lastDay){ h += `<h4 style="margin:18px 4px 8px;font-size:13px;font-weight:800;color:var(--mut)">${k === today ? t('Today') : k.split('-').reverse().join('-')}</h4>`; lastDay = k; }
     const col = f.kind === 'drain' ? siltCol(f.props.silt) : KINDS[f.kind].col, sub = lineOf(f);
-    h += `<button class="item" data-id="${f.id}"><span class="ic" style="background-color:${col}">${KINDS[f.kind].svg}</span><span style="flex:1;min-width:0"><b>${esc(titleOf(f))}</b><small>${esc(f.code)} · ${fmtTime(f.time).slice(11)}${sub ? '<br>' + esc(sub) : ''}</small></span><span class="tag ${f.status==='uploaded'?'u':'s'}">${t(f.status==='uploaded'?'Uploaded':'On phone')}</span></button>`; }
-  h += `<button class="btn sec" id="wCity" style="margin-top:22px">${t('Change city')}</button><button class="lnk" id="wOut">${t('Sign out')} · ${esc(USER.name)}</button>`;
+    h += `<button class="item" data-id="${f.id}"><span class="ic" style="background-color:${col}">${KINDS[f.kind].svg}</span><span style="flex:1;min-width:0"><b>${esc(titleOf(f))}</b><small>${esc(f.code)} · ${fmtTime(f.time).slice(11)}${sub ? '<br>' + esc(sub) : ''}</small></span>${chipOf(f)}</button>`; }
+  h += (USER.team ? '<div style="margin-top:22px"></div>' : `<button class="btn sec" id="wCity" style="margin-top:22px">${t('Change city')}</button>`) + `<button class="lnk" id="wOut">${t('Sign out')} · ${esc(USER.name)}</button>`;
   w.innerHTML = h;
   w.querySelectorAll('.item').forEach(b => { b.onclick = () => openDet(b.dataset.id); photosOf(b.dataset.id).then(ph => { if (ph[0]){ const ic = b.querySelector('.ic'); ic.style.backgroundImage = `url(${URL.createObjectURL(ph[0].blob)})`; ic.innerHTML = ''; } }); });
   const s = $('#wSync'); if (s) s.onclick = () => sync(false); const a = $('#wToday'); if (a) a.onclick = () => shareZip(td, today); const al = $('#wAll'); if (al) al.onclick = () => shareZip(FEATS, 'all'); const wp = $('#wPin'); if (wp) wp.onclick = () => renderLogin();
   $('#kToday').onclick = () => shareKmz(td, today); $('#kAll').onclick = () => shareKmz(FEATS, 'all');
-  $('#wCity').onclick = () => renderLogin();
+  const wc = $('#wCity'); if (wc) wc.onclick = () => renderLogin({phone:USER.phone, token:USER.token, name:USER.name, team:false});
+  loadStatus();
   $('#wOut').onclick = () => { try { localStorage.removeItem('fs4_user'); } catch(e){} USER = null; renderLogin(); }; }
 let detId = null;
 const valTxt = (q, v) => q.size ? v + ' m' : Array.isArray(v) ? v.map(t).join(', ') : t(v);
@@ -701,7 +727,7 @@ async function openDet(id){ const f = FEATS.find(x => x.id === id) || await dbGe
   if (f.ward) rows.push([t('Ward'), esc(f.ward)]);
   if (P.note) rows.push([t('Note'), esc(P.note)]);
   rows.push([t('Time'), fmtTime(f.time)], [t('Surveyor'), esc(f.surveyor)]);
-  $('#dTtl').innerHTML = `${t(KINDS[f.kind].name)}<small style="display:block;font-size:13px;font-weight:600;color:var(--mut)">${esc(f.code)} · <span class="tag ${f.status==='uploaded'?'u':'s'}">${t(f.status==='uploaded'?'Uploaded':'On phone')}</span></small>`;
+  $('#dTtl').innerHTML = `${t(KINDS[f.kind].name)}<small style="display:block;font-size:13px;font-weight:600;color:var(--mut)">${esc(f.code)} · ${chipOf(f)}</small>`;
   $('#det').innerHTML = `${ph.length ? `<div class="gal" style="margin-bottom:12px">${ph.map(x => `<img src="${URL.createObjectURL(x.blob)}" alt="">`).join('')}</div>` : ''}
    <div class="card"><table class="kv">${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table></div>
    <div class="row2"><button class="btn dk" id="dMap">${t('Show on map')}</button><button class="btn sec" id="dKmz">🌍 KMZ</button></div>
@@ -784,7 +810,7 @@ async function sync(quiet){ if (!API || syncing || !USER) return; if (!navigator
       f.status = 'uploaded'; f.uploaded = Date.now(); await dbPut('feats', f); done++; }
     if (!quiet || done) toast('✓ ' + t('All uploaded')); }
   catch(e){ if (e.message === 'auth'){ USER.token = null; try { localStorage.setItem('fs4_user', JSON.stringify(USER)); } catch(_){} toast(t('Please sign in again to upload')); } else if (!quiet) toast(t('Upload failed. Will try again.')); }
-  syncing = false; await refresh(); if (view === 'vWork') renderWork(); }
+  syncing = false; await refresh(); if (view === 'vWork') renderWork(); if (done) setTimeout(() => loadStatus(true), 1500); }
 
 /* ===================== start ===================== */
 let started = false;
@@ -798,7 +824,9 @@ async function startApp(cityChanged){ $('#login').hidden = true; $('#app').hidde
   await refresh(); applyLang(); show('vMap'); restoreDraft(); }
 document.addEventListener('click', e => { const b = e.target.closest('.lang button'); if (!b) return; LANG = b.dataset.l; try { localStorage.setItem('fs_lang', LANG); } catch(err){} applyLang(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-if (USER) startApp(true); else { document.documentElement.lang = LANG; renderLogin(); }
+let TLU = null; try { TLU = JSON.parse(localStorage.getItem('fs_tl') || 'null'); } catch(e){}
+if (TLU && !USER) location.replace('admin.html');
+else if (USER && USER.city) startApp(true); else { document.documentElement.lang = LANG; renderLogin(); }
 </script>
 </body>
 </html>

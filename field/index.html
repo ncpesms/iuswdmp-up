@@ -252,7 +252,7 @@ const HI = {
 "File ready":"फ़ाइल तैयार","Nothing to send":"भेजने के लिए कुछ नहीं","Edit":"बदलें","Delete":"हटाएँ","Delete this item and its photos from this phone?":"क्या यह और इसकी फोटो इस फ़ोन से हटाएँ?","Yes, delete":"हाँ, हटाएँ",
 "Surveyor":"सर्वेयर","Time":"समय","Length":"लंबाई","Sign out":"साइन आउट","Change city":"शहर बदलें","Photo could not be read":"फोटो नहीं पढ़ी जा सकी","Wait for GPS":"जीपीएस का इंतज़ार करें",
 "Street map":"सड़क मानचित्र","Satellite":"सैटेलाइट","Drone photo":"ड्रोन फोटो","Map type":"मानचित्र का प्रकार","Major drains (portal)":"मुख्य नाले (पोर्टल)",
-"Upload failed. Will try again.":"अपलोड नहीं हुआ। दोबारा कोशिश होगी।","Wrong PIN":"गलत पिन","Log in":"लॉग इन","Forgot your PIN? Ask your Team Leader.":"पिन भूल गए? अपने टीम लीडर से पूछें।","Waiting":"प्रतीक्षा में","Checked by TL":"टीम लीडर ने जाँचा","On portal":"पोर्टल पर","Sent back":"वापस भेजा","Your login is switched off. Ask your Team Leader.":"आपका लॉगिन बंद है। अपने टीम लीडर से पूछें।","The first sign-in needs signal.":"पहली बार साइन इन के लिए सिग्नल चाहिए।","Continue":"आगे बढ़ें","Choose your city":"अपना शहर चुनें","Too many tries. Wait 15 minutes.":"बहुत बार कोशिश। 15 मिनट रुकें।","No signal. You can survey now and sign in later to upload.":"सिग्नल नहीं। अभी सर्वे करें, अपलोड के लिए बाद में साइन इन करें।","Enter PIN to upload":"अपलोड के लिए पिन डालें","Send as a file instead":"फ़ाइल के रूप में भेजें","Please sign in again to upload":"अपलोड के लिए दोबारा साइन इन करें","All uploaded":"सब अपलोड हो गया","No signal":"सिग्नल नहीं","Uploaded items can no longer be changed here.":"अपलोड हुई चीज़ें यहाँ नहीं बदली जा सकतीं।",
+"Upload failed. Will try again.":"अपलोड नहीं हुआ। दोबारा कोशिश होगी।","Wrong PIN":"गलत पिन","Log in":"लॉग इन","Forgot your PIN? Ask your Team Leader.":"पिन भूल गए? अपने टीम लीडर से पूछें।","Waiting":"प्रतीक्षा में","Checked by TL":"टीम लीडर ने जाँचा","On portal":"पोर्टल पर","Sent back":"वापस भेजा","Your login is switched off. Ask your Team Leader.":"आपका लॉगिन बंद है। अपने टीम लीडर से पूछें।","The first sign-in needs signal.":"पहली बार साइन इन के लिए सिग्नल चाहिए।","Continue":"आगे बढ़ें","Choose your city":"अपना शहर चुनें","Too many tries. Wait 15 minutes.":"बहुत बार कोशिश। 15 मिनट रुकें।","No signal. You can survey now and sign in later to upload.":"सिग्नल नहीं। अभी सर्वे करें, अपलोड के लिए बाद में साइन इन करें।","Enter PIN to upload":"अपलोड के लिए पिन डालें","Send as a file instead":"फ़ाइल के रूप में भेजें","Please sign in again to upload":"अपलोड के लिए दोबारा साइन इन करें","Please sign in again with the PIN from your Team Leader":"अपने टीम लीडर से मिले पिन से दोबारा साइन इन करें","All uploaded":"सब अपलोड हो गया","No signal":"सिग्नल नहीं","Uploaded items can no longer be changed here.":"अपलोड हुई चीज़ें यहाँ नहीं बदली जा सकतीं।",
 "Line smoothed. Drag a point to correct it, then tap Finish.":"लाइन सीधी की गई। कोई बिंदु खींचकर ठीक करें, फिर पूरा दबाएँ।","Drag a point to move it. Tap a point to delete it.":"बिंदु को खींचकर हटाएँ। मिटाने के लिए बिंदु पर टैप करें।","Delete this point?":"यह बिंदु मिटाएँ?","Yes, delete":"हाँ, मिटाएँ","Keep":"रहने दें",
 "Done":"हो गया","Add photo":"फोटो जोड़ें","Show on map":"मानचित्र पर देखें","Draw other side of road":"सड़क की दूसरी तरफ़ बनाएँ","Clean":"साफ़","Some silt":"कुछ गाद","Heavy silt":"ज़्यादा गाद","Facing":"दिशा","Remove this photo?":"यह फोटो हटाएँ?","Yes, remove":"हाँ, हटाएँ"
 };
@@ -809,7 +809,7 @@ async function sync(quiet){ if (!API || syncing || !USER) return; if (!navigator
       if (r.status === 401) throw new Error('auth'); if (!r.ok) throw new Error('feature');
       f.status = 'uploaded'; f.uploaded = Date.now(); await dbPut('feats', f); done++; }
     if (!quiet || done) toast('✓ ' + t('All uploaded')); }
-  catch(e){ if (e.message === 'auth'){ USER.token = null; try { localStorage.setItem('fs4_user', JSON.stringify(USER)); } catch(_){} toast(t('Please sign in again to upload')); } else if (!quiet) toast(t('Upload failed. Will try again.')); }
+  catch(e){ if (e.message === 'auth') signedOut(); else if (!quiet) toast(t('Upload failed. Will try again.')); }
   syncing = false; await refresh(); if (view === 'vWork') renderWork(); if (done) setTimeout(() => loadStatus(true), 1500); }
 
 /* ===================== start ===================== */
@@ -818,10 +818,18 @@ async function startApp(cityChanged){ $('#login').hidden = true; $('#app').hidde
   if (!started){ started = true; initMap(); startGPS();
     $('#back').onclick = () => show('vWork');
     document.querySelectorAll('#nav .tab').forEach(b => b.onclick = () => show(b.dataset.v));
-    window.addEventListener('online', () => sync(true)); document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(true); }); setInterval(() => sync(true), 120000);
+    window.addEventListener('online', () => { checkLogin(); sync(true); }); document.addEventListener('visibilitychange', () => { if (!document.hidden){ checkLogin(); sync(true); } }); setInterval(() => sync(true), 120000);
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); cityChanged = true; }
   if (cityChanged){ map.setView(CITY().c, 14); meMk && map.removeLayer(meMk); meAcc && map.removeLayer(meAcc); meMk = meAcc = null; await loadCityLayers(); }
-  await refresh(); applyLang(); show('vMap'); restoreDraft(); }
+  await refresh(); applyLang(); show('vMap'); restoreDraft(); checkLogin(); }
+// the office stopped old PINs, gave a new PIN or switched this login off: go to the login page. Entries not yet uploaded stay on the phone and upload after signing in.
+function signedOut(){ if (!USER) return; USER.token = null; try { localStorage.setItem('fs4_user', JSON.stringify(USER)); } catch(_){}
+  if (formFeat || drawState){ toast(t('Please sign in again to upload')); return; }   // never interrupt an entry being filled; checked again next time the app opens
+  renderLogin(); toast(t('Please sign in again with the PIN from your Team Leader')); }
+async function checkLogin(){ if (!API || !USER || !navigator.onLine || $('#app').hidden) return;
+  if (!USER.token){ if (!formFeat && !drawState) renderLogin(); return; }
+  try { const r = await fetch(API + '/status', {method:'POST', headers:{'Content-Type':'application/json', 'Authorization':'Bearer ' + USER.token}, body:'{"items":[]}'});
+    if (r.status === 401 || r.status === 403) signedOut(); } catch(e){} }
 document.addEventListener('click', e => { const b = e.target.closest('.lang button'); if (!b) return; LANG = b.dataset.l; try { localStorage.setItem('fs_lang', LANG); } catch(err){} applyLang(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 let TLU = null; try { TLU = JSON.parse(localStorage.getItem('fs_tl') || 'null'); } catch(e){}

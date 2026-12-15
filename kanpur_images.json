@@ -1,6 +1,6 @@
 {
  "ortho": {
-  "note": "1 block \u00b7 2 cm",
+  "note": "3 blocks · 2 to 2.6 cm",
   "blocks": [
    {
     "name": "Block 27-1",
@@ -16,6 +16,36 @@
       80.223269
      ]
     ]
+   },
+   {
+    "name": "Blocks 8-10",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/kanpur_ortho/kanpur_ortho_8_10.tif",
+    "epsg": 32644,
+    "bounds": [
+     [
+      26.50805,
+      80.217825
+     ],
+     [
+      26.545824,
+      80.269735
+     ]
+    ]
+   },
+   {
+    "name": "Kanpur 11-12-2026",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/kanpur_ortho/kanpur_ortho_11_12_2026.tif",
+    "epsg": 32644,
+    "bounds": [
+     [
+      26.487065,
+      80.20086
+     ],
+     [
+      26.514712,
+      80.227565
+     ]
+    ]
    }
   ]
  },
@@ -28,7 +58,7 @@
     "dsm": {
      "pixel": 0.5,
      "min": 122.2,
-     "max": 160.0
+     "max": 160
     },
     "range": [
      100,
@@ -44,11 +74,59 @@
       80.223269
      ]
     ]
+   },
+   {
+    "name": "Blocks 8-10",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/kanpur_ortho/kanpur_dem_8_10.tif",
+    "epsg": 32644,
+    "dsm": {
+     "pixel": 0.5,
+     "min": 113.9,
+     "max": 175.6
+    },
+    "range": [
+     100,
+     200
+    ],
+    "bounds": [
+     [
+      26.50805,
+      80.217826
+     ],
+     [
+      26.545824,
+      80.269735
+     ]
+    ]
+   },
+   {
+    "name": "Kanpur 11-12-2026",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/kanpur_ortho/kanpur_11_12_2026_dsm.tif",
+    "epsg": 32644,
+    "dsm": {
+     "pixel": 0.5,
+     "min": 103.8,
+     "max": 174.4
+    },
+    "range": [
+     100,
+     200
+    ],
+    "bounds": [
+     [
+      26.487064,
+      80.20086
+     ],
+     [
+      26.51471,
+      80.227567
+     ]
+    ]
    }
   ]
  },
  "heights": {
-  "note": "NRSC Cartosat-1 DEM \u00b7 2.5 m",
+  "note": "NRSC Cartosat-1 DEM · 2.5 m",
   "min": 111,
   "max": 130,
   "blocks": [
@@ -75,7 +153,7 @@
   ]
  },
  "nrsc": {
-  "note": "NRSC Cartosat-1 image \u00b7 2.5 m",
+  "note": "NRSC Cartosat-1 image · 2.5 m",
   "blocks": [
    {
     "name": "NRSC image",

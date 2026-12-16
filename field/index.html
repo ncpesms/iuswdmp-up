@@ -1,6 +1,27 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
+<script>
+/* Moved to iuswdmp.ncpeinfra.org.in. Forward to the new app when nothing is left to upload on this phone;
+   until then keep this old app working so pending entries are not lost. */
+(function(){
+  var DBN='iuswdmp_field4', NEW='https://iuswdmp.ncpeinfra.org.in/field/';
+  function go(){ location.replace(NEW + location.search + location.hash); }
+  function count(cb){ var r; try { r = indexedDB.open(DBN); } catch(e){ cb(0); return; }
+    r.onerror = function(){ cb(0); };
+    r.onsuccess = function(){ var d = r.result; if (!d.objectStoreNames.contains('feats')){ d.close(); cb(0); return; }
+      var q = d.transaction('feats','readonly').objectStore('feats').getAll();
+      q.onsuccess = function(){ var n = q.result.filter(function(f){ return f.status === 'saved' || f.status === 'draft'; }).length; d.close(); cb(n); };
+      q.onerror = function(){ d.close(); cb(-1); }; }; }
+  function banner(n){ if (!document.body) return; var b = document.getElementById('__mv');
+    if (!b){ b = document.createElement('div'); b.id = '__mv'; b.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99999;background:#FDE9C3;color:#7A3A06;font:600 13px/1.4 system-ui,Arial,sans-serif;padding:8px 12px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.2)'; document.body.appendChild(b); }
+    b.innerHTML = 'This app has moved. ' + n + ' entr' + (n === 1 ? 'y' : 'ies') + ' on this phone not uploaded yet: upload with signal, the new app then opens by itself.<br>ऐप नए पते पर है। पहले बचे हुए ' + n + ' एंट्री अपलोड करें। <a href="' + NEW + '" style="color:#008C3C">Open new app</a>'; }
+  count(function(n){ if (n === 0){ go(); return; }
+    function tick(){ count(function(m){ if (m === 0) go(); else if (m > 0) banner(m); }); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tick); else tick();
+    setInterval(tick, 8000); });
+})();
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#F6F8F1">

@@ -1,6 +1,6 @@
 {
  "ortho": {
-  "note": "3 blocks · 2 to 2.6 cm",
+  "note": "4 blocks · 2 to 2.6 cm",
   "blocks": [
    {
     "name": "Block 27-1",
@@ -44,6 +44,21 @@
      [
       26.514712,
       80.227565
+     ]
+    ]
+   },
+   {
+    "name": "Kanpur 12-13",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/kanpur_ortho/kanpur_12_13_ortho.tif",
+    "epsg": 32644,
+    "bounds": [
+     [
+      26.472658,
+      80.201006
+     ],
+     [
+      26.503353,
+      80.245765
      ]
     ]
    }
@@ -120,6 +135,30 @@
      [
       26.51471,
       80.227567
+     ]
+    ]
+   },
+   {
+    "name": "Kanpur 12-13",
+    "cog": "https://iuswdmpstorage.blob.core.windows.net/tiles/kanpur_ortho/kanpur_12_13_dem.tif",
+    "epsg": 32644,
+    "dsm": {
+     "pixel": 0.5,
+     "min": 121.2,
+     "max": 162.4
+    },
+    "range": [
+     100,
+     200
+    ],
+    "bounds": [
+     [
+      26.472659,
+      80.201004
+     ],
+     [
+      26.503355,
+      80.245766
      ]
     ]
    }

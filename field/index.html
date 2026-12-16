@@ -700,7 +700,7 @@ function renderLogin(step2){ $('#login').hidden = false; $('#app').hidden = true
       return fail('The first sign-in needs signal.'); }
     if (r.status === 429) return fail('Too many tries. Wait 15 minutes.'); if (r.status === 403) return fail('Your login is switched off. Ask your Team Leader.'); if (!r.ok) return fail('Wrong PIN');
     const j = await r.json();
-    if (j.role === 'tl'){ try { localStorage.setItem('fs_tl', JSON.stringify({token:j.token, city:j.city, name:j.name})); } catch(e){} location.href = 'admin.html'; return; }
+    if (j.role === 'tl'){ location.href = 'https://iuswdmp.ncpeinfra.org.in/field/';   /* moved: Team Leaders log in on the new address */ return; }
     if (!j.city){ renderLogin({phone, token:j.token, name:(USER && USER.phone === phone && USER.name) || '', team:false}); return; }
     const changed = !USER || USER.city !== j.city; USER = {name:j.name, phone, token:j.token, city:j.city, team:true}; try { localStorage.setItem('fs4_user', JSON.stringify(USER)); } catch(e){}
     startApp(changed); }; }
@@ -861,7 +861,7 @@ async function checkLogin(){ if (!API || !USER || !navigator.onLine || $('#app')
 document.addEventListener('click', e => { const b = e.target.closest('.lang button'); if (!b) return; LANG = b.dataset.l; try { localStorage.setItem('fs_lang', LANG); } catch(err){} applyLang(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 let TLU = null; try { TLU = JSON.parse(localStorage.getItem('fs_tl') || 'null'); } catch(e){}
-if (TLU && !USER) location.replace('admin.html');
+if (TLU && !USER) location.replace('https://iuswdmp.ncpeinfra.org.in/field/');
 else if (USER && USER.city) startApp(true); else { document.documentElement.lang = LANG; renderLogin(); }
 </script>
 </body>
